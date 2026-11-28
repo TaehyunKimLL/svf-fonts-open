@@ -89,16 +89,24 @@ which fails on any unattributed library and on any GPL one). It contains no font
 
 ## Model weights (`tools/models/`)
 
-`tools/models/jamohybrid-v1.npz` holds the weights of the jamo split model of `tools/jamohybrid.py`. It is under the MIT
-licence like the code. It is listed here separately because of what it was trained on:
+`tools/models/jamohybrid-v2.npz` (the default) and `tools/models/jamohybrid-v1.npz` hold the weights of the jamo split
+model of `tools/jamohybrid.py`. They are under the MIT licence like the code. They are listed here separately because
+of what they were trained on:
 
 - bitmaps of proprietary fonts: Apple HangulTalk 7.1.2 jamo planes with the System 7.5.3 strikes of the same families
   (Seoul, AppleMyungjo, AppleGothic), Apple HangulTalk 1.0 fonts (Gotic, Munjo), and the Windows 95 Gulim bitmap strikes;
+- renders of proprietary TrueType outlines (v2 only): Microsoft Windows XP Gulim, Dotum, Batang and Gungsuh, New Gulim,
+  Pyunji, Magic, Ami and Headline;
+- renders of open and free composite fonts (v2 only): Naver NanumGothic, NanumMyeongjo, NanumBarunGothic,
+  NanumSquareRound, Nanum Pen Script and D2Coding; Kakao Small Sans; Neo Dunggeunmo; KoPub Batang; WenQuanYi Zen Hei;
+  the Un fonts; Gothic A1; Single Day; NEXON Lv1 / Lv2 Gothic;
 - the open jamo-set faces of `svf/` (OFL-1.1; SANS8J also MIT).
 
-No bitmap of the proprietary training fonts is included in this repository. [tools/models/jamohybrid-v1.md](tools/models/jamohybrid-v1.md) lists
-every training source with its sha256, the training script, the seed and the evaluation. Licence questions about using
-the weights are the user's responsibility, as with the fonts used in this project.
+No bitmap or font file of the proprietary training fonts is included in this repository; the composite fonts are
+rendered at training time and only the weights are kept. [tools/models/jamohybrid-v2.md](tools/models/jamohybrid-v2.md)
+and [tools/models/jamohybrid-v1.md](tools/models/jamohybrid-v1.md) list every training source with its sha256, the
+training script, the seed and the evaluation. Licence questions about using the weights are the user's responsibility,
+as with the fonts used in this project.
 
 ## Converters for proprietary formats
 
