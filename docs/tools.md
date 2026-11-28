@@ -783,7 +783,8 @@ composing as it promises, a greedy step, the leak, stroke and tick gates).
 learned split): the composed syllables follow the source, and each piece is its jamo.
 
 **Status.** Builder. Needs numpy (`--pylib DIR` or `$JAMOSET_PYLIB` if it is not on the path) and the weights
-`tools/models/jamohybrid-v1.npz`; freetype-py for `--from-ttf`. Not torch.
+`tools/models/jamohybrid-v2.npz` (default; `--model tools/models/jamohybrid-v1.npz` selects the previous ones);
+freetype-py for `--from-ttf`. Not torch.
 
 **Inputs.** `--from-svf FACE.SVF` (a 1 bpp precomposed face; its other glyphs, metrics and flags are kept) or
 `--from-ttf FONT --size N [--cell WxH] [--baseline R]` (rendered as `jamoset.py --from-ttf` renders). An input face is
@@ -871,11 +872,14 @@ test imports it.
 
 **Inputs.** `--manifest SOURCES.tsv`: one source per line (`name kind path group weight licence note`). Kinds: `svf` (a
 1 bpp jamo-set face of this repository: composed syllables and its pieces), `npz` (a ground-truth set prepared
-elsewhere: `cps`, `jamo`, `pre`, `planes`, optional `has_planes`). Further kinds plug in through `SOURCES`; `--sizes`
-is passed to loaders that render.
+elsewhere: `cps`, `jamo`, `pre`, `planes`, optional `has_planes`), `ttf` (a composite TrueType font, rendered while it
+trains: the whole syllable and each component's contours give the target and its exact planes, mono and grey, 9-24 px,
+KS and non-KS; `sizes=`, `sel=`, `modes=` and `cap=` in the note choose the renders). Further kinds plug in through
+`SOURCES`; `--sizes` is passed to loaders that render. `ttf` needs fontTools and freetype-py once, at render time.
 
 **Options.** `--holdout GROUP ...` (leave groups out), `--eval GROUP ...` (measure on them), `--base` (channels, 16
-or 32), `--epochs`, `--seed`, `--out DIR`.
+or 32), `--epochs`, `--seed`, `--cache DIR` (keep every render as npz, with the font's sha256, so a machine without the
+fonts trains from labels alone), `--out DIR`.
 
 **Outputs.** `DIR/jamohybrid.npz` (fp16 weights), `DIR/provenance.json` (every source with sha256 and licence, seed,
 epochs, the largest numpy-vs-torch probability difference), `DIR/eval.json`.

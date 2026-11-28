@@ -16,8 +16,23 @@
 > | Gulim outline 12 mono / grey | 0.9781 / 0.9691 | 0.9853 / 0.9904 |
 > | Gulim outline 24 mono / grey | 0.9932 / 0.9945 | 0.9963 / 0.9964 |
 >
-> The bitmap ground truth does not move and the designer the model never saw gains 0.002-0.021. The remaining folds
-> and the decision are below.
+> The bitmap ground truth does not move and the designer the model never saw gains 0.002-0.021.
+>
+> Then ten folds in all, each holding out a whole lineage (the bitmap source and every composite face of the same
+> designer or foundry): Seoul 12, AppleMyungjo 12 / 24, AppleGothic 24, Windows 95 Gulim 12 / 16, SANS8J, Neo
+> Dunggeunmo Pro 16 / 32, Gothic A1, Single Day, the Un fonts, the Windows Gulim family. Label accuracy against the
+> bitmap ground truth: no fold is more than 0.0004 below v1's fold (Seoul 12 0.998 to 0.9976, SANS8J 0.997 to
+> 0.9967); Neo Dunggeunmo Pro gains 0.035 (0.955 to 0.990 at 16) and Single Day 0.008-0.025. Held-out composite
+> outlines at 12 / 16 / 24, mono and grey: Gulim 12 mono 0.978 to 0.985 and 24 mono 0.993 to 0.996, Un Batang 12 mono
+> 0.959 to 0.981, Single Day 12 mono 0.986 to 0.989, Gothic A1 12 mono 0.985 to 0.990 and 12 grey 0.979 to 0.990;
+> Single Day 16 / 24 lose 0.002-0.003. Built faces on five held-out fonts move by at most 0.001 either way (Gulim 12
+> 0.9916 to 0.9908, Gulim 24 0.9952 to 0.9942, Single Day 12 0.9954 to 0.9956, Un Batang 12 0.9800 to 0.9805, Gothic A1
+> 12 0.9652 to 0.9656), none fails a gate; the hard set is flat to +0.005 (NanumGothic 16 0.943 to 0.948, Gulim 12
+> 0.978 both).
+>
+> **Decision: shipped** as `tools/models/jamohybrid-v2.npz` and the default (`--model` keeps v1). The split is
+> measurably better where the model has never seen the designer, the composition is unchanged, and the cost is Single
+> Day at 16 / 24 px. Full provenance and every table: [jamohybrid-v2.md](../../../tools/models/jamohybrid-v2.md).
 
 > **v2 implemented (2026-11-28)** on branch `jamo-hybrid-v2`, same weights. The top-down sets of the Goal and sections 3
 > and 5 below are v1. v2 groups inside the exact JSET structure (set limits per lead class, per vowel, per tail class),
