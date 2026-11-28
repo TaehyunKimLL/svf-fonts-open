@@ -81,7 +81,309 @@ def load_npz(path, note, sizes):
     return [(z["pre"].astype(np.uint8), z["planes"].astype(np.uint8), z["jamo"].astype(np.int64), mask)]
 
 
-SOURCES = {"svf": load_svf, "npz": load_npz}
+# ---- composite TrueType labels, rendered at training time ---------------------------------------------------------
+# A composite syllable glyph is one component per slot. The whole glyph is loaded and its scaled outline split by the
+# components' contour ranges; the whole and each part are rasterised by the same FreeType rasteriser at the same origin.
+#   mode m  monochrome rasteriser on the outline hinted by the font's own bytecode, auto-hinter off (what mkfont.py
+#           renders for a face)
+#   mode g  grey rasteriser on the unhinted outline, a pixel is on at coverage >= 128/255
+# planes[k] = part k AND whole; a whole-on pixel no part has goes to the part with the largest coverage there. The
+# target is the whole raster, so the labels are what a precomposed face holds at that size. Per font the component
+# order is found (Un Batang is initial, final, medial); a component glyph must serve one slot and one jamo only. A
+# (font, size, mode) whose pixels decided by the orphan rule exceed 2 % of the ink is not used. Needs fontTools and
+# freetype-py at training time only.
+
+TTF_CACHE = None                      # DIR of rendered label npz (--cache); None renders every time
+TTF_RECIPE = "split-whole-1"
+
+
+def open_ttf(path):
+    from fontTools.ttLib import TTFont, TTCollection
+    p, _, idx = path.partition("#")
+    return TTCollection(p, lazy=True).fonts[int(idx or 0)] if p.lower().endswith(".ttc") else TTFont(p, lazy=True)
+
+
+def ttf_component_order(f):
+    """(slots of a 3-component glyph, slots of a 2-component glyph): the position permutation under which no component
+    glyph serves two slots or two jamo, per font (NanumGothic, Gulim: initial, medial, final; Un Batang: I, T, V)."""
+    import itertools
+    cm, g = f.getBestCmap(), f["glyf"]
+    best = {}
+    for n in (3, 2):
+        res = {}
+        for perm in itertools.permutations(range(3), n):
+            if n == 2 and 2 in perm:
+                continue
+            owner, clash = {}, 0
+            for cp in range(0xAC00, 0xD7A4):
+                if cp not in cm or not g[cm[cp]].isComposite():
+                    continue
+                m = cp - 0xAC00
+                js = (m // 588, (m // 28) % 21, m % 28)
+                cs = g[cm[cp]].components
+                if len(cs) != n or (n == 3) != (js[2] > 0):
+                    continue
+                for pos, c in enumerate(cs):
+                    if owner.setdefault(c.glyphName, (perm[pos], js[perm[pos]])) != (perm[pos], js[perm[pos]]):
+                        clash += 1
+                        break
+            res[perm] = clash
+        best[n] = (min(res, key=res.get), res)
+    return best[3][0], best[2][0], {str(k): v for k, v in best[3][1].items()}
+
+
+def ttf_validity(f):
+    """The syllables whose composites can carry labels, and the checks that let them (from the research recipe)."""
+    cm, g = f.getBestCmap(), f["glyf"]
+    order3, order2, clashes = ttf_component_order(f)
+    order = {n: i for i, n in enumerate(f.getGlyphOrder())}
+    hm = f["hmtx"]
+    syl, rep = [], dict(present=0, composite=0, whole_drawn=0, bad_count=0, nested=0, offset_or_transform=0,
+                        slot_jamo_clash=0, lsb_ne_xmin=0, contour_mismatch=0)
+    owner, seen = {}, set()
+    for cp in range(0xAC00, 0xD7A4):
+        if cp not in cm:
+            continue
+        rep["present"] += 1
+        gl = g[cm[cp]]
+        if not gl.isComposite():
+            rep["whole_drawn"] += 1
+            continue
+        n = cp - 0xAC00
+        js = (n // 588, (n // 28) % 21, n % 28)
+        comps = gl.components
+        if len(comps) != (3 if js[2] else 2):
+            rep["bad_count"] += 1
+            continue
+        if any(g[c.glyphName].isComposite() for c in comps):
+            rep["nested"] += 1
+            continue
+        if any(c.x or c.y or hasattr(c, "transform") for c in comps):
+            rep["offset_or_transform"] += 1          # allowed (FreeType applies them); counted
+        slots = order3 if js[2] else order2
+        clash = False
+        for k, c in zip(slots, comps):
+            if owner.setdefault(c.glyphName, (k, js[k])) != (k, js[k]):
+                clash = True
+            if c.glyphName not in seen:
+                seen.add(c.glyphName)
+                rep["lsb_ne_xmin"] += hm[c.glyphName][1] != getattr(g[c.glyphName], "xMin", 0)
+        if clash:
+            rep["slot_jamo_clash"] += 1
+            continue
+        rep["composite"] += 1
+        syl.append((cp, js, order[cm[cp]], [order[c.glyphName] for c in comps],
+                    [max(g[c.glyphName].numberOfContours, 0) for c in comps], list(slots)))
+    rep["component_glyphs"] = len(seen)
+    rep["component_order"] = "".join("IMF"[k] for k in order3)
+    rep["order_clashes"] = clashes
+    return syl, rep
+
+
+class TTFRaster:
+    """FreeType outline rasteriser on a pp x 2 canvas, origin at (pad, pad), baseline at row pp * 2 - pad."""
+
+    def __init__(self, pp):
+        import freetype as ft
+        from freetype.raw import FT_Outline_New, FT_Outline_Done, FT_Outline_Get_Bitmap, FT_Outline, FT_Bitmap
+        self.ft, self.outline_api = ft, (FT_Outline_New, FT_Outline_Done, FT_Outline_Get_Bitmap, FT_Outline, FT_Bitmap)
+        self.pp, self.W, self.pad = pp, pp * 2, pp // 2
+
+    def draw(self, pts, tags, ends, flags, gray):
+        import ctypes
+        import numpy as n
+        import freetype as ft
+        FT_Outline_New, FT_Outline_Done, FT_Outline_Get_Bitmap, FT_Outline, FT_Bitmap = self.outline_api
+        W = self.W
+        if not len(pts):
+            return n.zeros((W, W), n.uint8)
+        o = FT_Outline()
+        FT_Outline_New(ft.get_handle(), len(pts), len(ends), ctypes.byref(o))
+        for k, (x, y) in enumerate(pts):
+            o.points[k].x = int(x) + self.pad * 64
+            o.points[k].y = int(y) + self.pad * 64
+            o.tags[k] = tags[k]
+        for k, e in enumerate(ends):
+            o.contours[k] = e
+        o.flags = flags
+        bm = FT_Bitmap()
+        pitch = W if gray else (W + 7) // 8
+        buf = (ctypes.c_ubyte * (pitch * W))()
+        bm.rows, bm.width, bm.pitch, bm.num_grays = W, W, pitch, 256
+        bm.buffer = ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte))
+        bm.pixel_mode = ft.FT_PIXEL_MODE_GRAY if gray else ft.FT_PIXEL_MODE_MONO
+        FT_Outline_Get_Bitmap(ft.get_handle(), ctypes.byref(o), ctypes.byref(bm))
+        arr = n.frombuffer(buf, n.uint8).reshape(W, pitch).copy()
+        FT_Outline_Done(ft.get_handle(), ctypes.byref(o))
+        return arr if gray else n.unpackbits(arr, axis=1)[:, :W]
+
+
+def ttf_render(path, pp, mode, syl):
+    """Split-whole labels of one (font, size, mode): pre (N,h,w), planes (N,3,h,w), jamo (N,3), cps, report."""
+    import freetype as ft
+    import numpy as n
+    p, _, idx = path.partition("#")
+    face = ft.Face(p, index=int(idx or 0))
+    face.set_pixel_sizes(pp, pp)
+    R = TTFRaster(pp)
+    W = R.W
+    flags = ft.FT_LOAD_NO_BITMAP | ft.FT_LOAD_NO_AUTOHINT | ft.FT_LOAD_TARGET_MONO
+    if mode == "g":
+        flags |= ft.FT_LOAD_NO_HINTING
+    gray = mode == "g"
+    N = len(syl)
+    pre = n.zeros((N, W, W), n.uint8)
+    planes = n.zeros((N, 3, W, W), n.uint8)
+    keep = n.ones(N, bool)
+    st = dict(contour_mismatch=0, orphan_px=0, orphan_syl=0, part_only_px=0, overlap_px=0, ink_px=0)
+    for i, (cp, js, gid, cg, ncs, slots) in enumerate(syl):
+        face.load_glyph(gid, flags)
+        ol = face.glyph.outline
+        pts, tags, ends, of = list(ol.points), list(ol.tags), list(ol.contours), ol.flags
+        if len(ends) != sum(ncs):
+            st["contour_mismatch"] += 1
+            keep[i] = False
+            continue
+        whole = R.draw(pts, tags, ends, of, gray)
+        won = (whole >= 128) if gray else whole.astype(bool)
+        parts, cov, ci = [], [], 0
+        for nc in ncs:
+            p0 = ends[ci - 1] + 1 if ci else 0
+            p1 = ends[ci + nc - 1] + 1 if nc else p0
+            a = R.draw(pts[p0:p1], tags[p0:p1], [e - p0 for e in ends[ci:ci + nc]], of, gray)
+            ci += nc
+            cov.append(a)
+            parts.append((a >= 128) if gray else a.astype(bool))
+        back = n.argsort(slots)                 # component position of each slot
+        parts, cov = n.array(parts)[back], n.array(cov)[back]
+        u = parts.any(axis=0)
+        st["part_only_px"] += int((u & ~won).sum())
+        orp = won & ~u
+        lab = parts & won
+        if orp.any():
+            am = cov.astype(n.int32).argmax(axis=0)
+            for k in range(len(parts)):
+                lab[k] |= orp & (am == k)
+            st["orphan_syl"] += 1
+            st["orphan_px"] += int(orp.sum())
+        st["overlap_px"] += int((lab.sum(axis=0) > 1).sum())
+        st["ink_px"] += int(won.sum())
+        pre[i] = won
+        planes[i, :len(parts)] = lab
+    pre, planes = pre[keep], planes[keep]
+    syl = [s for s, k in zip(syl, keep) if k]
+    # crop to the pp x pp cell mkfont.py lays out: baseline at pp - pp // 6, origin at the left edge, then the smallest
+    # shift that keeps all ink in; ink wider or taller than the cell keeps the larger extent (reported)
+    ys = n.nonzero(pre.any(axis=(0, 2)))[0]
+    xs = n.nonzero(pre.any(axis=(0, 1)))[0]
+    base_row = W - R.pad
+    y0, x0 = base_row - (pp - pp // 6), R.pad
+    h = max(pp, ys[-1] - ys[0] + 1) if len(ys) else pp
+    w = max(pp, xs[-1] - xs[0] + 1) if len(xs) else pp
+    if len(ys) and ys[0] < y0:
+        y0 = ys[0]
+    elif len(ys) and ys[-1] >= y0 + h:
+        y0 = ys[-1] - h + 1
+    if len(xs) and xs[0] < x0:
+        x0 = xs[0]
+    elif len(xs) and xs[-1] >= x0 + w:
+        x0 = xs[-1] - w + 1
+    pre = pre[:, y0:y0 + h, x0:x0 + w]
+    planes = planes[:, :, y0:y0 + h, x0:x0 + w]
+    ink = max(st["ink_px"], 1)
+    rep = dict(pp=pp, mode=mode, syllables=len(syl), cell=[int(w), int(h)],
+               orphan_px_share=st["orphan_px"] / ink, part_only_px_share=st["part_only_px"] / ink,
+               overlap_px_share=st["overlap_px"] / ink, orphan_syllables=st["orphan_syl"] / max(len(syl), 1),
+               contour_mismatch=st["contour_mismatch"])
+    return dict(cps=n.array([s[0] for s in syl], n.int32), jamo=n.array([s[1] for s in syl], n.int8),
+                pre=pre, planes=planes), rep
+
+
+def load_ttf(path, note, sizes):
+    """Composite TrueType source. path: the font file, `#n` for a face of a collection. note: `key=value` pairs
+    separated by semicolons (commas inside a value are kept):
+    sel=all|ks|nonks (default all), modes=m|g|mg (default mg), sizes=9,12,24 (default: --sizes), max_orphan=0.02,
+    cap=N (the most syllables kept per size and mode, evenly spaced, default 2350). --cache keeps each render in
+    DIR as npz so a fold retrains without rendering again."""
+    opts = dict(kv.split("=", 1) for kv in note.replace(" ", "").split(";") if "=" in kv)
+    sel = opts.get("sel", "all")
+    modes = opts.get("modes", "mg")
+    want = [int(x) for x in opts["sizes"].split(",")] if "sizes" in opts else sizes
+    max_orphan = float(opts.get("max_orphan", 0.02))
+    cap = int(opts.get("cap", 2350))
+    if not want:
+        raise ValueError(f"{path}: a ttf source needs --sizes or sizes= in its note")
+    plan = [(pp, mode) for pp in want for mode in modes]
+    cached = [ttf_cache_path(path, pp, mode, sel, cap) for pp, mode in plan]
+    if TTF_CACHE and all(c and os.path.exists(c) for c in cached):
+        return _ttf_from_cache(cached, max_orphan, path)          # a machine without the fonts trains from labels
+    doc = open_ttf(path)
+    syl, rep = ttf_validity(doc)
+    ks = set(ks2350_cps())
+    if sel == "ks":
+        syl = [s for s in syl if s[0] in ks]
+    elif sel == "nonks":
+        syl = [s for s in syl if s[0] not in ks]
+    if not syl:
+        raise ValueError(f"{path}: no composite syllable ({rep})")
+    if cap and len(syl) > cap:                     # evenly spaced, so the KS and the other syllables both stay
+        keep = sorted({round(i * (len(syl) - 1) / (cap - 1)) for i in range(cap)})
+        syl = [syl[i] for i in keep]
+    out = []
+    for (pp, mode), cpath in zip(plan, cached):
+        if cpath and os.path.exists(cpath):
+            d, meta = _ttf_read(cpath)
+        else:
+            d, meta = ttf_render(path, pp, mode, syl)
+            meta.update(source_order=rep["component_order"], source_composite=rep["composite"], sel=sel,
+                        source_sha256=sha256(path.partition("#")[0]),
+                        source_bytes=os.path.getsize(path.partition("#")[0]))
+            if cpath:                             # every render is cached, a dropped one too, so the cache is complete
+                np.savez_compressed(cpath, cps=d["cps"], jamo=d["jamo"], pre=d["pre"], planes=d["planes"],
+                                    meta=np.array(json.dumps(meta)))
+        if meta["orphan_px_share"] + meta["part_only_px_share"] > max_orphan:
+            print(f"{path} {pp}{mode}: {meta['orphan_px_share'] + meta['part_only_px_share']:.3f} of the ink "
+                  f"decided by rule, dropped", flush=True)
+            continue
+        out.append((f"{pp}{mode}", d["pre"], d["planes"], d["jamo"].astype(np.int64),
+                    np.ones(len(d["pre"]), bool)))
+    if not out:
+        raise ValueError(f"{path}: every size/mode dropped")
+    return out
+
+
+def _ttf_read(cpath):
+    z = np.load(cpath, allow_pickle=False)
+    return dict(cps=z["cps"], jamo=z["jamo"], pre=z["pre"], planes=z["planes"]), json.loads(str(z["meta"]))
+
+
+def _ttf_from_cache(cpaths, max_orphan, path):
+    out = []
+    for cpath in cpaths:
+        d, meta = _ttf_read(cpath)
+        if meta["orphan_px_share"] + meta["part_only_px_share"] > max_orphan:
+            continue
+        out.append((f"{meta['pp']}{meta['mode']}", d["pre"], d["planes"], d["jamo"].astype(np.int64),
+                    np.ones(len(d["pre"]), bool)))
+    if not out:
+        raise ValueError(f"{path}: every size/mode dropped")
+    return out
+
+
+def ttf_cache_path(path, pp, mode, sel, cap):
+    if not TTF_CACHE:
+        return None
+    # the key is the font's path string, not its bytes: a machine without the fonts still finds the cache
+    key = hashlib.sha256(f"{TTF_RECIPE}|{path}|{pp}|{mode}|{sel}|{cap}".encode())
+    stem = os.path.basename(path.partition("#")[0]).replace(" ", "_")
+    return os.path.join(TTF_CACHE, f"{os.path.splitext(stem)[0]}-{key.hexdigest()[:16]}.npz")
+
+
+def ks2350_cps():
+    return [0xAC00 + s for s in ks2350()]
+
+
+SOURCES = {"svf": load_svf, "npz": load_npz, "ttf": load_ttf}
 
 
 def read_manifest(path):
@@ -103,6 +405,22 @@ def sha256(path):
         for b in iter(lambda: fh.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def source_file_id(path, kind, note, sizes):
+    """(sha256, bytes) of a source file; for a ttf source whose file is absent locally, the hash its renders carry."""
+    p = path.partition("#")[0]
+    if os.path.exists(p):
+        return sha256(p), os.path.getsize(p)
+    opts = dict(kv.split("=", 1) for kv in note.replace(" ", "").split(";") if "=" in kv)
+    want = [int(x) for x in opts["sizes"].split(",")] if "sizes" in opts else sizes
+    for pp in want:
+        for mode in opts.get("modes", "mg"):
+            c = ttf_cache_path(path, pp, mode, opts.get("sel", "all"), int(opts.get("cap", 2350)))
+            if c and os.path.exists(c):
+                meta = _ttf_read(c)[1]
+                return meta["source_sha256"], meta["source_bytes"]
+    raise ValueError(f"{path}: not found and no cached render names its hash")
 
 
 # ---- model (torch) ------------------------------------------------------------------------------------------------
@@ -187,11 +505,16 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sizes", default="", help="pixel sizes for sources that render (passed to the loaders)")
+    ap.add_argument("--cache", default="", help="DIR of rendered label npz, so retraining needs no fonts")
     a = ap.parse_args()
     import torch
     import torch.nn.functional as F
     torch.manual_seed(a.seed)
     np.random.seed(a.seed)
+    global TTF_CACHE
+    TTF_CACHE = os.path.expanduser(a.cache) or None
+    if TTF_CACHE:
+        os.makedirs(TTF_CACHE, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     sizes = [int(x) for x in a.sizes.split(",") if x]
     os.makedirs(a.out, exist_ok=True)
@@ -206,19 +529,23 @@ def main():
             continue
         parts = SOURCES[s["kind"]](s["path"], s["note"], sizes)
         n_syl = 0
-        for pre, planes, jamo, mask in parts:
+        for part in parts:
+            label, pre, planes, jamo, mask = (part if len(part) == 5 else ("",) + tuple(part))
             pre, planes, jamo = pre[mask], planes[mask], jamo[mask]
             n_syl += len(pre)
             if want_eval:
-                evalsets.setdefault(s["group"], []).append((s["name"], pre, planes, jamo))
+                evalsets.setdefault(s["group"], []).append((s["name"] + label, pre, planes, jamo))
             if use:
+                # the canvas holds 0 / 1 only: kept as uint8 (a training sample is 4 KB, not 16 KB)
                 x, geom = jamonet.to_canvas(pre.astype(np.float32))
                 y, _ = jamonet.to_canvas(planes.astype(np.float32))
-                groups.append(dict(name=s["name"], k=geom[0], x=torch.from_numpy(x[:, None]), y=torch.from_numpy(y),
-                                   lvt=torch.from_numpy(jamo), w=s["weight"]))
+                groups.append(dict(name=s["name"], k=geom[0], x=torch.from_numpy((x[:, None] > 0).astype(np.uint8)),
+                                   y=torch.from_numpy((y > 0).astype(np.uint8)), lvt=torch.from_numpy(jamo),
+                                   w=s["weight"]))
         if use:
-            prov.append(dict(name=s["name"], kind=s["kind"], file=os.path.basename(s["path"]), sha256=sha256(s["path"]),
-                             bytes=os.path.getsize(s["path"]), group=s["group"], weight=s["weight"],
+            sha, nbytes = source_file_id(s["path"], s["kind"], s["note"], sizes)
+            prov.append(dict(name=s["name"], kind=s["kind"], file=os.path.basename(s["path"]), sha256=sha,
+                             bytes=nbytes, group=s["group"], weight=s["weight"],
                              licence=s["licence"], note=s["note"], syllables=n_syl))
     model = make_model(a.base, a.cdim, not a.no_cond).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
@@ -236,7 +563,7 @@ def main():
         for _ in range(per_epoch):
             g = groups[np.random.choice(len(groups), p=probs)]
             idx = torch.randint(0, len(g["x"]), (a.batch,))
-            xb, yb = g["x"][idx], g["y"][idx]
+            xb, yb = g["x"][idx].float(), g["y"][idx].float()
             dy, dx = (np.random.randint(-1, 2, 2) * g["k"]).tolist()
             xb, yb = torch.roll(xb, (dy, dx), (2, 3)), torch.roll(yb, (dy, dx), (2, 3))
             xb, yb, lv = xb.to(dev), yb.to(dev), g["lvt"][idx].to(dev)
@@ -272,7 +599,8 @@ def main():
     parity = dict(syllables=0, ink_pixels=0, max_prob_diff_fp32=0.0, max_prob_diff_fp16=0.0, label_flips_fp16=0)
     for xs, lv in sample:
         with torch.no_grad():
-            tprob = torch.sigmoid(model(torch.from_numpy(xs[:, None]).to(dev), torch.from_numpy(lv).to(dev))).cpu().numpy()
+            tprob = torch.sigmoid(model(torch.from_numpy(xs[:, None].astype(np.float32)).to(dev),
+                                        torch.from_numpy(lv).to(dev))).cpu().numpy()
         for key, nt in (("fp32", net32), ("fp16", net)):
             nprob = 1 / (1 + np.exp(-np.clip(nt.forward(xs[:, None].astype(np.float32), lv), -60, 60)))
             ink = (xs > 0)[:, None].repeat(3, 1)
