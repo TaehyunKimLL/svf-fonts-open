@@ -19,7 +19,8 @@ except ImportError:
     np = None
 import jamoset as J  # noqa: E402
 
-MODEL = os.path.join(HERE, "models", "jamohybrid-v1.npz")
+MODEL = os.path.join(HERE, "models", "jamohybrid-v2.npz")      # the default weights
+MODEL_V1 = os.path.join(HERE, "models", "jamohybrid-v1.npz")   # the previous ones, selectable with --model
 SANS = os.path.join(ROOT, "svf", "iolo", "SANS8J.SVF")
 
 
@@ -691,16 +692,35 @@ class TestEndToEnd(unittest.TestCase):
 
 class TestProvenance(unittest.TestCase):
     def test_weights_listed(self):
-        if not os.path.exists(MODEL):
-            self.skipTest("no shipped weights")
+        """Each weights file is named in NOTICE (both languages) and its sha256 is in the .md next to it."""
         import hashlib
+        for model, md in ((MODEL, "jamohybrid-v2.md"), (MODEL_V1, "jamohybrid-v1.md")):
+            if not os.path.exists(model):
+                self.skipTest("no shipped weights")
+            with open(model, "rb") as fh:
+                sha = hashlib.sha256(fh.read()).hexdigest()
+            with open(os.path.join(HERE, "models", md), encoding="utf-8") as fh:
+                self.assertIn(sha, fh.read())
+            for notice in ("NOTICE.md", "NOTICE.ko.md"):
+                with open(os.path.join(ROOT, notice), encoding="utf-8") as fh:
+                    self.assertIn("tools/models/" + os.path.basename(model), fh.read())
+
+    def test_default_is_v2(self):
+        import jamohybrid as JH
+        self.assertEqual(JH.DEFAULT_MODEL, MODEL)
+
+    def test_v1_still_selectable(self):
+        """The previous weights load in the same format and are not the shipped ones."""
+        import jamonet
+        if not os.path.exists(MODEL_V1):
+            self.skipTest("no v1 weights")
+        m = jamonet.Model(MODEL_V1)
+        self.assertEqual(m.meta["format"], "jamonet-1")
+        self.assertEqual(m.params, jamonet.Model(MODEL).params)
+        with open(MODEL_V1, "rb") as fh:
+            a = fh.read()
         with open(MODEL, "rb") as fh:
-            sha = hashlib.sha256(fh.read()).hexdigest()
-        with open(os.path.join(HERE, "models", "jamohybrid-v1.md"), encoding="utf-8") as fh:
-            self.assertIn(sha, fh.read())
-        for notice in ("NOTICE.md", "NOTICE.ko.md"):
-            with open(os.path.join(ROOT, notice), encoding="utf-8") as fh:
-                self.assertIn("tools/models/jamohybrid-v1.npz", fh.read())
+            self.assertNotEqual(a, fh.read())
 
 
 if __name__ == "__main__":
