@@ -112,7 +112,7 @@ class Model:
     @staticmethod
     def pool(x):
         N, C, H, W = x.shape
-        return x.reshape(N, C, H // 2, 2, W // 2, 2).max(axis=(3, 5))
+        return x[:, :, :H // 2 * 2, :W // 2 * 2].reshape(N, C, H // 2, 2, W // 2, 2).max(axis=(3, 5))
 
     @staticmethod
     def up(x, w, b):
@@ -133,6 +133,10 @@ class Model:
         n = np
         p = self.p
         N, _, S, _ = x.shape
+        need = 1 << (self.stages - 1)                    # the deepest pool needs a multiple of 2^(stages-1)
+        if S % need:
+            pad = need - S % need
+            x = n.pad(x, ((0, 0), (0, 0), (0, pad), (0, pad)))
         if self.coord:
             g = n.linspace(-1, 1, S, dtype=n.float32)
             gy, gx = n.meshgrid(g, g, indexing="ij")
@@ -154,8 +158,13 @@ class Model:
         if self.cond:
             b = b + (c @ p["bott.w"].T + p["bott.b"])[:, :, None, None]
         for i in range(self.stages - 1, 0, -1):
-            b = self.block(f"d{i}", n.concatenate([self.up(b, p[f"u{i}.w"], p[f"u{i}.b"]), skips[i - 1]], 1))
-        return n.tensordot(b, p["out.w"][:, :, 0, 0], axes=([1], [1])).transpose(0, 3, 1, 2) + p["out.b"][None, :, None, None]
+            y = self.up(b, p[f"u{i}.w"], p[f"u{i}.b"])
+            sk = skips[i - 1]
+            if y.shape[2:] != sk.shape[2:]:                  # an odd canvas side: the skip loses the pooled row/column
+                sk = sk[:, :, :y.shape[2], :y.shape[3]]
+            b = self.block(f"d{i}", n.concatenate([y, sk], 1))
+        out = n.tensordot(b, p["out.w"][:, :, 0, 0], axes=([1], [1])).transpose(0, 3, 1, 2) + p["out.b"][None, :, None, None]
+        return out[:, :, :S, :S]
 
 
 def canvas_geometry(h, w, canvas=32):

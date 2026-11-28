@@ -458,6 +458,11 @@ def make_model(base, cdim, cond, stages=4, ppem=False, coord=False):
             self.out = nn.Conv2d(base, 3, 1)
 
         def forward(self, x, lvt, ppem_ids=None):
+            S = x.shape[2]
+            need = 1 << (self.stages - 1)                 # the deepest pool needs a multiple of 2^(stages-1)
+            if S % need:
+                pad = need - S % need
+                x = F.pad(x, (0, pad, 0, pad))
             if self.coord:
                 S = x.shape[2]
                 g = torch.linspace(-1, 1, S, device=x.device)
@@ -478,8 +483,11 @@ def make_model(base, cdim, cond, stages=4, ppem=False, coord=False):
             if self.cond:
                 b = b + self.bott(c)[:, :, None, None]
             for u, blk, skip in zip(self.up, self.dec, reversed(skips)):
-                b = blk(torch.cat([u(b), skip], 1))
-            return self.out(b)
+                y = u(b)
+                if y.shape[2:] != skip.shape[2:]:          # an odd canvas side: the skip loses the pooled row/column
+                    skip = skip[:, :, :y.shape[2], :y.shape[3]]
+                b = blk(torch.cat([y, skip], 1))
+            return self.out(b)[:, :, :S, :S]
     return UNet()
 
 
@@ -670,7 +678,8 @@ def main():
         res[gname] = rows
         print(gname, rows, flush=True)
     info = dict(sources=prov, holdout=a.holdout, seed=a.seed, epochs=a.epochs, base=a.base, cdim=a.cdim,
-                cond=not a.no_cond, params=int(sum(p.numel() for p in model.parameters())), train_seconds=round(train_s, 1),
+                cond=not a.no_cond, stages=a.stages, ppem=bool(a.ppem), coord=bool(a.coord),
+                lineage_frac=a.lineage_frac, params=int(sum(p.numel() for p in model.parameters())), train_seconds=round(train_s, 1),
                 device=torch.cuda.get_device_name(0) if dev == "cuda" else "cpu",
                 gpu_peak_mib=round(torch.cuda.max_memory_allocated() / 2 ** 20) if dev == "cuda" else None,
                 loss=losses, numpy_check=dict(training_sample=parity, eval_max_abs_prob_diff=worst),
