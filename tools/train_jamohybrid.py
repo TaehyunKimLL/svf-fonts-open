@@ -425,7 +425,7 @@ def source_file_id(path, kind, note, sizes):
 
 # ---- model (torch) ------------------------------------------------------------------------------------------------
 
-def make_model(base, cdim, cond):
+def make_model(base, cdim, cond, stages=4, ppem=False, coord=False):
     import torch.nn as nn
     import torch
     import torch.nn.functional as F
@@ -437,32 +437,49 @@ def make_model(base, cdim, cond):
     class UNet(nn.Module):
         def __init__(self):
             super().__init__()
-            self.cond = cond
-            cin = 1 + (cdim if cond else 0)
+            self.cond, self.stages, self.ppem, self.coord = cond, stages, ppem, coord
+            cin = 1 + (2 if coord else 0) + (cdim if cond else 0)
             if cond:
                 self.eL, self.eV, self.eT = nn.Embedding(19, cdim), nn.Embedding(21, cdim), nn.Embedding(28, cdim)
-                self.bott = nn.Linear(cdim, base * 8)
-            self.e1, self.e2, self.e3 = block(cin, base), block(base, base * 2), block(base * 2, base * 4)
-            self.b = block(base * 4, base * 8)
-            self.u3, self.d3 = nn.ConvTranspose2d(base * 8, base * 4, 2, 2), block(base * 8, base * 4)
-            self.u2, self.d2 = nn.ConvTranspose2d(base * 4, base * 2, 2, 2), block(base * 4, base * 2)
-            self.u1, self.d1 = nn.ConvTranspose2d(base * 2, base, 2, 2), block(base * 2, base)
+                self.bott = nn.Linear(cdim, base << (stages - 1))
+                if ppem:
+                    self.eP = nn.Embedding(40, cdim)
+            self.enc = nn.ModuleList()
+            for i in range(1, stages):
+                o = base << (i - 1)
+                self.enc.append(block(cin, o))
+                cin = o
+            self.b = block(cin, base << (stages - 1))
+            self.dec = nn.ModuleList()
+            for i in range(stages - 1, 0, -1):
+                self.dec.append(block(2 * (base << (i - 1)), base << (i - 1)))
+            self.up = nn.ModuleList([nn.ConvTranspose2d(base << i, base << (i - 1), 2, 2)
+                                     for i in range(stages - 1, 0, -1)])
             self.out = nn.Conv2d(base, 3, 1)
 
-        def forward(self, x, lvt):
+        def forward(self, x, lvt, ppem_ids=None):
+            if self.coord:
+                S = x.shape[2]
+                g = torch.linspace(-1, 1, S, device=x.device)
+                gy, gx = torch.meshgrid(g, g, indexing="ij")
+                x = torch.cat([x, gy[None, None].expand(x.shape[0], 1, S, S),
+                               gx[None, None].expand(x.shape[0], 1, S, S)], 1)
             if self.cond:
                 c = self.eL(lvt[:, 0]) + self.eV(lvt[:, 1]) + self.eT(lvt[:, 2])
+                if self.ppem:
+                    c = c + self.eP(torch.clamp(ppem_ids, 0, 39))
                 x = torch.cat([x, c[:, :, None, None].expand(-1, -1, x.shape[2], x.shape[3])], 1)
-            e1 = self.e1(x)
-            e2 = self.e2(F.max_pool2d(e1, 2))
-            e3 = self.e3(F.max_pool2d(e2, 2))
-            b = self.b(F.max_pool2d(e3, 2))
+            skips = []
+            for blk in self.enc:
+                x = blk(x)
+                skips.append(x)
+                x = F.max_pool2d(x, 2)
+            b = self.b(x)
             if self.cond:
                 b = b + self.bott(c)[:, :, None, None]
-            d3 = self.d3(torch.cat([self.u3(b), e3], 1))
-            d2 = self.d2(torch.cat([self.u2(d3), e2], 1))
-            d1 = self.d1(torch.cat([self.u1(d2), e1], 1))
-            return self.out(d1)
+            for u, blk, skip in zip(self.up, self.dec, reversed(skips)):
+                b = blk(torch.cat([u(b), skip], 1))
+            return self.out(b)
     return UNet()
 
 
@@ -471,23 +488,35 @@ def export(model, base, cdim, cond, path, extra, dtype=np.float16):
     import torch
     sd = {}
     m = model.eval()
-    for name in ("e1", "e2", "e3", "b", "d3", "d2", "d1"):
-        seq = getattr(m, name)
+    stages = m.stages
+    names = [f"e{i}" for i in range(1, stages)] + ["b"] + [f"d{i}" for i in range(stages - 1, 0, -1)]
+    for name in names:
+        seq = {"b": m.b}.get(name, None)
+        if seq is None:
+            if name.startswith("e"):
+                seq = m.enc[int(name[1:]) - 1]
+            else:
+                seq = m.dec[stages - 1 - int(name[1:])]
         for i, (ci, bi) in enumerate(((0, 1), (3, 4))):
             conv, bn = seq[ci], seq[bi]
             s = bn.weight / torch.sqrt(bn.running_var + bn.eps)
             sd[f"{name}.{i}.w"] = (conv.weight * s[:, None, None, None]).detach().cpu().numpy()
             sd[f"{name}.{i}.b"] = ((conv.bias - bn.running_mean) * s + bn.bias).detach().cpu().numpy()
-    for name in ("u3", "u2", "u1", "out"):
-        layer = getattr(m, name)
+    for i, layer in enumerate(m.up):
+        name = f"u{stages - 1 - i}"
         sd[f"{name}.w"] = layer.weight.detach().cpu().numpy()
         sd[f"{name}.b"] = layer.bias.detach().cpu().numpy()
+    sd["out.w"] = m.out.weight.detach().cpu().numpy()
+    sd["out.b"] = m.out.bias.detach().cpu().numpy()
     if cond:
         for name in ("eL", "eV", "eT"):
             sd[name] = getattr(m, name).weight.detach().cpu().numpy()
         sd["bott.w"] = m.bott.weight.detach().cpu().numpy()
         sd["bott.b"] = m.bott.bias.detach().cpu().numpy()
-    meta = dict(format="jamonet-1", base=base, cdim=cdim, cond=cond, canvas=32, **extra)
+        if m.ppem:
+            sd["eP"] = m.eP.weight.detach().cpu().numpy()
+    meta = dict(format="jamonet-1", base=base, cdim=cdim, cond=cond, canvas=32, stages=stages,
+                ppem=bool(m.ppem), coord=bool(m.coord), **extra)
     np.savez_compressed(path, meta=np.array(json.dumps(meta)), **{k: v.astype(dtype) for k, v in sd.items()})
 
 
@@ -500,12 +529,17 @@ def main():
     ap.add_argument("--base", type=int, default=32)
     ap.add_argument("--cdim", type=int, default=16)
     ap.add_argument("--no-cond", action="store_true")
+    ap.add_argument("--stages", type=int, default=4, help="U-Net stages: 4 is e1 e2 e3 b (the shipped one)")
+    ap.add_argument("--ppem", action="store_true", help="condition on the source cell height (px) as well")
+    ap.add_argument("--coord", action="store_true", help="two extra input channels: normalised x and y")
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sizes", default="", help="pixel sizes for sources that render (passed to the loaders)")
     ap.add_argument("--cache", default="", help="DIR of rendered label npz, so retraining needs no fonts")
+    ap.add_argument("--lineage-frac", type=float, default=1.0,
+                    help="keep this fraction of the whole groups (lineages), seeded; the learning curve")
     a = ap.parse_args()
     import torch
     import torch.nn.functional as F
@@ -520,6 +554,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
     srcs = read_manifest(a.manifest)
+    if a.lineage_frac < 1.0:                     # whole lineages only: no face of a kept lineage is split
+        names = sorted({s["group"] for s in srcs if s["group"] not in a.holdout})
+        rng0 = np.random.default_rng(a.seed + 977)
+        keep = {names[i] for i in np.nonzero(rng0.random(len(names)) < a.lineage_frac)[0]}
+        srcs = [s for s in srcs if s["group"] in a.holdout or s["group"] in keep]
+        print(f"lineages: {len(keep)} of {len(names)} kept", flush=True)
     groups, prov = [], []
     evalsets = {}
     for s in srcs:
@@ -541,13 +581,14 @@ def main():
                 y, _ = jamonet.to_canvas(planes.astype(np.float32))
                 groups.append(dict(name=s["name"], k=geom[0], x=torch.from_numpy((x[:, None] > 0).astype(np.uint8)),
                                    y=torch.from_numpy((y > 0).astype(np.uint8)), lvt=torch.from_numpy(jamo),
+                                   ppem=torch.full((len(pre),), int(pre.shape[1]), dtype=torch.long),
                                    w=s["weight"]))
         if use:
             sha, nbytes = source_file_id(s["path"], s["kind"], s["note"], sizes)
             prov.append(dict(name=s["name"], kind=s["kind"], file=os.path.basename(s["path"]), sha256=sha,
                              bytes=nbytes, group=s["group"], weight=s["weight"],
                              licence=s["licence"], note=s["note"], syllables=n_syl))
-    model = make_model(a.base, a.cdim, not a.no_cond).to(dev)
+    model = make_model(a.base, a.cdim, not a.no_cond, a.stages, a.ppem, a.coord).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     total = sum(len(g["x"]) for g in groups)
     per_epoch = max(1, total // a.batch)
@@ -567,7 +608,7 @@ def main():
             dy, dx = (np.random.randint(-1, 2, 2) * g["k"]).tolist()
             xb, yb = torch.roll(xb, (dy, dx), (2, 3)), torch.roll(yb, (dy, dx), (2, 3))
             xb, yb, lv = xb.to(dev), yb.to(dev), g["lvt"][idx].to(dev)
-            logit = model(xb, lv)
+            logit = model(xb, lv, g["ppem"][idx].to(dev))
             m = (xb > 0).expand_as(logit).float()
             loss = (F.binary_cross_entropy_with_logits(logit, yb, reduction="none") * m).sum() / m.sum()
             opt.zero_grad()
@@ -595,14 +636,15 @@ def main():
     sample = []
     for g in groups:
         idx = rng.choice(len(g["x"]), min(64, len(g["x"])), replace=False)
-        sample.append((g["x"][idx].numpy()[:, 0], g["lvt"][idx].numpy()))
+        sample.append((g["x"][idx].numpy()[:, 0], g["lvt"][idx].numpy(), g["ppem"][idx].numpy()))
     parity = dict(syllables=0, ink_pixels=0, max_prob_diff_fp32=0.0, max_prob_diff_fp16=0.0, label_flips_fp16=0)
-    for xs, lv in sample:
+    for xs, lv, pe in sample:
         with torch.no_grad():
             tprob = torch.sigmoid(model(torch.from_numpy(xs[:, None].astype(np.float32)).to(dev),
-                                        torch.from_numpy(lv).to(dev))).cpu().numpy()
+                                        torch.from_numpy(lv).to(dev),
+                                        torch.from_numpy(pe).to(dev))).cpu().numpy()
         for key, nt in (("fp32", net32), ("fp16", net)):
-            nprob = 1 / (1 + np.exp(-np.clip(nt.forward(xs[:, None].astype(np.float32), lv), -60, 60)))
+            nprob = 1 / (1 + np.exp(-np.clip(nt.forward(xs[:, None].astype(np.float32), lv, pe), -60, 60)))
             ink = (xs > 0)[:, None].repeat(3, 1)
             parity[f"max_prob_diff_{key}"] = max(parity[f"max_prob_diff_{key}"], float(np.abs(nprob - tprob)[ink].max()))
             if key == "fp16":
@@ -617,7 +659,8 @@ def main():
             prob, prop = jamonet.predict(net, pre, jamo)
             with torch.no_grad():
                 x, geom = jamonet.to_canvas(pre[:256].astype(np.float32))
-                tl = model(torch.from_numpy(x[:, None]).to(dev), torch.from_numpy(jamo[:256]).to(dev))
+                tl = model(torch.from_numpy(x[:, None]).to(dev), torch.from_numpy(jamo[:256]).to(dev),
+                           torch.full((min(256, len(pre)),), int(pre.shape[1]), dtype=torch.long, device=dev))
                 tp = jamonet.from_canvas(torch.sigmoid(tl).cpu().numpy(), pre.shape[1], pre.shape[2], geom)
             worst = max(worst, float(np.abs(tp - prob[:256]).max()))
             ink = pre.astype(bool)

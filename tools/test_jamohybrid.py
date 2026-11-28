@@ -24,27 +24,17 @@ MODEL_V1 = os.path.join(HERE, "models", "jamohybrid-v1.npz")   # the previous on
 SANS = os.path.join(ROOT, "svf", "iolo", "SANS8J.SVF")
 
 
-def tiny_model(path, base=4, cdim=3, seed=0):
-    """A random jamonet-1 weights file (base 4) in the export format."""
+def tiny_model(path, base=4, cdim=3, seed=0, stages=4, coord=False, ppem=False):
+    """A random jamonet-1 weights file (base 4) in the export format, at any stage depth and feature set."""
+    import jamonet
     rng = np.random.default_rng(seed)
     sd = {}
-    chans = {"e1": (1 + cdim, base), "e2": (base, 2 * base), "e3": (2 * base, 4 * base), "b": (4 * base, 8 * base),
-             "d3": (8 * base, 4 * base), "d2": (4 * base, 2 * base), "d1": (2 * base, base)}
-    for name, (cin, cout) in chans.items():
-        sd[f"{name}.0.w"] = rng.normal(0, 0.3, (cout, cin, 3, 3))
-        sd[f"{name}.0.b"] = rng.normal(0, 0.1, cout)
-        sd[f"{name}.1.w"] = rng.normal(0, 0.3, (cout, cout, 3, 3))
-        sd[f"{name}.1.b"] = rng.normal(0, 0.1, cout)
-    for name, (cin, cout) in {"u3": (8 * base, 4 * base), "u2": (4 * base, 2 * base), "u1": (2 * base, base)}.items():
-        sd[f"{name}.w"] = rng.normal(0, 0.3, (cin, cout, 2, 2))
-        sd[f"{name}.b"] = rng.normal(0, 0.1, cout)
-    sd["out.w"] = rng.normal(0, 0.3, (3, base, 1, 1))
-    sd["out.b"] = rng.normal(0, 0.1, 3)
-    for name, n in (("eL", 19), ("eV", 21), ("eT", 28)):
-        sd[name] = rng.normal(0, 0.3, (n, cdim))
-    sd["bott.w"] = rng.normal(0, 0.3, (8 * base, cdim))
-    sd["bott.b"] = rng.normal(0, 0.1, 8 * base)
-    meta = dict(format="jamonet-1", base=base, cdim=cdim, cond=True, canvas=32)
+    for k, shape in jamonet.expected_shapes(base, cdim, True, stages, coord).items():
+        sd[k] = rng.normal(0, 0.3, shape) if len(shape) > 1 else rng.normal(0, 0.1, shape)
+    if ppem:
+        sd["eP"] = rng.normal(0, 0.3, (40, cdim))
+    meta = dict(format="jamonet-1", base=base, cdim=cdim, cond=True, canvas=32, stages=stages,
+                coord=coord, ppem=ppem)
     np.savez_compressed(path, meta=np.array(json.dumps(meta)), **{k: v.astype(np.float16) for k, v in sd.items()})
 
 
@@ -102,6 +92,23 @@ class TestForward(unittest.TestCase):
             self.assertTrue(((q1.max(axis=1) > 0) == (pre > 0)).all())    # every ink pixel gets a slot, nothing else
             self.assertEqual(int(q1[[0, 3], 2].sum()), 0)                   # no final plane without a final
             self.assertEqual(float(p1[[0, 3], 2].max()), 0.0)
+
+    def test_depth_and_features(self):
+        """A weights file at 3 / 5 stages, and with the coordinate channels or the ppem embedding, loads and runs."""
+        import jamonet
+        with tempfile.TemporaryDirectory() as d:
+            rng = np.random.default_rng(4)
+            pre = (rng.random((4, 12, 12)) > 0.6).astype(np.uint8)
+            jamo = np.array([[0, 0, 0], [3, 8, 4], [18, 20, 27], [9, 13, 0]])
+            for name, kw in (("s3", dict(stages=3)), ("s5", dict(stages=5)),
+                             ("coord", dict(coord=True)), ("ppem", dict(ppem=True))):
+                path = os.path.join(d, name + ".npz")
+                tiny_model(path, **kw)
+                m = jamonet.Model(path)
+                p, q = jamonet.predict(m, pre, jamo)
+                self.assertEqual(p.shape, (4, 3, 12, 12), name)
+                self.assertTrue((q.max(axis=1) > 0).sum() > 0, name)
+                self.assertEqual(m.meta["stages"], kw.get("stages", 4), name)
 
     def test_weights_validated(self):
         import jamonet
