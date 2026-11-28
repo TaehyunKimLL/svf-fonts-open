@@ -35,6 +35,55 @@
 > measurably better where the model has never seen the designer, the composition is unchanged, and the cost is Single
 > Day at 16 / 24 px. Full provenance and every table: [jamohybrid-v2.md](../../../tools/models/jamohybrid-v2.md).
 
+> **Scaling study (2026-11-29, card t_9715cf62 follow-up).** All obtainable composite families on the host (88 after
+> deduplicating 181 valid faces to one per family), plus every bitmap ground truth and `svf/` source of v1: 88 + 46
+> lineages, rendered at 9/12/16/24 px mono and grey, 400 syllables per render. Protocol for every sweep run: 12 epochs,
+> base 16, 4 stages, seed 0, one lineage fold held out (the same command as the v2 folds). Held-out accuracy is the mean
+> label accuracy over the held-out composite faces; the SVG-free ground truth (Apple, Windows 95 Gulim, `svf/`) is
+> reported where the fold has one.
+>
+> | fold held out | held-out composite | bitmap / svf ground truth |
+> |---|---|---|
+> | Windows Gulim / Dotum / Batang / Gungsuh / New Gulim | 0.9778 | Gulim 95 0.9888 |
+> | Un fonts (16 faces) | 0.9741 | - |
+> | Naver (Nanum + D2Coding, 18 faces) | 0.9761 | - |
+> | Gothic A1 + Single Day + NeoDunggeunmo (+ their svf and GT) | 0.9750 | svf GT gotha 0.963, gothb 0.946, sgday 0.978, ndgpr 0.991 |
+>
+> **Capacity** on the fourth fold, 12 epochs, mean over its three held-out composite families (Gothic A1, Single Day,
+> Neo Dunggeunmo; 32 renders). Parameters as shipped, file fp16:
+>
+> | variant | params | file | held-out |
+> |---|---|---|---|
+> | base 16, 3 stages | 121,907 | 232 KB | **0.9857** |
+> | base 32, 4 stages | 1,937,955 | 3.6 MB | 0.9845 |
+> | base 16, 4 stages + coordinate channels | 489,043 | 912 KB | 0.9845 |
+> | base 16, 5 stages | 1,948,595 | 3.6 MB | 0.9831 |
+> | base 16, 4 stages (v2's shape) | 488,755 | 912 KB | 0.9790 |
+> | base 64, 4 stages | 7,720,963 | 14.3 MB | 0.9783 |
+> | base 16, 4 stages + ppem embedding | 489,395 | 913 KB | 0.9618 |
+>
+> At 20 epochs the same comparison holds: 3 stages 0.9862, 4 stages 0.9784. **Depth is worth more than width, and
+> shallower is better here**: 3 stages beats v2's 4 stages by 0.007 at a quarter of the parameters, base 32 buys
+> 0.0012 for 16x the parameters, and base 64 is worse (overfit at this budget) and 15x the recommended file. The ppem
+> embedding is the one clear loss (it memorises the training sizes and misleads on a held-out designer, 0.9106 at
+> 12 px); coordinates are neutral.
+>
+> **Learning curve**, whole lineages kept (fold D, mean over all its held-out faces): 25 % 0.9139, 50 % 0.9221,
+> 100 % 0.9750. The last doubling is worth +0.053 and the first +0.008, so the curve has not flattened at 88 + 46
+> lineages: data still moves the result much more than capacity does.
+>
+> **Upper bound.** Trained on everything (no holdout, 9/12/16/24 px, 20 epochs, 248 s): the same 3-stage model scores
+> 0.9907 over the faces of the fourth fold (Gothic A1 0.9916, Single Day 0.9898, Neo Dunggeunmo 0.9907), 0.9931 on the
+> Windows 95 Gulim strike and 0.953-0.993 on the `svf/` ground truth — the fit of the training distribution, not
+> generalisation. The same configuration with the fourth fold held out scores 0.9862, so "all in" is worth about 0.005
+> over a lineage fold.
+>
+> **Recommendation.** Base 16, 3 stages: 121,907 parameters, 232 KB fp16, 2.5 s per 2,350 syllables and 11.0 s per
+> 11,172 on 4 CPU threads (v2: 2.8 s / 12.0 s), within 0.002 of every larger variant and the smallest of them. No
+> weights ship from this study: the recommendation's shipping evidence is the four-fold table at 20 epochs, and only
+> one of those folds was run at that budget before the study stopped (it agrees with the sweep, 0.9862 against 0.9784).
+> The shipped `jamohybrid-v2.npz` stays the default.
+
 > **v2 implemented (2026-11-28)** on branch `jamo-hybrid-v2`, same weights. The top-down sets of the Goal and sections 3
 > and 5 below are v1. v2 groups inside the exact JSET structure (set limits per lead class, per vowel, per tail class),
 > merges bottom-up under the identity gates, and stops on a merge tolerance (`--tol`, default cell height / 12 px) and
