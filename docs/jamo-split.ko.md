@@ -789,7 +789,7 @@ Unifont는 6/3/1 벌 체계에서 조각을 겹쳐 한글을 만든다
 ### 7.8 쓸 수 있는 도구
 
 빌더는 `tools/jamohybrid.py`로 배포한다([도구](tools.ko.md#toolsjamohybridpy)). OFL 폰트 3종으로 따라 하는 명령과 측정 예는 [자모 분리 실습 가이드](jamo-split-guide.ko.md)에 있다. numpy가 필요하고 torch는 필요 없다.
-- 모델: `tools/models/jamohybrid-v2.npz`(2026-11-29부터 기본), 0.9 MB, MIT. v1의 자료에 조합형 트루타입 계열 26종을 더했고,
+- 모델: `tools/models/jamohybrid-v2.npz`(2026-11-29부터 기본), 0.9 MB, MIT. v1의 자료에 조합형 트루타입 26종(17계열)을 더했고,
   학습할 때 음절 전체의 윤곽선을 컴포넌트별로 나누어 렌더링한다(모노와 그레이, 9~24 px, KS와 비KS).
   `--model tools/models/jamohybrid-v1.npz`로 v1을 고른다. [모델 노트](../tools/models/jamohybrid-v2.md)에 원본마다 해시와 모든
   묶음 평가를, [v1 노트](../tools/models/jamohybrid-v1.md)에 비트맵 원본을 적었다.

@@ -4,7 +4,8 @@
 > the 69 composite families for a later version; this is that version. `tools/train_jamohybrid.py` gained a `ttf`
 > source (labels rendered from the whole glyph's outline split by the component contour ranges, modes m / g as in the
 > zero-shot research, sizes 9-24, per-font component order, KS and non-KS syllables). The training set is v1's sources
-> plus 18 composite lineages, sampled per lineage. Folds hold out a whole lineage; the labels of a held-out one are
+> plus 26 composite TrueType faces in 17 lineages, sampled per lineage. Folds hold out a whole lineage; the labels of
+> a held-out one are
 > rendered by the same recipe and measured with label accuracy (pixels in the right slot).
 >
 > First fold, Windows Gulim / Dotum / Batang / Gungsuh / New Gulim held out (all of the family, and the Windows 95

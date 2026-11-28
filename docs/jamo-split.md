@@ -783,8 +783,8 @@ afford (wrong pixels with standard limits, fixed / derived groups: Seoul 10 써 
 
 The builder ships as `tools/jamohybrid.py` ([tools](tools.md#toolsjamohybridpy)). For worked examples on three OFL fonts (commands, measured outputs and piece sheets), see the [Hands-on guide to jamo splitting](jamo-split-guide.md). It needs numpy, not torch.
 - Model: `tools/models/jamohybrid-v2.npz` (default since 2026-11-29), 0.9 MB, MIT. It adds to v1's data 26 composite
-  TrueType lineages, rendered at training time from the whole syllable's outline split by its components (mono and
-  grey, 9-24 px, KS and non-KS). `--model tools/models/jamohybrid-v1.npz` selects v1. [Its notes](../tools/models/jamohybrid-v2.md)
+  TrueType faces in 17 lineages, rendered at training time from the whole syllable's outline split by its components
+  (mono and grey, 9-24 px, KS and non-KS). `--model tools/models/jamohybrid-v1.npz` selects v1. [Its notes](../tools/models/jamohybrid-v2.md)
   list every source with its hash and every fold; [v1's](../tools/models/jamohybrid-v1.md) cover the bitmap sources.
 - Held-out label accuracy: v2 leaves every bitmap fold of v1 within 0.0004 and gains 0.002-0.035 where the source is
   unseen at train time (Neo Dunggeunmo Pro 16 0.955 to 0.990, Single Day 18 0.949 to 0.974). On composite outlines
