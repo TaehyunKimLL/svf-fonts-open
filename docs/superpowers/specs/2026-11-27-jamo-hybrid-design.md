@@ -1,5 +1,24 @@
 # Learned jamo split in this repository (`tools/jamohybrid.py`) - design
 
+> **Weights v2: composite TrueType labels (2026-11-28, card t_9715cf62)** on branch `jamo-model-v2`. Section 1.2 left
+> the 69 composite families for a later version; this is that version. `tools/train_jamohybrid.py` gained a `ttf`
+> source (labels rendered from the whole glyph's outline split by the component contour ranges, modes m / g as in the
+> zero-shot research, sizes 9-24, per-font component order, KS and non-KS syllables). The training set is v1's sources
+> plus 18 composite lineages, sampled per lineage. Folds hold out a whole lineage; the labels of a held-out one are
+> rendered by the same recipe and measured with label accuracy (pixels in the right slot).
+>
+> First fold, Windows Gulim / Dotum / Batang / Gungsuh / New Gulim held out (all of the family, and the Windows 95
+> Gulim strike): `--holdout gulim ttf-windows-gulim --eval gulim ttf-windows-gulim`, base 16, 20 epochs, 379.6 s.
+>
+> | face | v1 | v2 (family held out) |
+> |---|---|---|
+> | Windows 95 Gulim 12 / 16 (bitmap GT) | 0.991 / 0.986 | 0.9917 / 0.9860 |
+> | Gulim outline 12 mono / grey | 0.9781 / 0.9691 | 0.9853 / 0.9904 |
+> | Gulim outline 24 mono / grey | 0.9932 / 0.9945 | 0.9963 / 0.9964 |
+>
+> The bitmap ground truth does not move and the designer the model never saw gains 0.002-0.021. The remaining folds
+> and the decision are below.
+
 > **v2 implemented (2026-11-28)** on branch `jamo-hybrid-v2`, same weights. The top-down sets of the Goal and sections 3
 > and 5 below are v1. v2 groups inside the exact JSET structure (set limits per lead class, per vowel, per tail class),
 > merges bottom-up under the identity gates, and stops on a merge tolerance (`--tol`, default cell height / 12 px) and
