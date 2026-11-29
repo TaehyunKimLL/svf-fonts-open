@@ -274,7 +274,7 @@ the face lacks from jamo pieces fitted to the face (through `jamoset.fit_font`).
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--hangul FILE` (required) | - | Hangul BDF |
+| `--hangul FILE...` (required) | - | Hangul BDF; several (syllables cut from a driver and its Hanja file) are read as one face: a character comes from the first BDF that has it, and a later BDF's glyph keeps its row in the cell (its baseline moved to the first BDF's FONT_ASCENT) |
 | `--ascii FILE` (required) | - | ASCII BDF or HBF |
 | `--cell WxH` | `24x24` | cell |
 | `--ascent N` | ASCII face's FONT_ASCENT | cell row of the ASCII baseline |
@@ -1380,7 +1380,7 @@ bytes, licences, hangul, latin_only, subset, family, style, variant). It writes 
 ## 7. Finding and cutting fonts out of files
 
 The worked examples are in [recipes/programs-and-drivers.md](recipes/programs-and-drivers.md#finding-a-font-inside-a-program-or-data-file-with-claude) (a
-DOS TSR, a DOS driver), [recipes/rom-86box.md](recipes/rom-86box.md#korean-vga-font-roms-86box) (Korean VGA font ROMs) and [recipes/os2.md](recipes/os2.md#os2-korean-fonts-완성형-to-a-precomposed-face-and-a-jamo-set)
+DOS TSR, a DOS driver), [recipes/rom-86box.md](recipes/rom-86box.md#korean-vga-font-roms-86box) (Korean VGA font ROMs), [recipes/hangul-drivers.md](recipes/hangul-drivers.md#hangul-drivers-summary) (DOS Hangul BIOS drivers) and [recipes/os2.md](recipes/os2.md#os2-korean-fonts-완성형-to-a-precomposed-face-and-a-jamo-set)
 (OS/2). These tools read bytes and never run the file's code; run them with `python3 -I` on downloads.
 
 ### `tools/binscan.py`
@@ -1513,6 +1513,34 @@ a record offset not a multiple of 6, a piece address below 0x100, a 16-pixel rec
 
 **Repository modules imported.** None. **Third-party.** None. **Test.** `tools/test_extract.py` (a synthetic .COM with the
 instruction patterns and tables; the spec's geometry and a composed syllable).
+
+### `tools/hangulbios.py`
+
+**Purpose.** Write the `rawcarve.py compose` specs and the `rawcarve.py bdf --chars map` glyph maps of three DOS Hangul
+BIOS drivers from their own tables (recipes/hangul-drivers.md): the Eugene "Graphic Hangul BIOS for VGA" 3.10a
+(`HANGUL.COM`, an 8x2x4 jamo set; its `HANJA.FNT`) and Daewoo HECON 4.00 (`HECON.EXE`'s 16 px font generator module,
+row-cropped 10x4x4; the 24-dot 12x2x4 set of `EH24.SYS`; `HJ24.SYS`).
+
+**Status.** Special-purpose (two driver families), like `nkpspec.py`.
+
+**Inputs.** `eugene`: the .COM image; the table addresses come from the instruction bytes of its two Hangul routines.
+`hecon16`: `HECON.EXE`; the module is found by its banner "HanGeul font generator module for DAEWOO HECON" (the
+segment starts 0x10 bytes before it). `hecon24`: `HECON.EXE`; the two 21-byte vowel tables follow the set bases
+`00 1B 36 51 00 13 26 39 4C 5F`. `eugene-hanja`: optionally `HANJA.FNT` (slots that hold the missing-glyph box are left
+out). `hj24` and `ksrows` take no file.
+
+**Outputs.** A JSON spec (offsets and rules only, no glyph), or a map ("GLYPH U+XXXX" lines). `eugene-hanja`: 64 rows of
+96 slots, rows CA..FD then A1..AC, slot s = trail A0 + s. `hj24`: glyph 1.. the KS C 5601-1987 symbols of rows A1..AC
+without row A4 (A2 to A2E5), then the 4,888 Hanja. `ksrows --rows A4[,A6]`: glyph 0, 1, ... the defined codes of the
+rows in order (KS X 1001 decoded as CP949, so A4D4 is U+3164).
+
+**Synopsis.** `python3 tools/hangulbios.py eugene|hecon16|hecon24 FILE -o SPEC.json`, `python3 tools/hangulbios.py
+eugene-hanja [HANJA.FNT] -o MAP`, `python3 tools/hangulbios.py hj24 -o MAP`, `python3 tools/hangulbios.py ksrows --rows
+A4 -o MAP`. Exit 1 with a message when a routine, banner or table is missing or not in the expected shape (an 8x2x4
+numbering, 5 initial / 4 final sets by vowel, 6 / 4 for 24 dots).
+
+**Repository modules imported.** None. **Third-party.** None. **Test.** `tools/test_hangulbios.py` (synthetic images
+with the instruction patterns, the module banner and tables; a syllable composed by `rawcarve.py compose`; the maps).
 
 ### `tools/rawcarve.py`
 

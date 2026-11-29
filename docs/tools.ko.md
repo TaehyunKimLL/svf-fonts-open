@@ -263,7 +263,7 @@ MI1/MI2 "L" 페이스용으로 작성되었으나 게임 전용은 아니다.
 
 | 옵션 | 기본값 | 의미 |
 |---|---|---|
-| `--hangul FILE` (필수) | - | 한글 BDF |
+| `--hangul FILE...` (필수) | - | 한글 BDF. 여러 개(드라이버에서 잘라 낸 음절과 그 한자 파일)를 주면 한 페이스로 읽는다: 글자는 그것을 가진 첫 BDF에서 오고, 뒤 BDF의 글리프는 셀 안의 행을 지킨다(기준선을 첫 BDF의 FONT_ASCENT로 옮긴다) |
 | `--ascii FILE` (필수) | - | ASCII BDF 또는 HBF |
 | `--cell WxH` | `24x24` | 셀 |
 | `--ascent N` | ASCII 페이스의 FONT_ASCENT | ASCII 기준선의 셀 행 |
@@ -1294,7 +1294,7 @@ bytes, licences, hangul, latin_only, subset, family, style, variant). 폰트는 
 ## 7. 파일 안의 폰트를 찾아 잘라 내기
 
 실행 예는 [recipes/programs-and-drivers.ko.md](recipes/programs-and-drivers.ko.md#claude와-함께-프로그램이나-데이터-파일-안의-폰트-찾기)(DOS TSR, DOS 드라이버),
-[recipes/rom-86box.ko.md](recipes/rom-86box.ko.md#한글-vga-폰트-rom-86box)(한글 VGA 폰트 ROM)와 [recipes/os2.ko.md](recipes/os2.ko.md#os2-한글-폰트완성형에서-완성형-페이스와-자모-세트-만들기)(OS/2)에 있다. 이 도구들은 바이트만 읽고
+[recipes/rom-86box.ko.md](recipes/rom-86box.ko.md#한글-vga-폰트-rom-86box)(한글 VGA 폰트 ROM), [recipes/hangul-drivers.ko.md](recipes/hangul-drivers.ko.md#hangul-drivers-summary)(DOS 한글 BIOS 드라이버)와 [recipes/os2.ko.md](recipes/os2.ko.md#os2-한글-폰트완성형에서-완성형-페이스와-자모-세트-만들기)(OS/2)에 있다. 이 도구들은 바이트만 읽고
 파일의 코드를 실행하지 않는다. 내려받은 파일에는 `python3 -I`로 실행하라.
 
 ### `tools/binscan.py`
@@ -1409,6 +1409,33 @@ bytes, licences, hangul, latin_only, subset, family, style, variant). 폰트는 
 
 **내부 모듈.** 없음. **서드파티.** 없음. **테스트.** `tools/test_extract.py`(명령어 패턴과 표를 가진 합성 .COM. 명세의
 기하와 조합한 음절).
+
+### `tools/hangulbios.py`
+
+**목적.** DOS 한글 BIOS 드라이버 세 가지의 `rawcarve.py compose` 명세와 `rawcarve.py bdf --chars map` 글리프 맵을 드라이버
+자신의 표에서 쓴다(recipes/hangul-drivers.ko.md): 유진 "Graphic Hangul BIOS for VGA" 3.10a(`HANGUL.COM`, 8x2x4 자모 세트와
+`HANJA.FNT`), 대우 HECON 4.00(`HECON.EXE`의 16 px 폰트 생성기 모듈, 행 잘림 10x4x4; `EH24.SYS`의 24도트 12x2x4 세트;
+`HJ24.SYS`).
+
+**상태.** 특수 목적(드라이버 계열 둘). `nkpspec.py`와 같은 종류다.
+
+**입력.** `eugene`: .COM 이미지. 표 주소는 두 한글 루틴의 명령어 바이트에서 얻는다. `hecon16`: `HECON.EXE`. 모듈은 배너
+"HanGeul font generator module for DAEWOO HECON"으로 찾는다(세그먼트는 그 0x10 바이트 앞에서 시작한다). `hecon24`:
+`HECON.EXE`. 21 바이트 중성 표 둘이 벌 기준값 `00 1B 36 51 00 13 26 39 4C 5F` 뒤에 있다. `eugene-hanja`: `HANJA.FNT`를 주면
+빠진 글자 상자가 든 슬롯을 뺀다. `hj24`와 `ksrows`는 파일을 받지 않는다.
+
+**출력.** JSON 명세(오프셋과 규칙뿐, 글리프 없음) 또는 맵("GLYPH U+XXXX" 줄). `eugene-hanja`: 96 슬롯짜리 행 64개, CA..FD행
+다음 A1..AC행, 슬롯 s = 둘째 바이트 A0 + s. `hj24`: 글리프 1부터 A4행을 뺀 A1..AC행의 KS C 5601-1987 기호(A2는 A2E5까지),
+다음 한자 4,888자. `ksrows --rows A4[,A6]`: 글리프 0, 1, ...이 그 행들의 정의된 코드를 차례로(KS X 1001을 CP949로 풀므로
+A4D4는 U+3164).
+
+**사용법.** `python3 tools/hangulbios.py eugene|hecon16|hecon24 FILE -o SPEC.json`, `python3 tools/hangulbios.py
+eugene-hanja [HANJA.FNT] -o MAP`, `python3 tools/hangulbios.py hj24 -o MAP`, `python3 tools/hangulbios.py ksrows --rows
+A4 -o MAP`. 루틴, 배너, 표가 없거나 기대한 모양이 아니면(8x2x4 번호, 중성별 초성 5 / 종성 4 벌, 24도트는 6 / 4) 메시지와
+함께 종료 코드 1.
+
+**내부 모듈.** 없음. **서드파티.** 없음. **테스트.** `tools/test_hangulbios.py`(명령어 패턴, 모듈 배너와 표를 가진 합성
+이미지; `rawcarve.py compose`로 조합한 음절; 맵).
 
 ### `tools/rawcarve.py`
 

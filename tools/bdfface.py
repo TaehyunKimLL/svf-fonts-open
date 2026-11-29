@@ -9,6 +9,9 @@ tool makes one from a KS X 1001 BDF (a DOS-era 24 dot jamo font goes through jam
 
 --hangul    a BDF whose ENCODING is a KS X 1001 GL code (CHARSET_REGISTRY ksx1001 / ksc5601, as Baekmuk's
             bdf/*.bdf) or a Unicode code point (iso10646). Only the syllables --chars-from names are written.
+            Several BDFs (--hangul A.bdf B.bdf ...: syllables cut from a driver and its Hanja file) are read as one
+            face: a character comes from the first BDF that has it, and a glyph of a later BDF keeps its row in
+            the cell (its baseline moved to the first BDF's FONT_ASCENT).
 --ascii     a BDF or an HBF (12x24.hbf with its .bin / .bin.gz beside it); ASCII 0x20..0x7E is taken from it.
 --ascent    the cell row of the ASCII baseline, which is also the SVF's ascent field (default: the ASCII face's own
             FONT_ASCENT). Syllables stand where the Hangul BDF puts them (its FONT_ASCENT as the baseline row, so a
@@ -267,6 +270,17 @@ def read_face(path, unicode_enc=None):
     return read_hbf(path) if b"HBF_START_FONT" in head else read_bdf(path, unicode_enc)
 
 
+def merge_faces(faces):
+    """Several (Face, glyphs) read as one: a code comes from the first face that has it; a later face's glyph is
+    moved by the difference of the ascents, so it keeps its row in the cell under the first face's FONT_ASCENT."""
+    first, glyphs = faces[0][0], dict(faces[0][1])
+    for face, more in faces[1:]:
+        dy = first.ascent - face.ascent
+        for cp, (bw, bh, bx, by, rows, adv) in more.items():
+            glyphs.setdefault(cp, (bw, bh, bx, by + dy, rows, adv))
+    return Face(first.ascent, glyphs, first.box_w, first.box_h), glyphs
+
+
 def place(glyph, cell_w, cell_h, ascent):
     """The glyph's rows in the cell: its baseline (BDF y offset 0) on row @p ascent, its origin on column 0. Ink
     that falls outside the cell is dropped; returns (rows, clipped)."""
@@ -431,7 +445,8 @@ def build(hangul, ascii_face, cell_w, cell_h, ascent, chars, hangul_advance=None
 
 def main():
     ap = argparse.ArgumentParser(description="1 bpp SVF from a precomposed Hangul BDF and an ASCII BDF/HBF")
-    ap.add_argument("--hangul", required=True, help="Hangul BDF (KS X 1001 or Unicode ENCODING)")
+    ap.add_argument("--hangul", required=True, nargs="+", help="Hangul BDF (KS X 1001 or Unicode ENCODING); several "
+                    "are read as one face, a character from the first that has it")
     ap.add_argument("--ascii", required=True, help="ASCII BDF or HBF")
     ap.add_argument("--cell", default="24x24", help="cell WxH (default 24x24)")
     ap.add_argument("--ascent", type=int, help="cell row of the ASCII baseline (default: the ASCII face's FONT_ASCENT)")
@@ -454,7 +469,7 @@ def main():
         import mkfont
         cps, counts = mkfont.collect_chars_from_files(args.chars_from)
         cell_w, cell_h = (int(x) for x in args.cell.lower().split("x"))
-        hangul = read_face(args.hangul)
+        hangul = merge_faces([read_face(p) for p in args.hangul])
         ascii_face = read_face(args.ascii, unicode_enc=True)
         ascent = args.ascent if args.ascent is not None else ascii_face[0].ascent
         mask = None
