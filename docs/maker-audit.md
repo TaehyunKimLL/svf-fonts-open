@@ -2,10 +2,10 @@
 
 # SVF maker capability audit
 
-This page describes the maker's inputs, routes, controls, previews and runtime boundaries.
+This page describes the [maker](glossary.md#maker-svf-maker)'s inputs, routes, controls, previews and runtime boundaries.
 See the [desktop app](desktop-app.md) for use, [desktop implementation](maker-desktop.md) for packaging,
 [recipes](recipes/desktop-routes.md#desktop-app-and-maker-routes) for command-line equivalents, and
-[the maker guide](../maker/README.md) for the HTTP API.
+[the maker guide](../maker/README.md) for the HTTP API (unfamiliar terms: [Glossary](glossary.md)).
 
 ## 1. Inputs and conversion routes
 

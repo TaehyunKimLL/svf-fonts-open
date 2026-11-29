@@ -2,7 +2,7 @@
 
 # SVF C 렌더러: 통합 가이드
 
-이 가이드는 SVF C 렌더러(`c/`)를 프로그램에 통합하는 방법을 설명한다. 소스 추가, 페이스 열기, 펌웨어 내장, 장치 용량에 맞는 페이스 선택, 자모 세트를 이용한 한글 음절 조합과 UTF-8 텍스트 렌더링, 타깃 선택, 메모리 예산 계산, 플랫폼별 빌드, 문제 해결까지 순서대로 다룬다.
+이 가이드는 [SVF](glossary.ko.md#svf-svfn) C 렌더러(`c/`)를 프로그램에 통합하는 방법을 설명한다. 소스 추가, [페이스](glossary.ko.md#페이스-svf-svf-파일-face) 열기, 펌웨어 내장, 장치 용량에 맞는 페이스 선택, [자모 세트](glossary.ko.md#자모-세트-jamo-set)를 이용한 한글 음절 조합과 [UTF-8](glossary.ko.md#utf-8-utf-8) 텍스트 렌더링, [타깃](glossary.ko.md#타깃-종류-kind) 선택, 메모리 예산 계산, 플랫폼별 빌드, 문제 해결까지 순서대로 다룬다.
 
 이 문서는 통합 튜토리얼이다. 레퍼런스는 [c/README.ko.md](../c/README.ko.md)(API 표·컴파일 타임 스위치·포트 목록)이며, 무엇보다 각 함수의 정확한 규약은 [c/include/svf.h](../c/include/svf.h) 주석이 기준이다. 파일 포맷은 [spec/SVF.ko.md](../spec/SVF.ko.md)에, 내부 설계는 [spec/renderer-design.ko.md](../spec/renderer-design.ko.md)에 정리되어 있다.
 

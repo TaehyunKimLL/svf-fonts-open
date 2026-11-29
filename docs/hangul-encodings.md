@@ -2,9 +2,10 @@
 
 # Hangul encodings: from SBCS and DBCS to fonts and platforms
 
-Start here before reading [Johab and jamo sets](jamo-sets.md) or converting legacy Korean fonts.
-Most older Korean font files have no modern Unicode character map: their glyphs sit in the byte order of a double-byte
-character set (DBCS), or as separate jamo pieces indexed by a 16-bit bit field. Understanding SBCS, DBCS, KS X 1001,
+Start here before reading [Johab and jamo sets](jamo-sets.md) or converting legacy Korean fonts (for quick definitions of
+unfamiliar terms, see the [Glossary](glossary.md)).
+Most older Korean font files have no modern Unicode [character map](glossary.md#cmap--character-to-glyph-mapping-문자-글리프-매핑): their [glyphs](glossary.md#glyph-글리프) sit in the byte order of a [double-byte
+character set (DBCS)](glossary.md#sbcs-dbcs-and-mbcs-sbcsdbcsmbcs), or as separate [jamo](glossary.md#jamo-자모-초성중성종성) pieces indexed by a 16-bit bit field. Understanding SBCS, DBCS, KS X 1001,
 CP949 and Johab explains why conversion tools take switches such as `--grid 0xA1,0xA1,94`, `--dense` or `--layout 844`,
 and why Korean fonts split historically into precomposed tables (완성형) and jamo sets (조합형).
 

@@ -2,8 +2,8 @@
 
 # SVF maker 데스크톱 앱
 
-SVF maker 데스크톱 앱은 사용자가 가진 폰트를 자신의 컴퓨터에서 SVF 페이스(face)로 변환한다. 폰트(아웃라인 폰트, 비트맵
-폰트, 클래식 Mac 한글 폰트, DOS Johab 폰트, 기존 SVF 파일)와 출력 폴더를 고르면, 앱은 각 파일이 어떤 종류인지 감지하고
+[SVF maker](glossary.ko.md#메이커-svf-maker-maker) 데스크톱 앱은 사용자가 가진 폰트를 자신의 컴퓨터에서 [SVF 페이스(face)](glossary.ko.md#페이스-svf-svf-파일-face)로 변환한다. 폰트([아웃라인 폰트](glossary.ko.md#비트맵-폰트와-아웃라인-폰트-bitmap-font-and-outline-font), 비트맵
+폰트, 클래식 Mac 한글 폰트, DOS [Johab](glossary.ko.md#조합형-johab-cp1361) 폰트, 기존 SVF 파일)와 출력 폴더를 고르면, 앱은 각 파일이 어떤 종류인지 감지하고
 적합한 변환 경로를 제시하며, 저장소의 폰트 도구를 실행하고, 이식 가능한 C 렌더러로 그린 모든 결과를 보여 주고,
 페이스를 출력 폴더에 쓴다. 데스크톱 앱은 소스를 로컬에서 읽으며 폰트를 업로드하지 않는다.
 

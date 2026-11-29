@@ -2,8 +2,8 @@
 
 # SVF maker desktop app
 
-The SVF maker desktop app turns your own fonts into SVF faces on your own computer. You pick fonts (outline fonts, bitmap
-fonts, classic Mac Hangul fonts, DOS Johab fonts, existing SVF files) and an output folder; the app detects what each file
+The [SVF maker](glossary.md#maker-svf-maker) desktop app turns your own fonts into [SVF faces](glossary.md#face-svf-svf-file-페이스) on your own computer. You pick fonts ([outline fonts](glossary.md#bitmap-font-and-outline-font-비트맵-폰트와-아웃라인-폰트), bitmap
+fonts, classic Mac Hangul fonts, DOS [Johab](glossary.md#johab-조합형-cp1361) fonts, existing SVF files) and an output folder; the app detects what each file
 is, offers the conversion routes that fit, runs the repository's font tools, shows every result drawn by the portable C
 renderer, and writes the faces into the output folder. The desktop app reads sources locally and does not upload fonts.
 

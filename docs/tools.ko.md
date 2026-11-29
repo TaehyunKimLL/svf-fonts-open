@@ -2,8 +2,8 @@
 
 # 도구
 
-폰트 읽기, SVFN 페이스 생성·변환, 검사에 쓰는 명령줄 도구의 참조 문서이다.
-포맷과 용어는 [SVF 명세](../spec/SVF.ko.md)와 [용어집](../spec/SVF.ko.md#glossary),
+폰트 읽기, [SVFN](glossary.ko.md#svf-svfn) [페이스](glossary.ko.md#페이스-svf-svf-파일-face) 생성·변환, 검사에 쓰는 명령줄 도구의 참조 문서이다.
+포맷과 용어는 [SVF 명세](../spec/SVF.ko.md)와 [용어집](glossary.ko.md),
 조합 원리는 [자모 세트](jamo-sets.ko.md), 커버리지와 비트 깊이는 [안티앨리어싱](anti-aliasing.ko.md)을 참고한다.
 
 입력 종류별 실행 예는 [레시피](recipes.ko.md)에 있다. 생성한 페이스를 사용하는 방법은

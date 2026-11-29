@@ -2,9 +2,9 @@
 
 # 레시피: 폰트에서 SVF 페이스(face)까지
 
-아웃라인 폰트, 비트맵 폰트, 원시 자모 파일, 폰트 ROM에서 완성형 SVF 페이스나 자모 세트를 만드는 방법을 설명한다.
-아래의 입력 형식 표에서 시작한다. 자모 세트 설계는 [자모 세트](jamo-sets.ko.md), 안티앨리어싱은 [안티앨리어싱](anti-aliasing.ko.md)를 참고한다. 옵션은 [도구 설명서](tools.ko.md), 바이너리 형식과 용어는
-[SVF 형식](../spec/SVF.ko.md)과 [한영 용어집](../spec/SVF.ko.md#glossary)을 참고한다.
+[아웃라인 폰트](glossary.ko.md#비트맵-폰트와-아웃라인-폰트-bitmap-font-and-outline-font), 비트맵 폰트, 원시 자모 파일, 폰트 ROM에서 [완성형](glossary.ko.md#완성형과-조합형-precomposed-and-combining) [SVF 페이스](glossary.ko.md#페이스-svf-svf-파일-face)나 [자모 세트](glossary.ko.md#자모-세트-jamo-set)를 만드는 방법을 설명한다.
+아래의 입력 형식 표에서 시작한다. 자모 세트 설계는 [자모 세트](jamo-sets.ko.md), 안티앨리어싱은 [안티앨리어싱](anti-aliasing.ko.md)를 참고한다. 옵션은 [도구 설명서](tools.ko.md), 바이너리 형식은
+[SVF 형식](../spec/SVF.ko.md), 용어 풀이는 [용어집](glossary.ko.md)을 참고한다.
 
 명령은 프로젝트 루트에서 실행한다. 먼저 출력 폴더를 정하고, 대문자로 쓴 입력 이름은 직접 마련한 파일로 바꾼다.
 

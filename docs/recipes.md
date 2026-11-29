@@ -2,9 +2,9 @@
 
 # Recipes: from a font to an SVF face
 
-Build a precomposed SVF face or a jamo set from outline fonts, bitmap fonts, raw jamo files and font ROMs.
-Start with the input-format table below. For jamo-set design see [jamo sets](jamo-sets.md); for anti-aliasing see [anti-aliasing](anti-aliasing.md). See the [tool reference](tools.md) for options and the [SVF format](../spec/SVF.md)
-for the binary format and [glossary](../spec/SVF.md#glossary).
+Build a [precomposed](glossary.md#precomposed-and-combining-완성형과-조합형) [SVF face](glossary.md#face-svf-svf-file-페이스) or a [jamo set](glossary.md#jamo-set-자모-세트) from [outline fonts](glossary.md#bitmap-font-and-outline-font-비트맵-폰트와-아웃라인-폰트), bitmap fonts, raw jamo files and font ROMs.
+Start with the input-format table below. For jamo-set design see [jamo sets](jamo-sets.md); for anti-aliasing see [anti-aliasing](anti-aliasing.md). See the [tool reference](tools.md) for options, the [SVF format](../spec/SVF.md)
+for the binary format, and the [Glossary](glossary.md) for terms.
 
 Commands run from the project root. Set an output directory first; replace uppercase input names with your own files:
 

@@ -2,9 +2,9 @@
 
 # SVF C renderer: integration guide
 
-This guide shows how to put the SVF C renderer (`c/`) into your own program: how to get the source, open faces, embed a face in
-firmware, choose a face that fits your target, draw UTF-8 text with Hangul syllables composed from jamo sets, choose a
-drawing target, budget memory, build for supported platforms, and what to check when
+This guide shows how to put the [SVF](glossary.md#svf-svfn) C renderer (`c/`) into your own program: how to get the source, open [faces](glossary.md#face-svf-svf-file-페이스), embed a face in
+firmware, choose a face that fits your target, draw [UTF-8](glossary.md#utf-8-utf-8) text with Hangul syllables composed from [jamo sets](glossary.md#jamo-set-자모-세트), choose a
+drawing [target](glossary.md#kind-타깃-종류), budget memory, build for supported platforms, and what to check when
 something draws wrong. It is a tutorial. The reference is [c/README.md](../c/README.md) (API tables, compile-time
 switches, ports) and, above all, the comments in [c/include/svf.h](../c/include/svf.h), which state the exact contract
 of every function. The file format is [spec/SVF.md](../spec/SVF.md); the design is

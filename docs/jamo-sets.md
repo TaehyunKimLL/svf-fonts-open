@@ -7,8 +7,8 @@ Johab bit fields, legacy font storage, and the pre-standard history. This guide 
 johab as a character set and as SVF's jamo-set format.
 
 "Johab" (조합형, "composed form") has two related meanings. As a **character set (encoding)**, a syllable code packs the
-numbers of its initial, medial and final. As a **font technique**, a font stores positional jamo pieces in a few sets
-(벌) and overlays the chosen pieces to draw each syllable. The two are independent: Korean MS-DOS 6.22's font file holds
+numbers of its initial, medial and final. As a **font technique**, a font stores positional jamo [pieces](glossary.md#piece-조각) in a few [sets
+(벌)](glossary.md#set-벌) and overlays the chosen pieces to draw each syllable. The two are independent: Korean MS-DOS 6.22's font file holds
 no Hangul syllables because HBIOS composes them from its own jamo set
 ([section 1.4](jamo-sets/character-set.md#14-why-the-precomposed-set-stayed-background),
 [section 3.2](jamo-sets/sets-and-systems.md#32-hangul-cards-and-vga-bios-roms)), while Korean VGA cards store syllables

@@ -2,8 +2,8 @@
 
 # Tools
 
-Reference for command-line tools that read fonts, create or convert SVFN faces, and inspect them.
-For the format and terminology, see the [SVF specification](../spec/SVF.md) and [glossary](../spec/SVF.md#glossary);
+Reference for command-line tools that read fonts, create or convert [SVFN](glossary.md#svf-svfn) [faces](glossary.md#face-svf-svf-file-페이스), and inspect them.
+For the format and terminology, see the [SVF specification](../spec/SVF.md) and [Glossary](glossary.md);
 for composition, see [jamo sets](jamo-sets.md); for coverage and bit depth, see [anti-aliasing](anti-aliasing.md).
 
 For examples by input type, see [recipes](recipes.md). To use the resulting faces, see the

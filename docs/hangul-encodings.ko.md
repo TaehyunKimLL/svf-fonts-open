@@ -2,9 +2,9 @@
 
 # 한글 인코딩 입문: SBCS·DBCS에서 폰트와 플랫폼까지
 
-[조합형과 자모 세트](jamo-sets.ko.md)를 읽거나 옛 한글 폰트를 변환하기 전에 먼저 읽는 문서다.
-오래된 한글 폰트 파일 대부분에는 현대식 유니코드 문자표(`cmap`)가 없다. 글리프는 더블 바이트 문자 집합(DBCS)의 바이트
-순서대로 나열되어 있거나, 16비트 비트 필드로 찾아 쓰는 자모 조각 묶음으로 들어 있다. SBCS, DBCS, KS X 1001, CP949,
+[조합형과 자모 세트](jamo-sets.ko.md)를 읽거나 옛 한글 폰트를 변환하기 전에 먼저 읽는 문서다(낯선 용어는 [용어집](glossary.ko.md)에서 바로 찾을 수 있다).
+오래된 한글 폰트 파일 대부분에는 현대식 유니코드 [문자표(`cmap`)](glossary.ko.md#cmap--문자-글리프-매핑-character-to-glyph-mapping)가 없다. [글리프](glossary.ko.md#글리프-glyph)는 [더블 바이트 문자 집합(DBCS)](glossary.ko.md#sbcsdbcsmbcs-sbcs-dbcs-and-mbcs)의 바이트
+순서대로 나열되어 있거나, 16비트 비트 필드로 찾아 쓰는 [자모](glossary.ko.md#자모-jamo-초성중성종성) 조각 묶음으로 들어 있다. SBCS, DBCS, KS X 1001, CP949,
 조합형을 이해하면 변환 도구가 왜 `--grid 0xA1,0xA1,94`, `--dense`, `--layout 844` 같은 옵션을 받는지, 그리고 한글
 폰트가 왜 완성형 표와 자모 세트로 나뉘었는지 한눈에 알 수 있다.
 

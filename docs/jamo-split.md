@@ -2,8 +2,8 @@
 
 # Jamo splitting: a jamo set from a precomposed font
 
-A precomposed (완성형) font draws every syllable whole. A jamo set (조합형) stores initial, medial and final **pieces** in
-a few **sets** (벌) and composes each syllable from two or three of them ([Jamo sets](jamo-sets.md)). **Jamo splitting**
+A [precomposed](glossary.md#precomposed-and-combining-완성형과-조합형) (완성형) font draws every syllable whole. A [jamo set](glossary.md#jamo-set-자모-세트) (조합형) stores initial, medial and final [**pieces**](glossary.md#piece-조각) in
+a few [**sets**](glossary.md#set-벌) (벌) and composes each syllable from two or three of them ([Jamo sets](jamo-sets.md)). **Jamo splitting**
 (자모 분리) recovers those pieces from a precomposed font. These pages explain how the repository's tools fit pieces, how
 different sources fare, where fitting struggles, what earlier attempts taught, and how the 2026-11 learned split works.
 For a step-by-step walkthrough with three OFL fonts and copy-pasteable commands, see the
