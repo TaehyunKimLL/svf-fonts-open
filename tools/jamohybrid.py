@@ -4,8 +4,10 @@
 Like `jamoset.py --from-svf` / `--from-ttf`, it builds a jamo set (JSET) whose composed syllables follow a precomposed
 face. Unlike the pixel fit it also gets the split right: which pixels are the initial, the medial and the final.
 
-  1. Proposals. A per-pixel model (tools/jamonet.py, weights tools/models/jamohybrid-v1.npz) gives every syllable's
-     initial / medial / final planes, conditioned on the syllable's jamo. Every syllable the source holds is used.
+  1. Proposals. A per-pixel model (tools/jamonet.py, weights tools/models/jamohybrid-v1.npz by default;
+     jamohybrid-v2.npz is better on TrueType designers but regresses on the large-cell pixel faces, see
+     tools/models/jamohybrid-v2.md, and is selectable with --model) gives every syllable's initial / medial / final
+     planes, conditioned on the syllable's jamo. Every syllable the source holds is used.
   2. Classes. Lead classes (of the 19 initials) and tail classes (of the 28 finals; no final alone) by Ward clustering
      of what the other slots show with each initial / final (--rule derived), or fixed ones (--rule structural).
   3. Groups, bottom-up, inside the exact JSET structure. The tables read a syllable as cell = (lead class, vowel, tail

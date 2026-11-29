@@ -1,5 +1,92 @@
 # Learned jamo split in this repository (`tools/jamohybrid.py`) - design
 
+> **Weights v2: composite TrueType labels (2026-11-28, card t_9715cf62)** on branch `jamo-model-v2`. Section 1.2 left
+> the 69 composite families for a later version; this is that version. `tools/train_jamohybrid.py` gained a `ttf`
+> source (labels rendered from the whole glyph's outline split by the component contour ranges, modes m / g as in the
+> zero-shot research, sizes 9-24, per-font component order, KS and non-KS syllables). The training set is v1's sources
+> plus 26 composite TrueType faces in 17 lineages, sampled per lineage. Folds hold out a whole lineage; the labels of
+> a held-out one are
+> rendered by the same recipe and measured with label accuracy (pixels in the right slot).
+>
+> First fold, Windows Gulim / Dotum / Batang / Gungsuh / New Gulim held out (all of the family, and the Windows 95
+> Gulim strike): `--holdout gulim ttf-windows-gulim --eval gulim ttf-windows-gulim`, base 16, 20 epochs, 379.6 s.
+>
+> | face | v1 | v2 (family held out) |
+> |---|---|---|
+> | Windows 95 Gulim 12 / 16 (bitmap GT) | 0.991 / 0.986 | 0.9917 / 0.9860 |
+> | Gulim outline 12 mono / grey | 0.9781 / 0.9691 | 0.9853 / 0.9904 |
+> | Gulim outline 24 mono / grey | 0.9932 / 0.9945 | 0.9963 / 0.9964 |
+>
+> The bitmap ground truth does not move and the designer the model never saw gains 0.002-0.021.
+>
+> Then ten folds in all, each holding out a whole lineage (the bitmap source and every composite face of the same
+> designer or foundry): Seoul 12, AppleMyungjo 12 / 24, AppleGothic 24, Windows 95 Gulim 12 / 16, SANS8J, Neo
+> Dunggeunmo Pro 16 / 32, Gothic A1, Single Day, the Un fonts, the Windows Gulim family. Label accuracy against the
+> bitmap ground truth: no fold is more than 0.0004 below v1's fold (Seoul 12 0.998 to 0.9976, SANS8J 0.997 to
+> 0.9967); Neo Dunggeunmo Pro gains 0.035 (0.955 to 0.990 at 16) and Single Day 0.008-0.025. Held-out composite
+> outlines at 12 / 16 / 24, mono and grey: Gulim 12 mono 0.978 to 0.985 and 24 mono 0.993 to 0.996, Un Batang 12 mono
+> 0.959 to 0.981, Single Day 12 mono 0.986 to 0.989, Gothic A1 12 mono 0.985 to 0.990 and 12 grey 0.979 to 0.990;
+> Single Day 16 / 24 lose 0.002-0.003. Built faces on five held-out fonts move by at most 0.001 either way (Gulim 12
+> 0.9916 to 0.9908, Gulim 24 0.9952 to 0.9942, Single Day 12 0.9954 to 0.9956, Un Batang 12 0.9800 to 0.9805, Gothic A1
+> 12 0.9652 to 0.9656), none fails a gate; the hard set is flat to +0.005 (NanumGothic 16 0.943 to 0.948, Gulim 12
+> 0.978 both).
+>
+> **Decision: shipped, then withdrawn as the default.** It was made the default on 2026-11-29 on (a)-(d), and a review
+> then measured the repository's own Neo Dunggeunmo faces: at 18-54 px cells v2 puts the initial and the medial in the
+> wrong pixels (NEODG32A 0.9719 to 0.7733, NEODG16D 0.958 to 0.894), each of those faces being in its training data and
+> every v2-recipe fold model reproducing the failure; built faces pay only 0.0015-0.0035 (NEODG16 0.9914 to 0.9879,
+> Neo Dunggeunmo Pro 16 0.9961 to 0.9946, Pro 32 0.9985 to 0.9989). v1 is the default again and v2 stays selectable
+> with `--model`, for the TrueType designers where it wins. Full evidence: [jamohybrid-v2.md](../../../tools/models/jamohybrid-v2.md).
+
+> **Scaling study (2026-11-29, card t_9715cf62 follow-up).** All obtainable composite families on the host (88 after
+> deduplicating 181 valid faces to one per family), plus every bitmap ground truth and `svf/` source of v1: 88 + 46
+> lineages, rendered at 9/12/16/24 px mono and grey, 400 syllables per render. Protocol for every sweep run: 12 epochs,
+> base 16, 4 stages, seed 0, one lineage fold held out (the same command as the v2 folds). Held-out accuracy is the mean
+> label accuracy over the held-out composite faces; the SVG-free ground truth (Apple, Windows 95 Gulim, `svf/`) is
+> reported where the fold has one.
+>
+> | fold held out | held-out composite | bitmap / svf ground truth |
+> |---|---|---|
+> | Windows Gulim / Dotum / Batang / Gungsuh / New Gulim | 0.9778 | Gulim 95 0.9888 |
+> | Un fonts (16 faces) | 0.9741 | - |
+> | Naver (Nanum + D2Coding, 18 faces) | 0.9761 | - |
+> | Gothic A1 + Single Day + NeoDunggeunmo (+ their svf and GT) | 0.9750 | svf GT gotha 0.963, gothb 0.946, sgday 0.978, ndgpr 0.991 |
+>
+> **Capacity** on the fourth fold, 12 epochs, mean over its three held-out composite families (Gothic A1, Single Day,
+> Neo Dunggeunmo; 32 renders). Parameters as shipped, file fp16:
+>
+> | variant | params | file | held-out |
+> |---|---|---|---|
+> | base 16, 3 stages | 121,907 | 232 KB | **0.9857** |
+> | base 32, 4 stages | 1,937,955 | 3.6 MB | 0.9845 |
+> | base 16, 4 stages + coordinate channels | 489,043 | 912 KB | 0.9845 |
+> | base 16, 5 stages | 1,948,595 | 3.6 MB | 0.9831 |
+> | base 16, 4 stages (v2's shape) | 488,755 | 912 KB | 0.9790 |
+> | base 64, 4 stages | 7,720,963 | 14.3 MB | 0.9783 |
+> | base 16, 4 stages + ppem embedding | 489,395 | 913 KB | 0.9618 |
+>
+> At 20 epochs the same comparison holds: 3 stages 0.9862, 4 stages 0.9784. **Depth is worth more than width, and
+> shallower is better here**: 3 stages beats v2's 4 stages by 0.007 at a quarter of the parameters, base 32 buys
+> 0.0012 for 16x the parameters, and base 64 is worse (overfit at this budget) and 15x the recommended file. The ppem
+> embedding is the one clear loss (it memorises the training sizes and misleads on a held-out designer, 0.9106 at
+> 12 px); coordinates are neutral.
+>
+> **Learning curve**, whole lineages kept (fold D, mean over all its held-out faces): 25 % 0.9139, 50 % 0.9221,
+> 100 % 0.9750. The last doubling is worth +0.053 and the first +0.008, so the curve has not flattened at 88 + 46
+> lineages: data still moves the result much more than capacity does.
+>
+> **Upper bound.** Trained on everything (no holdout, 9/12/16/24 px, 20 epochs, 248 s): the same 3-stage model scores
+> 0.9907 over the faces of the fourth fold (Gothic A1 0.9916, Single Day 0.9898, Neo Dunggeunmo 0.9907), 0.9931 on the
+> Windows 95 Gulim strike and 0.953-0.993 on the `svf/` ground truth — the fit of the training distribution, not
+> generalisation. The same configuration with the fourth fold held out scores 0.9862, so "all in" is worth about 0.005
+> over a lineage fold.
+>
+> **Recommendation.** Base 16, 3 stages: 121,907 parameters, 232 KB fp16, 2.5 s per 2,350 syllables and 11.0 s per
+> 11,172 on 4 CPU threads (v2: 2.8 s / 12.0 s), within 0.002 of every larger variant and the smallest of them. No
+> weights ship from this study: the recommendation's shipping evidence is the four-fold table at 20 epochs, and only
+> one of those folds was run at that budget before the study stopped (it agrees with the sweep, 0.9862 against 0.9784).
+> The shipped default stays v1 (`jamohybrid-v2.npz` is selectable with `--model`; see the note above).
+
 > **v2 implemented (2026-11-28)** on branch `jamo-hybrid-v2`, same weights. The top-down sets of the Goal and sections 3
 > and 5 below are v1. v2 groups inside the exact JSET structure (set limits per lead class, per vowel, per tail class),
 > merges bottom-up under the identity gates, and stops on a merge tolerance (`--tol`, default cell height / 12 px) and

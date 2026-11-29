@@ -728,8 +728,9 @@ P.json`.
 **목적.** 학습한 분리로 완성형 페이스에서 자모 세트 페이스를 만든다([자모 분리](jamo-split.ko.md)의 학습한 분리). 조합한 음절은
 원본을 따르고, 각 조각은 그 자모다.
 
-**상태.** 빌더. numpy가 필요하다(경로에 없으면 `--pylib DIR`이나 `$JAMOSET_PYLIB`). 가중치는 `tools/models/jamohybrid-v1.npz`다.
-`--from-ttf`에는 freetype-py가 필요하다. torch는 필요 없다.
+**상태.** 빌더. numpy가 필요하다(경로에 없으면 `--pylib DIR`이나 `$JAMOSET_PYLIB`). 가중치는 기본으로
+`tools/models/jamohybrid-v1.npz`이고, `--model tools/models/jamohybrid-v2.npz`는 트루타입 디자이너에 더 낫고 큰 칸
+픽셀 글꼴에는 더 나쁜 변형이다. `--from-ttf`에는 freetype-py가 필요하다. torch는 필요 없다.
 
 **입력.** `--from-svf FACE.SVF`(1 bpp 완성형 페이스. 다른 글리프, 메트릭, 플래그는 유지한다) 또는
 `--from-ttf FONT --size N [--cell WxH] [--baseline R]`(`jamoset.py --from-ttf`와 같이 렌더링한다). 입력 페이스는
@@ -818,11 +819,14 @@ P.json`.
 import하지 않는다.
 
 **입력.** `--manifest SOURCES.tsv`: 한 줄에 원본 하나(`name kind path group weight licence note`). 종류는 `svf`(이 저장소의
-1 bpp 조합형 페이스: 조합한 음절과 그 조각)와 `npz`(다른 곳에서 준비한 정답 자료: `cps`, `jamo`, `pre`, `planes`, 선택적
-`has_planes`)다. 다른 종류는 `SOURCES`에 끼워 넣는다. `--sizes`는 렌더링하는 로더에 넘긴다.
+1 bpp 조합형 페이스: 조합한 음절과 그 조각), `npz`(다른 곳에서 준비한 정답 자료: `cps`, `jamo`, `pre`, `planes`, 선택적
+`has_planes`), `ttf`(조합형 트루타입 글꼴을 학습할 때 렌더링한다. 음절 전체와 컴포넌트별 윤곽선이 정답과 정확한 판을 주며,
+모노와 그레이, 9~24 px, KS와 비KS를 쓴다. note의 `sizes=`, `sel=`, `modes=`, `cap=`이 렌더를 고른다)다. 다른 종류는
+`SOURCES`에 끼워 넣는다. `--sizes`는 렌더링하는 로더에 넘긴다. `ttf`는 렌더할 때만 fontTools와 freetype-py가 필요하다.
 
 **옵션.** `--holdout GROUP ...`(묶음을 뺀다), `--eval GROUP ...`(그 묶음에서 잰다), `--base`(채널 수, 16 또는 32),
-`--epochs`, `--seed`, `--out DIR`.
+`--epochs`, `--seed`, `--cache DIR`(렌더마다 글꼴의 sha256과 함께 npz로 남겨, 글꼴이 없는 기계도 정답만으로 학습한다),
+`--out DIR`.
 
 **출력.** `DIR/jamohybrid.npz`(fp16 가중치), `DIR/provenance.json`(원본마다 sha256과 라이선스, 시드, 에포크, numpy와 torch의
 확률 차이 최댓값), `DIR/eval.json`.

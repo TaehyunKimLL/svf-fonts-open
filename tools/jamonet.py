@@ -27,20 +27,27 @@ MAX_FILE = 64 << 20          # a weights file larger than this is refused before
 MAX_PARAMS = 20_000_000       # and one with more parameters
 
 
-def expected_shapes(base, cdim, cond):
-    """{array name: shape} of a jamonet-1 weights file (BatchNorm folded)."""
-    cin = 1 + (cdim if cond else 0)
+def expected_shapes(base, cdim, cond, stages=4, coord=False):
+    """{array name: shape} of a jamonet-1 weights file (BatchNorm folded). @p stages: encoder blocks e1..e{stages-1}
+    then the bottleneck b (4 stages are the shipped U-Net: e1, e2, e3, b)."""
+    cin = 1 + (2 if coord else 0) + (cdim if cond else 0)
     out = {}
-    for name, (i, o) in {"e1": (cin, base), "e2": (base, 2 * base), "e3": (2 * base, 4 * base), "b": (4 * base, 8 * base),
-                         "d3": (8 * base, 4 * base), "d2": (4 * base, 2 * base), "d1": (2 * base, base)}.items():
-        out[f"{name}.0.w"], out[f"{name}.0.b"] = (o, i, 3, 3), (o,)
-        out[f"{name}.1.w"], out[f"{name}.1.b"] = (o, o, 3, 3), (o,)
-    for name, (i, o) in {"u3": (8 * base, 4 * base), "u2": (4 * base, 2 * base), "u1": (2 * base, base)}.items():
-        out[f"{name}.w"], out[f"{name}.b"] = (i, o, 2, 2), (o,)
+    for i in range(1, stages):
+        o = base << (i - 1)
+        out[f"e{i}.0.w"], out[f"e{i}.0.b"] = (o, cin, 3, 3), (o,)
+        out[f"e{i}.1.w"], out[f"e{i}.1.b"] = (o, o, 3, 3), (o,)
+        cin = o
+    out["b.0.w"], out["b.0.b"] = (base << (stages - 1), cin, 3, 3), (base << (stages - 1),)
+    out["b.1.w"], out["b.1.b"] = (base << (stages - 1), base << (stages - 1), 3, 3), (base << (stages - 1),)
+    for i in range(stages - 1, 0, -1):
+        hi, lo = base << i, base << (i - 1)
+        out[f"u{i}.w"], out[f"u{i}.b"] = (hi, lo, 2, 2), (lo,)
+        out[f"d{i}.0.w"], out[f"d{i}.0.b"] = (lo, 2 * lo, 3, 3), (lo,)
+        out[f"d{i}.1.w"], out[f"d{i}.1.b"] = (lo, lo, 3, 3), (lo,)
     out["out.w"], out["out.b"] = (3, base, 1, 1), (3,)
     if cond:
         out["eL"], out["eV"], out["eT"] = (19, cdim), (21, cdim), (28, cdim)
-        out["bott.w"], out["bott.b"] = (8 * base, cdim), (8 * base,)
+        out["bott.w"], out["bott.b"] = (base << (stages - 1), cdim), (base << (stages - 1),)
     return out
 
 
@@ -65,9 +72,14 @@ class Model:
                 raise ValueError(f"{path}: not a jamonet-1 weights file")
             base, cdim = int(self.meta.get("base", 0)), int(self.meta.get("cdim", 0))
             self.cond = bool(self.meta.get("cond", True))
-            if not (1 <= base <= 64 and 1 <= cdim <= 64):
-                raise ValueError(f"{path}: base {base} / cdim {cdim} out of range")
-            want = expected_shapes(base, cdim, self.cond)
+            self.stages = int(self.meta.get("stages", 4))
+            self.coord = bool(self.meta.get("coord", False))
+            self.ppem = bool(self.meta.get("ppem", False))
+            if not (1 <= base <= 64 and 1 <= cdim <= 64 and 3 <= self.stages <= 6):
+                raise ValueError(f"{path}: base {base} / cdim {cdim} / stages {self.stages} out of range")
+            want = expected_shapes(base, cdim, self.cond, self.stages, self.coord)
+            if self.ppem:
+                want["eP"] = (40, cdim)
             if set(z.files) - {"meta"} != set(want):
                 raise ValueError(f"{path}: arrays {sorted(set(z.files) ^ (set(want) | {'meta'}))} missing or unexpected")
             total = 0
@@ -100,7 +112,7 @@ class Model:
     @staticmethod
     def pool(x):
         N, C, H, W = x.shape
-        return x.reshape(N, C, H // 2, 2, W // 2, 2).max(axis=(3, 5))
+        return x[:, :, :H // 2 * 2, :W // 2 * 2].reshape(N, C, H // 2, 2, W // 2, 2).max(axis=(3, 5))
 
     @staticmethod
     def up(x, w, b):
@@ -116,23 +128,44 @@ class Model:
         x = np.maximum(self.conv3(x, p[f"{name}.0.w"], p[f"{name}.0.b"]), 0)
         return np.maximum(self.conv3(x, p[f"{name}.1.w"], p[f"{name}.1.b"]), 0)
 
-    def forward(self, x, lvt):
-        """x (N, 1, S, S) float32 canvas, lvt (N, 3) int -> logits (N, 3, S, S)."""
+    def forward(self, x, lvt, ppem=None):
+        """x (N, 1, S, S) float32 canvas, lvt (N, 3) int, ppem (N,) int or None -> logits (N, 3, S, S)."""
         n = np
         p = self.p
+        N, _, S0, _ = x.shape                          # the input's own side; the output is cropped back to it
+        need = 1 << (self.stages - 1)                    # the deepest pool needs a multiple of 2^(stages-1)
+        if S0 % need:
+            pad = need - S0 % need
+            x = n.pad(x, ((0, 0), (0, 0), (0, pad), (0, pad)))
+        S = x.shape[2]                                   # the padded side the layers see
+        if self.coord:
+            g = n.linspace(-1, 1, S, dtype=n.float32)
+            gy, gx = n.meshgrid(g, g, indexing="ij")
+            x = n.concatenate([x, n.broadcast_to(gy[None, None], (N, 1, S, S)),
+                               n.broadcast_to(gx[None, None], (N, 1, S, S))], 1)
         if self.cond:
             c = p["eL"][lvt[:, 0]] + p["eV"][lvt[:, 1]] + p["eT"][lvt[:, 2]]          # (N, C)
+            if self.ppem:
+                pe = np.clip(n.asarray(ppem if ppem is not None else n.full(N, 12), n.int64), 0, 39)
+                c = c + p["eP"][pe]
             x = n.concatenate([x, n.broadcast_to(c[:, :, None, None], (x.shape[0], c.shape[1]) + x.shape[2:])], 1)
-        e1 = self.block("e1", x)
-        e2 = self.block("e2", self.pool(e1))
-        e3 = self.block("e3", self.pool(e2))
-        b = self.block("b", self.pool(e3))
+        skips = []
+        h = x
+        for i in range(1, self.stages):
+            h = self.block(f"e{i}", h)
+            skips.append(h)
+            h = self.pool(h)
+        b = self.block("b", h)
         if self.cond:
             b = b + (c @ p["bott.w"].T + p["bott.b"])[:, :, None, None]
-        d3 = self.block("d3", n.concatenate([self.up(b, p["u3.w"], p["u3.b"]), e3], 1))
-        d2 = self.block("d2", n.concatenate([self.up(d3, p["u2.w"], p["u2.b"]), e2], 1))
-        d1 = self.block("d1", n.concatenate([self.up(d2, p["u1.w"], p["u1.b"]), e1], 1))
-        return n.tensordot(d1, p["out.w"][:, :, 0, 0], axes=([1], [1])).transpose(0, 3, 1, 2) + p["out.b"][None, :, None, None]
+        for i in range(self.stages - 1, 0, -1):
+            y = self.up(b, p[f"u{i}.w"], p[f"u{i}.b"])
+            sk = skips[i - 1]
+            if y.shape[2:] != sk.shape[2:]:                  # an odd canvas side: the skip loses the pooled row/column
+                sk = sk[:, :, :y.shape[2], :y.shape[3]]
+            b = self.block(f"d{i}", n.concatenate([y, sk], 1))
+        out = n.tensordot(b, p["out.w"][:, :, 0, 0], axes=([1], [1])).transpose(0, 3, 1, 2) + p["out.b"][None, :, None, None]
+        return out[:, :, :S0, :S0]
 
 
 def canvas_geometry(h, w, canvas=32):
@@ -163,10 +196,12 @@ def predict(model, pre, jamo, batch=64):
     goes to the most likely allowed plane; a syllable without a final has no final plane (masked before the choice)."""
     n = _np()
     h, w = pre.shape[1:]
+    ppem = n.full(len(pre), h, n.int64) if getattr(model, "ppem", False) else None
     x, geom = to_canvas(pre.astype(n.float32), model.meta.get("canvas", 32))
     out = []
     for i in range(0, len(x), batch):
-        logit = model.forward(x[i:i + batch, None], n.asarray(jamo[i:i + batch], n.int64))
+        logit = model.forward(x[i:i + batch, None], n.asarray(jamo[i:i + batch], n.int64),
+                              None if ppem is None else ppem[i:i + batch])
         out.append(1 / (1 + n.exp(-n.clip(logit, -60, 60))))
     prob = from_canvas(n.concatenate(out), h, w, geom).astype(n.float32)
     prob[:, 2] *= (n.asarray(jamo)[:, 2] > 0)[:, None, None]      # no final plane without a final, before any choice

@@ -599,7 +599,7 @@ references; only the findings are reported here, no data from them.
 | 2026-11-09 | | | | jamo segmentation research stopped for now; the tools stay as they are |
 | 2026-11-27 | a split checked against real pieces | ground-truth pairs (Mac 7.1.2 planes = 7.5.3 strikes; Windows 95 Gulim component strikes); a per-pixel model; structural sets with voting and identity gates (chapter 7) | pixel fitting puts 66-92 % of pixels in the right slot, the model 98-99.5 %; the hybrid beats `adaptive` at equal bytes on every face measured | the standard JSET face stays the default, BIG an option |
 | 2026-11-28 | the learned split as a tool | `tools/jamohybrid.py` with a numpy model (`tools/jamonet.py`, weights trained on the ground truth and the open faces) | held-out faces: label accuracy 0.988-0.998 for the model; built faces as in research (7.8) | shipped; maker integration is a follow-up |
-| 2026-11-28 | `jamohybrid.py` v2 | bottom-up merging inside the exact JSET structure (set limits per lead class, vowel, tail class), merge tolerance and class caps as the stopping rule | at v1's bytes +0.03 to +0.09 composed IoU on four of five TrueType fonts; no stored piece fails a gate (v1: font means 2.7-17.2) (7.8) | the default; KS-only sources still weak |
+| 2026-11-28 | `jamohybrid.py` v2 | bottom-up merging inside the exact JSET structure (set limits per lead class, vowel, tail class), merge tolerance and class caps as the stopping rule | at v1's bytes +0.03 to +0.09 composed IoU on four of five TrueType fonts; no stored piece fails a gate (v1: font means 2.7-17.2) (7.8) | shipped as the builder (the default model is still v1's weights, section 7.8); KS-only sources still weak |
 
 **What was learned.**
 
@@ -782,10 +782,16 @@ afford (wrong pixels with standard limits, fixed / derived groups: Seoul 10 써 
 ### 7.8 Availability
 
 The builder ships as `tools/jamohybrid.py` ([tools](tools.md#toolsjamohybridpy)). For worked examples on three OFL fonts (commands, measured outputs and piece sheets), see the [Hands-on guide to jamo splitting](jamo-split-guide.md). It needs numpy, not torch.
-- Model: `tools/models/jamohybrid-v1.npz`, 0.9 MB, MIT. It was trained on the Apple and Gulim ground truth, the
-  HangulTalk 1.0 faces and the open jamo-set faces of `svf/`. [Its notes](../tools/models/jamohybrid-v1.md) list every
-  source with its hash, and the held-out folds.
-- Held-out label accuracy of the model: 0.988-0.998 on the Apple faces, 0.991 / 0.986 on Gulim, and on the open
+- Model: `tools/models/jamohybrid-v1.npz` (the default), 0.9 MB, MIT. It was trained on the Apple and Gulim ground
+  truth, the HangulTalk 1.0 faces and the open jamo-set faces of `svf/`.
+  [Its notes](../tools/models/jamohybrid-v1.md) list every source with its hash, and the held-out folds.
+  `tools/models/jamohybrid-v2.npz` adds 26 composite TrueType faces (17 lineages) rendered from their own components
+  and is the better splitter for TrueType designers (held-out composite outlines +0.003-0.022 at the target cells);
+  `--model` selects it. It is **not** the default: on the Neo Dunggeunmo base faces at 18-54 px cells it splits the
+  initial and medial into the wrong pixels (NEODG32A 0.9719 to 0.7733, NEODG16D 0.958 to 0.894), a failure to fit its
+  own training data that every v2-recipe model reproduces. [Its notes](../tools/models/jamohybrid-v2.md) have the
+  measurement and the built-face cost (NEODG16 0.9914 to 0.9879).
+- Held-out label accuracy of the default model: 0.988-0.998 on the Apple faces, 0.991 / 0.986 on Gulim, and on the open
   families SANS8J, Neo Dunggeunmo Pro and Single Day (0.95-0.997).
 - Faces built with a fold model (standard limits): 14-30 KB, composed IoU 0.93-0.995, label accuracy 0.95-0.996.
 - Options: `--max-bytes`, `--min-iou`, `--tol`, `--classes`, `--big` (off by default), and `--fill` (on by default): a
@@ -805,7 +811,7 @@ Windows Gulim outline (not redistributable), 12 / 16 / 24 px mono and grey; font
 syllables (NanumGothic: its 8,822). The weights saw Gothic A1, Single Day and the Windows 95 Gulim strikes in training,
 so those are not held out; the comparison is fair because v1 and v2 share them.
 
-| Font | v1 | v2 at v1's bytes | v2 default | Pieces failing a gate, v1 / v2 |
+| Font | v1 | v2 at v1's bytes | v2 at its default limits | Pieces failing a gate, v1 / v2 |
 |---|---|---|---|---|
 | NanumGothic | 35.1 K, 0.895 | 33.8 K, 0.969 | 40.6 K, 0.984 | 4.0 / 0 |
 | Single Day | 26.6 K, 0.998 | 25.2 K, 0.997 | 20.9 K, 0.993 | 5.7 / 0 |
@@ -818,7 +824,9 @@ so those are not held out; the comparison is fair because v1 and v2 share them.
 - The gates cost 0.001-0.009 IoU against no gates, and no stored piece fails one in any v2 face measured. Pieces with
   under half their true ink: 0-1 per font (v1 0-19), UnBatang 13 (v1 71), mostly at 12 px where its unhinted render
   is itself broken.
-- v2's default is larger than v1's on four of the five fonts, because it keeps accuracy; `--max-bytes` gives v1's size.
+- v2's default limits build a larger face than v1's on four of the five fonts, because it keeps accuracy;
+  `--max-bytes` gives v1's size. (These are the builder's default limits; the weights split with are v1's by default,
+  see above.)
 - Open: a face built from the KS 2,350 only draws the other 8,822 syllables poorly. Of their contexts about 72 % have no
   source syllable, and the pieces there came from a vote over contexts the source does show. A layout model -- the box
   each slot's ink occupies, from the vowel and the final, which are known even where the source never draws that pair --

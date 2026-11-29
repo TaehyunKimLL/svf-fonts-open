@@ -88,16 +88,20 @@ Paperlogy는 폰트 파일에 OFL을 명시한다. 페이스 여섯 개(`NGOTB17
 
 ## 모델 가중치 (`tools/models/`)
 
-`tools/models/jamohybrid-v1.npz`는 `tools/jamohybrid.py`가 쓰는 자모 분리 모델의 가중치다. 코드와 같이 MIT 라이선스를 따른다.
-학습 자료 때문에 여기에 따로 적는다.
+`tools/models/jamohybrid-v1.npz`(기본)와 `tools/models/jamohybrid-v2.npz`는 `tools/jamohybrid.py`가 쓰는 자모 분리
+모델의 가중치다. 둘 다 코드와 같이 MIT 라이선스를 따른다. 학습 자료 때문에 여기에 따로 적는다.
 
 - 독점 글꼴의 비트맵: 애플 HangulTalk 7.1.2 자모 판과 같은 계열의 System 7.5.3 스트라이크(서울, AppleMyungjo, AppleGothic),
   애플 HangulTalk 1.0 글꼴(Gotic, Munjo), 윈도 95 굴림 비트맵 스트라이크.
+- 독점 트루타입 외곽선의 렌더(v2만): 마이크로소프트 윈도 XP 굴림, 돋움, 바탕, 궁서, 새굴림, 편지, 매직, 아미, 헤드라인.
+- 열린·무료 조합형 글꼴의 렌더(v2만): 네이버 나눔고딕, 나눔명조, 나눔바른고딕, 나눔스퀘어라운드, 나눔손글씨 펜, D2Coding,
+  카카오 작은글씨, 네오둥근모, KoPub 바탕, 문천이(WenQuanYi Zen Hei), Un 글꼴, 고딕 A1, Single Day, 넥슨 Lv1·Lv2 고딕.
 - `svf/`의 열린 조합형 페이스(OFL-1.1. SANS8J는 MIT도).
 
-이 저장소에는 독점 학습 글꼴의 비트맵이 들어 있지 않다. [tools/models/jamohybrid-v1.md](tools/models/jamohybrid-v1.md)에 학습 원본마다
-sha256, 학습 스크립트, 시드, 평가를 적었다. 가중치 사용에 관한 라이선스 문제는 이 프로젝트에서 쓰는 글꼴과 마찬가지로
-사용자의 책임이다.
+이 저장소에는 독점 학습 글꼴의 비트맵이나 글꼴 파일이 들어 있지 않다. 조합형 글꼴은 학습할 때 렌더하고 가중치만 남긴다.
+[tools/models/jamohybrid-v2.md](tools/models/jamohybrid-v2.md)와 [tools/models/jamohybrid-v1.md](tools/models/jamohybrid-v1.md)에
+학습 원본마다 sha256, 학습 스크립트, 시드, 평가를 적었다. 가중치 사용에 관한 라이선스 문제는 이 프로젝트에서 쓰는
+글꼴과 마찬가지로 사용자의 책임이다.
 
 `tools/models/jamofill-v1.npz`는 `tools/jamohybrid.py --fill`이 쓰는 글꼴 간 묶음 순위 모델(60-64-64-1 MLP)의
 가중치다. 코드와 같이 MIT 라이선스를 따른다. 학습 자료 때문에 여기에 따로 적는다.
