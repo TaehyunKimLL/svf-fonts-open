@@ -1526,21 +1526,29 @@ row-cropped 10x4x4; the 24-dot 12x2x4 set of `EH24.SYS`; `HJ24.SYS`).
 **Inputs.** `eugene`: the .COM image; the table addresses come from the instruction bytes of its two Hangul routines.
 `hecon16`: `HECON.EXE`; the module is found by its banner "HanGeul font generator module for DAEWOO HECON" (the
 segment starts 0x10 bytes before it). `hecon24`: `HECON.EXE`; the two 21-byte vowel tables follow the set bases
-`00 1B 36 51 00 13 26 39 4C 5F`. `eugene-hanja`: optionally `HANJA.FNT` (slots that hold the missing-glyph box are left
-out). `hj24` and `ksrows` take no file.
+`00 1B 36 51 00 13 26 39 4C 5F`; `EH24.SYS` is named too, and must be the layout's 51,240 bytes. `eugene-hanja`:
+`HANJA.FNT` (196,608 bytes; slots that hold the missing-glyph box are left out). `hj24`: `HJ24.SYS` (416,232 bytes; only
+its size is read). `ksrows` takes no file. Nothing is trusted from a signature alone: `eugene` checks every table value
+against the 8x2x4 rule and that the 316-glyph font lies inside the file; `hecon16` checks the module header (u16 size
+inside the file, u16 0x10, entry 0x98, the row A4 table), that the selector tables use 5 initial and 4 final sets, and
+that the 18 piece sets have rows inside the 16-row cell, follow one another and end exactly at the record table;
+`hecon24` needs an MZ program holding the generator module and the set bases exactly once.
 
 **Outputs.** A JSON spec (offsets and rules only, no glyph), or a map ("GLYPH U+XXXX" lines). `eugene-hanja`: 64 rows of
 96 slots, rows CA..FD then A1..AC, slot s = trail A0 + s. `hj24`: glyph 1.. the KS C 5601-1987 symbols of rows A1..AC
 without row A4 (A2 to A2E5), then the 4,888 Hanja. `ksrows --rows A4[,A6]`: glyph 0, 1, ... the defined codes of the
 rows in order (KS X 1001 decoded as CP949, so A4D4 is U+3164).
 
-**Synopsis.** `python3 tools/hangulbios.py eugene|hecon16|hecon24 FILE -o SPEC.json`, `python3 tools/hangulbios.py
-eugene-hanja [HANJA.FNT] -o MAP`, `python3 tools/hangulbios.py hj24 -o MAP`, `python3 tools/hangulbios.py ksrows --rows
-A4 -o MAP`. Exit 1 with a message when a routine, banner or table is missing or not in the expected shape (an 8x2x4
-numbering, 5 initial / 4 final sets by vowel, 6 / 4 for 24 dots).
+**Synopsis.** `python3 tools/hangulbios.py eugene|hecon16 FILE -o SPEC.json`, `python3 tools/hangulbios.py hecon24
+HECON.EXE EH24.SYS -o SPEC.json`, `python3 tools/hangulbios.py eugene-hanja HANJA.FNT -o MAP`, `python3
+tools/hangulbios.py hj24 HJ24.SYS -o MAP`, `python3 tools/hangulbios.py ksrows --rows A4 -o MAP`. Exit 1 with a message,
+and no output file, when a routine, banner, header or table is missing or not in the expected shape, an offset falls
+outside the file, or a file is not its layout's size.
 
 **Repository modules imported.** None. **Third-party.** None. **Test.** `tools/test_hangulbios.py` (synthetic images
-with the instruction patterns, the module banner and tables; a syllable composed by `rawcarve.py compose`; the maps).
+with the instruction patterns, the module header, banner and tables; a syllable composed by `rawcarve.py compose`; the
+maps; refusals: a banner without the module, truncated modules, broken headers, records and selector tables, sets out of
+range or with gaps, a bare signature blob, a duplicated signature, wrong file sizes, random bytes).
 
 ### `tools/rawcarve.py`
 

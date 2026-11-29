@@ -1421,21 +1421,26 @@ bytes, licences, hangul, latin_only, subset, family, style, variant). 폰트는 
 
 **입력.** `eugene`: .COM 이미지. 표 주소는 두 한글 루틴의 명령어 바이트에서 얻는다. `hecon16`: `HECON.EXE`. 모듈은 배너
 "HanGeul font generator module for DAEWOO HECON"으로 찾는다(세그먼트는 그 0x10 바이트 앞에서 시작한다). `hecon24`:
-`HECON.EXE`. 21 바이트 중성 표 둘이 벌 기준값 `00 1B 36 51 00 13 26 39 4C 5F` 뒤에 있다. `eugene-hanja`: `HANJA.FNT`를 주면
-빠진 글자 상자가 든 슬롯을 뺀다. `hj24`와 `ksrows`는 파일을 받지 않는다.
+`HECON.EXE`. 21 바이트 중성 표 둘이 벌 기준값 `00 1B 36 51 00 13 26 39 4C 5F` 뒤에 있다. `EH24.SYS`도 받으며, 배치대로
+51,240 바이트여야 한다. `eugene-hanja`: `HANJA.FNT`(196,608 바이트, 빠진 글자 상자가 든 슬롯은 뺀다). `hj24`: `HJ24.SYS`
+(416,232 바이트, 크기만 읽는다). `ksrows`는 파일을 받지 않는다. 서명 하나만 믿지 않는다: `eugene`은 표의 값을 모두 8x2x4
+규칙과 맞춰 보고 316 글리프 폰트가 파일 안에 있는지 본다. `hecon16`은 모듈 헤더(파일 안에 드는 u16 크기, u16 0x10, 진입점
+0x98, A4행 표), 선택 표가 초성 5 / 종성 4 벌을 쓰는지, 조각 벌 18개의 행이 16행 셀 안에 들고 서로 이어지며 레코드 표에서
+정확히 끝나는지 본다. `hecon24`는 생성기 모듈을 가진 MZ 프로그램과 한 번만 나오는 벌 기준값을 요구한다.
 
 **출력.** JSON 명세(오프셋과 규칙뿐, 글리프 없음) 또는 맵("GLYPH U+XXXX" 줄). `eugene-hanja`: 96 슬롯짜리 행 64개, CA..FD행
 다음 A1..AC행, 슬롯 s = 둘째 바이트 A0 + s. `hj24`: 글리프 1부터 A4행을 뺀 A1..AC행의 KS C 5601-1987 기호(A2는 A2E5까지),
 다음 한자 4,888자. `ksrows --rows A4[,A6]`: 글리프 0, 1, ...이 그 행들의 정의된 코드를 차례로(KS X 1001을 CP949로 풀므로
 A4D4는 U+3164).
 
-**사용법.** `python3 tools/hangulbios.py eugene|hecon16|hecon24 FILE -o SPEC.json`, `python3 tools/hangulbios.py
-eugene-hanja [HANJA.FNT] -o MAP`, `python3 tools/hangulbios.py hj24 -o MAP`, `python3 tools/hangulbios.py ksrows --rows
-A4 -o MAP`. 루틴, 배너, 표가 없거나 기대한 모양이 아니면(8x2x4 번호, 중성별 초성 5 / 종성 4 벌, 24도트는 6 / 4) 메시지와
-함께 종료 코드 1.
+**사용법.** `python3 tools/hangulbios.py eugene|hecon16 FILE -o SPEC.json`, `python3 tools/hangulbios.py hecon24
+HECON.EXE EH24.SYS -o SPEC.json`, `python3 tools/hangulbios.py eugene-hanja HANJA.FNT -o MAP`, `python3
+tools/hangulbios.py hj24 HJ24.SYS -o MAP`, `python3 tools/hangulbios.py ksrows --rows A4 -o MAP`. 루틴, 배너, 헤더, 표가
+없거나 기대한 모양이 아니거나, 오프셋이 파일 밖이거나, 파일이 배치의 크기가 아니면 출력 파일 없이 메시지와 함께 종료 코드 1.
 
-**내부 모듈.** 없음. **서드파티.** 없음. **테스트.** `tools/test_hangulbios.py`(명령어 패턴, 모듈 배너와 표를 가진 합성
-이미지; `rawcarve.py compose`로 조합한 음절; 맵).
+**내부 모듈.** 없음. **서드파티.** 없음. **테스트.** `tools/test_hangulbios.py`(명령어 패턴, 모듈 헤더, 배너와 표를 가진 합성
+이미지; `rawcarve.py compose`로 조합한 음절; 맵; 거부: 모듈 없는 배너, 잘린 모듈, 깨진 헤더·레코드·선택 표, 범위 밖이거나
+틈이 있는 벌, 서명만 있는 조각, 두 번 나오는 서명, 틀린 파일 크기, 무작위 바이트).
 
 ### `tools/rawcarve.py`
 

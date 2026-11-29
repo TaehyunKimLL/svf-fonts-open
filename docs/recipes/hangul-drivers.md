@@ -199,12 +199,12 @@ font" HECON uses.
     python3 tools/jamoset.py --layout spec --spec $OUT/hecon16.json HECON.EXE --eng $OUT/vga-eng.raw \
         --base $OUT/HECON16S.SVF --check -o $OUT/HECON16JS.SVF
 
-    python3 -I tools/hangulbios.py hecon24 HECON.EXE -o $OUT/eh24.json
+    python3 -I tools/hangulbios.py hecon24 HECON.EXE EH24.SYS -o $OUT/eh24.json
     python3 -I tools/rawcarve.py compose EH24.SYS --spec $OUT/eh24.json -o $OUT/eh24-ks.bdf
     python3 -I tools/rawcarve.py bdf EH24.SYS --offset 0 --glyph 12x24 --stride 48 --chars ascii -o $OUT/eh24-ascii.bdf
     python3 -I tools/rawcarve.py cut EH24.SYS --offset 0 --length 12288 -o $OUT/eh24-eng.raw
     python3 -I tools/rawcarve.py bdf EH24.SYS --offset $((0x3000 + 378 * 72)) --glyph 24x24 --chars map --map $OUT/a4.map -o $OUT/eh24-a4.bdf
-    python3 -I tools/hangulbios.py hj24 -o $OUT/hj24.map
+    python3 -I tools/hangulbios.py hj24 HJ24.SYS -o $OUT/hj24.map
     python3 -I tools/rawcarve.py bdf HJ24.SYS --offset 0 --glyph 24x24 --chars map --map $OUT/hj24.map -o $OUT/hj24.bdf
     python3 tools/bdfface.py --hangul $OUT/eh24-ks.bdf --ascii $OUT/eh24-ascii.bdf --cell 24x24 --chars-from $OUT/ks.txt -o $OUT/HECON24.SVF
     python3 tools/bdfface.py --hangul $OUT/eh24-ks.bdf $OUT/eh24-a4.bdf $OUT/hj24.bdf --ascii $OUT/eh24-ascii.bdf \
