@@ -166,7 +166,7 @@ All three outputs keep the 548 non-Hangul glyphs (ASCII, symbols, compatibility 
 ### What can go wrong and how to fix it
 
 - **Compatibility jamo `ㅡ` (U+3161): a source without compat jamo draws it blank**: `NEODG16.SVF` already carries a whole glyph for U+3161, so all three outputs draw it.
-  If your precomposed source lacks compatibility jamo, `jamoset 844` draws U+3161 blank because medial `ㅡ` is empty ([Jamo splitting 4.3](jamo-split.md#43-small-pixel-fonts-the-blank-medial-ㅡ)).
+  If your precomposed source lacks compatibility jamo, `jamoset 844` draws U+3161 blank because medial `ㅡ` is empty ([Jamo splitting 4.3](jamo-split/sets-and-cases.md#43-small-pixel-fonts-the-blank-medial-ㅡ)).
   Bake compatibility jamo into the source (`mkfont.py --unicode ascii,ksx1001-hangul,3131-3163`) or use `jamohybrid.py`.
 - **Large adaptive tables**: add `--jset-version 2` (or `auto`) to shrink the adaptive JSET block from 9,921 B to 2,844 B.
 
@@ -181,7 +181,7 @@ All three outputs keep the 548 non-Hangul glyphs (ASCII, symbols, compatibility 
 ### Font and why this case
 
 NanumGothic (SIL OFL 1.1) is a modern outline font drawn syllable by syllable, covering all 11,172 modern Hangul syllables.
-At 12–16 px, strokes touch and hinting shifts strokes per glyph, so `jamoset.py --layout 844` only reaches IoU 0.71–0.73 ([Jamo splitting 4.6](jamo-split.md#46-outline-fonts-at-12-and-16-px)).
+At 12–16 px, strokes touch and hinting shifts strokes per glyph, so `jamoset.py --layout 844` only reaches IoU 0.71–0.73 ([Jamo splitting 4.6](jamo-split/sets-and-cases.md#46-outline-fonts-at-12-and-16-px)).
 This case shows how `tools/jamohybrid.py --from-ttf` trades bytes for accuracy at 12 and 16 px.
 
 ### Input and commands
@@ -321,7 +321,7 @@ print("total:", len(present), "KS:", sum(c in ks for c in present), "non-KS:", s
 ```
 
 `Galmuri11.ttf` draws **all 11,172 syllables** (2,350 KS + 8,822 non-KS).
-This case compares splitting directly from the full TTF (`--from-ttf`, 11,172 syllables) against splitting from a KS-only precomposed SVF (`--from-svf`, 2,350 syllables), demonstrating the KS-only weakness noted in [Jamo splitting 7.8](jamo-split.md#78-availability).
+This case compares splitting directly from the full TTF (`--from-ttf`, 11,172 syllables) against splitting from a KS-only precomposed SVF (`--from-svf`, 2,350 syllables), demonstrating the KS-only weakness noted in [Jamo splitting 7.8](jamo-split/learned-split.md#78-availability).
 
 ### Input and commands
 
@@ -415,7 +415,7 @@ Per-syllable IoU on the non-KS sample `똠 뷁 쀍 햏 펲 꺆 놔둬`:
 | Outline TTF, MCU budget (~20–35 KB) | `jamohybrid.py --from-ttf FONT --size N --min-iou 0.90 --check` or `--max-bytes N` | Case 2 |
 | Smaller JSET tables without losing pixels | add `--jset-version 2` (or `auto`) | Cases 1, 2 |
 | Remove remaining 1 px shifts (`SVF_JSET_BIG` renderer available) | `jamohybrid.py ... --big --check` | Case 2 |
-| 2 bpp anti-aliased jamo set | `jamoset.py --from-ttf FONT --size N --bpp 2 --layout adaptive --check` | [Jamo splitting 2.5](jamo-split.md#25-2-bpp-jamoaapy) |
+| 2 bpp anti-aliased jamo set | `jamoset.py --from-ttf FONT --size N --bpp 2 --layout adaptive --check` | [Jamo splitting 2.5](jamo-split/fitting.md#25-2-bpp-jamoaapy) |
 | KS 2,350 only and memory is not tight | keep the precomposed face (`mkfont.py`) | Cases 2, 3 |
 
 ## 7. Related documents

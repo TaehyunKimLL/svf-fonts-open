@@ -90,15 +90,15 @@ Measured in this repository: `NEODG16.SVF` is 133,720 B precomposed; `SANS8J.SVF
 
 A syllable is read as a cell of (lead class, vowel, tail class), so the set limits hold per lead class for the initial,
 per vowel for the medial and per tail class for the final
-([Grouping into sets](../../docs/jamo-split.md#74-grouping-into-sets)). A JMAP region stays within 65,534 bytes.
+([Grouping into sets](../../docs/jamo-split/learned-split.md#74-grouping-into-sets)). A JMAP region stays within 65,534 bytes.
 
 ## Pitfalls
 
 | Symptom | Why | Do instead |
 |---|---|---|
 | The 8,822 syllables outside KS look wrong | a KS-only source gives no data for them; the fit extrapolates every one | build from a source that draws all 11,172 (a CP949/Unicode TTF, a full strike); read the per-face numbers ([Size and accuracy](../../docs/recipes/sets.md#size-and-accuracy)) |
-| A compatibility jamo draws blank | its compat entry points at an inkless piece (the ㅡ bar can live in the initial pieces) and no whole glyph is stored | bake the compat jamo as whole glyphs, or add a `"whole"` LIST entry ([the blank medial ㅡ](../../docs/jamo-split.md#43-small-pixel-fonts-the-blank-medial-ㅡ)) |
-| One context is copied from another | the source never draws that (lead class, vowel, tail class); the fit borrows another set or stays blank (`unseen_pieces`) | give the fit every syllable it can, and look at `unseen_pieces` in the report ([What we do poorly](../../docs/jamo-split.md#5-what-we-do-poorly)) |
+| A compatibility jamo draws blank | its compat entry points at an inkless piece (the ㅡ bar can live in the initial pieces) and no whole glyph is stored | bake the compat jamo as whole glyphs, or add a `"whole"` LIST entry ([the blank medial ㅡ](../../docs/jamo-split/sets-and-cases.md#43-small-pixel-fonts-the-blank-medial-ㅡ)) |
+| One context is copied from another | the source never draws that (lead class, vowel, tail class); the fit borrows another set or stays blank (`unseen_pieces`) | give the fit every syllable it can, and look at `unseen_pieces` in the report ([What we do poorly](../../docs/jamo-split/limits-and-lessons.md#5-what-we-do-poorly)) |
 | `--check` passes but the face is poor | it proves the tables compose all 11,172 syllables, not that each piece is its jamo | read the IoU, draw a line, and check the compatibility jamo ([Checking a face](../../docs/recipes.md#checking-a-face)) |
 
 ## Where to go next

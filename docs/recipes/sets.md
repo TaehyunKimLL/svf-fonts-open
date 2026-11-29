@@ -110,7 +110,7 @@ Measured in 2026-11 with `jamoset.py --from-svf FACE --layout L`:
 
 A learned split (`tools/jamohybrid.py`) reaches the same IoU in fewer bytes. Its v2 builder, run from every syllable
 of a TrueType font (12-24 px), gave 21-57 KB at 0.95-0.99, and at v1's bytes 0.03-0.09 more IoU than v1; on the Apple
-and Gulim strikes (KS only) 23-35 KB at 0.97-0.99 ([Jamo splitting, 7.8](../jamo-split.md#78-availability)). That
+and Gulim strikes (KS only) 23-35 KB at 0.97-0.99 ([Jamo splitting, 7.8](../jamo-split/learned-split.md#78-availability)). That
 grouping is the tool's behaviour; the weights it splits with still default to v1, and the v2 weights
 (`--model tools/models/jamohybrid-v2.npz`) are better on TrueType designers and worse on large-cell pixel faces
 ([notes](../../tools/models/jamohybrid-v2.md)). Give it every syllable where you can: a face built from the KS 2,350

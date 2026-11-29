@@ -166,7 +166,7 @@ check: composed 11172 syllables from 892 glyphs, JSET 9921 bytes; tables are the
 ### 흔한 문제와 해결
 
 - **호환 자모 `ㅡ`(U+3161): 호환 자모가 없는 원본에서는 빈칸으로 그려진다**: `NEODG16.SVF`는 U+3161 통째 글리프를 이미 갖고 있어 세 결과 모두 정상 출력한다.
-  만약 호환 자모가 없는 원본을 `jamoset 844`로 분리하면 중성 `ㅡ`가 빈 조각이어서 U+3161도 비어 나온다([자모 분리 4.3](jamo-split.ko.md#43-작은-픽셀-글꼴-비어-있는-중성-ㅡ)).
+  만약 호환 자모가 없는 원본을 `jamoset 844`로 분리하면 중성 `ㅡ`가 빈 조각이어서 U+3161도 비어 나온다([자모 분리 4.3](jamo-split/sets-and-cases.ko.md#43-작은-픽셀-글꼴-비어-있는-중성-ㅡ)).
   원본을 만들 때 `mkfont.py --unicode ascii,ksx1001-hangul,3131-3163`으로 호환 자모를 포함하거나 `jamohybrid.py`를 쓰면 막을 수 있다.
 - **adaptive 표가 클 때**: `--jset-version 2`(또는 `auto`)를 주면 `neodg16-adapt.svf`의 JSET 블록이 9,921 B에서 2,844 B로 줄어든다.
 
@@ -181,7 +181,7 @@ check: composed 11172 syllables from 892 glyphs, JSET 9921 bytes; tables are the
 ### 폰트와 선택 이유
 
 나눔고딕(NanumGothic, SIL OFL 1.1)은 음절마다 따로 설계된 현대 아웃라인 폰트이며 11,172음절을 모두 그린다.
-12~16 px 작은 크기에서는 자모 획이 서로 닿고 힌팅이 음절마다 획 위치를 옮기므로, 기존 `jamoset.py --layout 844`는 IoU 0.71~0.73에 그친다([자모 분리 4.6](jamo-split.ko.md#46-12-16-px-윤곽선-글꼴)).
+12~16 px 작은 크기에서는 자모 획이 서로 닿고 힌팅이 음절마다 획 위치를 옮기므로, 기존 `jamoset.py --layout 844`는 IoU 0.71~0.73에 그친다([자모 분리 4.6](jamo-split/sets-and-cases.ko.md#46-12-16-px-윤곽선-글꼴)).
 `tools/jamohybrid.py --from-ttf`로 크기와 정확도 사이를 어떻게 고르는지 본다.
 
 ### 입력과 명령
@@ -321,7 +321,7 @@ print("total:", len(present), "KS:", sum(c in ks for c in present), "non-KS:", s
 ```
 
 측정 결과 `Galmuri11.ttf`는 **11,172자 전부**(KS 2,350 + 비KS 8,822)를 갖고 있다.
-이 사례에서는 같은 폰트를 (1) 11,172자 전체가 있는 TTF로 바로 분리했을 때와 (2) KS 2,350자만 담긴 완성형 SVF로 분리했을 때의 차이를 직접 측정한다([자모 분리 7.8](jamo-split.ko.md#78-쓸-수-있는-도구)의 KS 전용 약점).
+이 사례에서는 같은 폰트를 (1) 11,172자 전체가 있는 TTF로 바로 분리했을 때와 (2) KS 2,350자만 담긴 완성형 SVF로 분리했을 때의 차이를 직접 측정한다([자모 분리 7.8](jamo-split/learned-split.ko.md#78-쓸-수-있는-도구)의 KS 전용 약점).
 
 ### 입력과 명령
 
@@ -415,7 +415,7 @@ check: composed 11172 syllables from 569 glyphs, JSET 6683 bytes
 | 아웃라인 TTF, MCU 예산(약 20~35 KB) | `jamohybrid.py --from-ttf FONT --size N --min-iou 0.90 --check` 또는 `--max-bytes N` | 사례 2 |
 | JSET 표 크기를 줄이고 싶을 때 | 위 명령에 `--jset-version 2`(또는 `auto`) 추가 | 사례 1, 2 |
 | 1픽셀 밀림까지 줄여야 하고 `SVF_JSET_BIG` 렌더러가 있을 때 | `jamohybrid.py ... --big --check` | 사례 2 |
-| 2 bpp 안티앨리어싱 자모 세트 | `jamoset.py --from-ttf FONT --size N --bpp 2 --layout adaptive --check` | [자모 분리 2.5](jamo-split.ko.md#25-2-bpp-jamoaapy) |
+| 2 bpp 안티앨리어싱 자모 세트 | `jamoset.py --from-ttf FONT --size N --bpp 2 --layout adaptive --check` | [자모 분리 2.5](jamo-split/fitting.ko.md#25-2-bpp-jamoaapy) |
 | KS 2,350자만 필요하고 메모리 여유가 있을 때 | 완성형 유지(`mkfont.py`) | 사례 2, 3 |
 
 ## 7. 관련 문서
