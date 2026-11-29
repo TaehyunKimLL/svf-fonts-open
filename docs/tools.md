@@ -783,8 +783,8 @@ composing as it promises, a greedy step, the leak, stroke and tick gates).
 learned split): the composed syllables follow the source, and each piece is its jamo.
 
 **Status.** Builder. Needs numpy (`--pylib DIR` or `$JAMOSET_PYLIB` if it is not on the path) and the weights
-`tools/models/jamohybrid-v2.npz` (default; `--model tools/models/jamohybrid-v1.npz` selects the previous ones);
-freetype-py for `--from-ttf`. Not torch.
+`tools/models/jamohybrid-v1.npz` (the default; `--model tools/models/jamohybrid-v2.npz` selects the variant that is
+better on TrueType designers and worse on the large-cell pixel faces); freetype-py for `--from-ttf`. Not torch.
 
 **Inputs.** `--from-svf FACE.SVF` (a 1 bpp precomposed face; its other glyphs, metrics and flags are kept) or
 `--from-ttf FONT --size N [--cell WxH] [--baseline R]` (rendered as `jamoset.py --from-ttf` renders). An input face is

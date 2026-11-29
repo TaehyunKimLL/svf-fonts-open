@@ -19,8 +19,9 @@ except ImportError:
     np = None
 import jamoset as J  # noqa: E402
 
-MODEL = os.path.join(HERE, "models", "jamohybrid-v2.npz")      # the default weights
-MODEL_V1 = os.path.join(HERE, "models", "jamohybrid-v1.npz")   # the previous ones, selectable with --model
+MODEL = os.path.join(HERE, "models", "jamohybrid-v1.npz")      # the default weights
+MODEL_V2 = os.path.join(HERE, "models", "jamohybrid-v2.npz")   # better on TrueType designers, worse on large-cell
+#                                                                pixel faces; selectable with --model
 SANS = os.path.join(ROOT, "svf", "iolo", "SANS8J.SVF")
 
 
@@ -109,6 +110,50 @@ class TestForward(unittest.TestCase):
                 self.assertEqual(p.shape, (4, 3, 12, 12), name)
                 self.assertTrue((q.max(axis=1) > 0).sum() > 0, name)
                 self.assertEqual(m.meta["stages"], kw.get("stages", 4), name)
+
+    def test_coord_odd_canvas(self):
+        """Coordinates on and a canvas side that is not a multiple of 2^(stages-1): the output is the input's side,
+        cropped back from the padded canvas, never the padded one."""
+        import jamonet
+        with tempfile.TemporaryDirectory() as d:
+            rng = np.random.default_rng(5)
+            for name, kw, side in (("c4-20", dict(stages=4, coord=True), 20),      # needs 8, pads 20 -> 24
+                                   ("c5-40", dict(stages=5, coord=True), 40),      # needs 16, pads 40 -> 48
+                                   ("c4-32", dict(stages=4, coord=True), 32)):     # no padding at all
+                path = os.path.join(d, name + ".npz")
+                tiny_model(path, **kw)
+                m = jamonet.Model(path)
+                x = (rng.random((3, side, side)) > 0.6).astype(np.uint8)
+                jamo = np.array([[0, 0, 0], [3, 8, 4], [18, 20, 27]])
+                logit = m.forward(x[:, None].astype(np.float32), jamo)
+                self.assertEqual(logit.shape, (3, 3, side, side), name)
+                prob, prop = jamonet.predict(m, x, jamo)
+                self.assertEqual(prob.shape, (3, 3, side, side), name)
+                self.assertTrue(((prop.max(axis=1) > 0) == (x > 0)).all(), name)
+
+    def test_torch_parity_odd_canvas(self):
+        """The exported weights' numpy forward pass agrees with torch on an odd canvas with coordinates and ppem on."""
+        try:
+            import torch  # noqa: F401
+            import train_jamohybrid as T
+        except ImportError:
+            self.skipTest("torch not available")
+        import jamonet
+        with tempfile.TemporaryDirectory() as d:
+            torch.manual_seed(0)
+            model = T.make_model(4, 3, True, 4, True, True).eval()
+            f32 = os.path.join(d, "p32.npz")
+            T.export(model, 4, 3, True, f32, {}, np.float32)
+            rng = np.random.default_rng(6)
+            for side in (20, 32, 40):
+                x = (rng.random((2, side, side)) > 0.6).astype(np.float32)
+                jamo = np.array([[0, 0, 0], [18, 20, 27]])
+                pe = np.array([12, 24])
+                with torch.no_grad():
+                    t = model(torch.from_numpy(x[:, None]), torch.from_numpy(jamo), torch.from_numpy(pe)).numpy()
+                n = jamonet.Model(f32).forward(x[:, None], jamo, pe)
+                self.assertEqual(t.shape, n.shape, side)
+                self.assertLess(float(np.abs(t - n).max()), 1e-4, side)
 
     def test_weights_validated(self):
         import jamonet
@@ -701,7 +746,7 @@ class TestProvenance(unittest.TestCase):
     def test_weights_listed(self):
         """Each weights file is named in NOTICE (both languages) and its sha256 is in the .md next to it."""
         import hashlib
-        for model, md in ((MODEL, "jamohybrid-v2.md"), (MODEL_V1, "jamohybrid-v1.md")):
+        for model, md in ((MODEL, "jamohybrid-v1.md"), (MODEL_V2, "jamohybrid-v2.md")):
             if not os.path.exists(model):
                 self.skipTest("no shipped weights")
             with open(model, "rb") as fh:
@@ -712,19 +757,19 @@ class TestProvenance(unittest.TestCase):
                 with open(os.path.join(ROOT, notice), encoding="utf-8") as fh:
                     self.assertIn("tools/models/" + os.path.basename(model), fh.read())
 
-    def test_default_is_v2(self):
+    def test_default_weights(self):
         import jamohybrid as JH
         self.assertEqual(JH.DEFAULT_MODEL, MODEL)
 
-    def test_v1_still_selectable(self):
-        """The previous weights load in the same format and are not the shipped ones."""
+    def test_v2_still_selectable(self):
+        """The v2 weights load in the same format, are not the shipped default, and are not the same file."""
         import jamonet
-        if not os.path.exists(MODEL_V1):
-            self.skipTest("no v1 weights")
-        m = jamonet.Model(MODEL_V1)
+        if not os.path.exists(MODEL_V2):
+            self.skipTest("no v2 weights")
+        m = jamonet.Model(MODEL_V2)
         self.assertEqual(m.meta["format"], "jamonet-1")
         self.assertEqual(m.params, jamonet.Model(MODEL).params)
-        with open(MODEL_V1, "rb") as fh:
+        with open(MODEL_V2, "rb") as fh:
             a = fh.read()
         with open(MODEL, "rb") as fh:
             self.assertNotEqual(a, fh.read())

@@ -458,13 +458,13 @@ def make_model(base, cdim, cond, stages=4, ppem=False, coord=False):
             self.out = nn.Conv2d(base, 3, 1)
 
         def forward(self, x, lvt, ppem_ids=None):
-            S = x.shape[2]
+            S0 = x.shape[2]                               # the input's own side; the output is cropped back to it
             need = 1 << (self.stages - 1)                 # the deepest pool needs a multiple of 2^(stages-1)
-            if S % need:
-                pad = need - S % need
+            if S0 % need:
+                pad = need - S0 % need
                 x = F.pad(x, (0, pad, 0, pad))
+            S = x.shape[2]                                # the padded side the layers see
             if self.coord:
-                S = x.shape[2]
                 g = torch.linspace(-1, 1, S, device=x.device)
                 gy, gx = torch.meshgrid(g, g, indexing="ij")
                 x = torch.cat([x, gy[None, None].expand(x.shape[0], 1, S, S),
@@ -487,7 +487,7 @@ def make_model(base, cdim, cond, stages=4, ppem=False, coord=False):
                 if y.shape[2:] != skip.shape[2:]:          # an odd canvas side: the skip loses the pooled row/column
                     skip = skip[:, :, :y.shape[2], :y.shape[3]]
                 b = blk(torch.cat([y, skip], 1))
-            return self.out(b)[:, :, :S, :S]
+            return self.out(b)[:, :, :S0, :S0]
     return UNet()
 
 

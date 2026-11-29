@@ -89,8 +89,8 @@ which fails on any unattributed library and on any GPL one). It contains no font
 
 ## Model weights (`tools/models/`)
 
-`tools/models/jamohybrid-v2.npz` (the default) and `tools/models/jamohybrid-v1.npz` hold the weights of the jamo split
-model of `tools/jamohybrid.py`. They are under the MIT licence like the code. They are listed here separately because
+`tools/models/jamohybrid-v1.npz` (the default) and `tools/models/jamohybrid-v2.npz` hold the weights of the jamo split
+model of `tools/jamohybrid.py`. Both are under the MIT licence like the code. They are listed here separately because
 of what they were trained on:
 
 - bitmaps of proprietary fonts: Apple HangulTalk 7.1.2 jamo planes with the System 7.5.3 strikes of the same families

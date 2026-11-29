@@ -88,8 +88,8 @@ Paperlogy는 폰트 파일에 OFL을 명시한다. 페이스 여섯 개(`NGOTB17
 
 ## 모델 가중치 (`tools/models/`)
 
-`tools/models/jamohybrid-v2.npz`(기본)와 `tools/models/jamohybrid-v1.npz`는 `tools/jamohybrid.py`가 쓰는 자모 분리
-모델의 가중치다. 코드와 같이 MIT 라이선스를 따른다. 학습 자료 때문에 여기에 따로 적는다.
+`tools/models/jamohybrid-v1.npz`(기본)와 `tools/models/jamohybrid-v2.npz`는 `tools/jamohybrid.py`가 쓰는 자모 분리
+모델의 가중치다. 둘 다 코드와 같이 MIT 라이선스를 따른다. 학습 자료 때문에 여기에 따로 적는다.
 
 - 독점 글꼴의 비트맵: 애플 HangulTalk 7.1.2 자모 판과 같은 계열의 System 7.5.3 스트라이크(서울, AppleMyungjo, AppleGothic),
   애플 HangulTalk 1.0 글꼴(Gotic, Munjo), 윈도 95 굴림 비트맵 스트라이크.

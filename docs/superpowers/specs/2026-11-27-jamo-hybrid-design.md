@@ -31,9 +31,12 @@
 > 12 0.9652 to 0.9656), none fails a gate; the hard set is flat to +0.005 (NanumGothic 16 0.943 to 0.948, Gulim 12
 > 0.978 both).
 >
-> **Decision: shipped** as `tools/models/jamohybrid-v2.npz` and the default (`--model` keeps v1). The split is
-> measurably better where the model has never seen the designer, the composition is unchanged, and the cost is Single
-> Day at 16 / 24 px. Full provenance and every table: [jamohybrid-v2.md](../../../tools/models/jamohybrid-v2.md).
+> **Decision: shipped, then withdrawn as the default.** It was made the default on 2026-11-29 on (a)-(d), and a review
+> then measured the repository's own Neo Dunggeunmo faces: at 18-54 px cells v2 puts the initial and the medial in the
+> wrong pixels (NEODG32A 0.9719 to 0.7733, NEODG16D 0.958 to 0.894), each of those faces being in its training data and
+> every v2-recipe fold model reproducing the failure; built faces pay only 0.0015-0.0035 (NEODG16 0.9914 to 0.9879,
+> Neo Dunggeunmo Pro 16 0.9961 to 0.9946, Pro 32 0.9985 to 0.9989). v1 is the default again and v2 stays selectable
+> with `--model`, for the TrueType designers where it wins. Full evidence: [jamohybrid-v2.md](../../../tools/models/jamohybrid-v2.md).
 
 > **Scaling study (2026-11-29, card t_9715cf62 follow-up).** All obtainable composite families on the host (88 after
 > deduplicating 181 valid faces to one per family), plus every bitmap ground truth and `svf/` source of v1: 88 + 46
@@ -82,7 +85,7 @@
 > 11,172 on 4 CPU threads (v2: 2.8 s / 12.0 s), within 0.002 of every larger variant and the smallest of them. No
 > weights ship from this study: the recommendation's shipping evidence is the four-fold table at 20 epochs, and only
 > one of those folds was run at that budget before the study stopped (it agrees with the sweep, 0.9862 against 0.9784).
-> The shipped `jamohybrid-v2.npz` stays the default.
+> The shipped default stays v1 (`jamohybrid-v2.npz` is selectable with `--model`; see the note above).
 
 > **v2 implemented (2026-11-28)** on branch `jamo-hybrid-v2`, same weights. The top-down sets of the Goal and sections 3
 > and 5 below are v1. v2 groups inside the exact JSET structure (set limits per lead class, per vowel, per tail class),

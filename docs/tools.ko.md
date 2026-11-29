@@ -729,8 +729,8 @@ P.json`.
 원본을 따르고, 각 조각은 그 자모다.
 
 **상태.** 빌더. numpy가 필요하다(경로에 없으면 `--pylib DIR`이나 `$JAMOSET_PYLIB`). 가중치는 기본으로
-`tools/models/jamohybrid-v2.npz`이고, `--model tools/models/jamohybrid-v1.npz`로 이전 가중치를 고른다.
-`--from-ttf`에는 freetype-py가 필요하다. torch는 필요 없다.
+`tools/models/jamohybrid-v1.npz`이고, `--model tools/models/jamohybrid-v2.npz`는 트루타입 디자이너에 더 낫고 큰 칸
+픽셀 글꼴에는 더 나쁜 변형이다. `--from-ttf`에는 freetype-py가 필요하다. torch는 필요 없다.
 
 **입력.** `--from-svf FACE.SVF`(1 bpp 완성형 페이스. 다른 글리프, 메트릭, 플래그는 유지한다) 또는
 `--from-ttf FONT --size N [--cell WxH] [--baseline R]`(`jamoset.py --from-ttf`와 같이 렌더링한다). 입력 페이스는

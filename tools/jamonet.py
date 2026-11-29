@@ -132,11 +132,12 @@ class Model:
         """x (N, 1, S, S) float32 canvas, lvt (N, 3) int, ppem (N,) int or None -> logits (N, 3, S, S)."""
         n = np
         p = self.p
-        N, _, S, _ = x.shape
+        N, _, S0, _ = x.shape                          # the input's own side; the output is cropped back to it
         need = 1 << (self.stages - 1)                    # the deepest pool needs a multiple of 2^(stages-1)
-        if S % need:
-            pad = need - S % need
+        if S0 % need:
+            pad = need - S0 % need
             x = n.pad(x, ((0, 0), (0, 0), (0, pad), (0, pad)))
+        S = x.shape[2]                                   # the padded side the layers see
         if self.coord:
             g = n.linspace(-1, 1, S, dtype=n.float32)
             gy, gx = n.meshgrid(g, g, indexing="ij")
@@ -164,7 +165,7 @@ class Model:
                 sk = sk[:, :, :y.shape[2], :y.shape[3]]
             b = self.block(f"d{i}", n.concatenate([y, sk], 1))
         out = n.tensordot(b, p["out.w"][:, :, 0, 0], axes=([1], [1])).transpose(0, 3, 1, 2) + p["out.b"][None, :, None, None]
-        return out[:, :, :S, :S]
+        return out[:, :, :S0, :S0]
 
 
 def canvas_geometry(h, w, canvas=32):

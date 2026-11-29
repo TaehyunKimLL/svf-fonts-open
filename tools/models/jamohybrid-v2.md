@@ -1,8 +1,10 @@
 # jamohybrid-v2 weights
 
 `jamohybrid-v2.npz` is the jamo split model of `tools/jamohybrid.py` (format `jamonet-1`, read by `tools/jamonet.py`).
-It is the default since 2026-11-29; `--model tools/models/jamohybrid-v1.npz` selects the previous weights.
-Licence: MIT, like the code. [NOTICE](../../NOTICE.md#model-weights-toolsmodels) says what it was trained on.
+It was the default from 2026-11-29 for a few hours and is **selectable, not the default** since a review measured a
+collapse on the large-cell Neo Dunggeunmo faces (below); `--model tools/models/jamohybrid-v2.npz` selects it, and the
+default weights are `jamohybrid-v1.npz`. Licence: MIT, like the code.
+[NOTICE](../../NOTICE.md#model-weights-toolsmodels) says what it was trained on.
 
 | Item | Value |
 |---|---|
@@ -188,11 +190,49 @@ limits a built face, as the zero-shot research found.
 | NanumGothic 16 | 0.943 | 0.948 | 0.242 / 0.242 | 7 / 7 | 18 / 14 |
 | Gulim 12 (Windows XP) | 0.978 | 0.978 | 0.654 / 0.608 | 3 / 3 | 7 / 8 |
 
+### (e) the Neo Dunggeunmo regression (found in review, 2026-11-29)
+
+Label accuracy on the repository's open Neo Dunggeunmo faces, same rasters and loader for both models:
+
+| face | cell | canvas | v1 | v2 | Δ |
+|---|---|---|---|---|---|
+| NEODG16A / B / C / G | 16x16 | 32 | 0.903-0.929 | 0.897-0.928 | -0.002 to -0.007 |
+| NEODG16D | 22x22 | 32 | 0.9582 | 0.8936 | **-0.065** |
+| NEODG16E | 18x24 | 32 | 0.9586 | 0.9222 | **-0.036** |
+| NEODG16F | 20x24 | 32 | 0.9500 | 0.9144 | **-0.036** |
+| NEODG32 | 36x36 | 40 | 0.9841 | 0.9302 | **-0.054** |
+| NEODG32A | 46x54 | 56 | 0.9719 | 0.7733 | **-0.199** (0 exact syllables) |
+| NDGPR16 (Pro) | 16x16 | 32 | 0.9913 | 0.9939 | +0.003 |
+| NDGPR32 (Pro) | 32x32 | 32 | 0.9940 | 0.9942 | 0.000 |
+
+Every face above is in v2's training data, so this is a failure to fit, not a generalisation gap: the model puts the
+initial's ink 2.6 px right of its true centre and the medial's 4 px left on NEODG32A. It is not a shift (the best
+translation recovers nothing), and it is not the canvas size or the family (NSQR 36, canvas 40, gains 0.007; the Pro
+faces at the same family are fine); it is the Neo Dunggeunmo base faces at cells above 16 px, the faces with the
+sparsest, thinnest ink per canvas. Four independently trained v2-recipe fold models show it too (NEODG32A 0.802-0.866),
+so it is the recipe (the composite sources in the training mix), not one run.
+
+Built faces are much less sensitive than the split, which is why the earlier criteria did not catch it:
+
+| built face | v1 | v2 |
+|---|---|---|
+| NEODG16 (Neo Dunggeunmo 16, the repository's precomposed source) | 0.9914, 260 pieces, 2,116 / 2,357 exact | 0.9879, 247 pieces, 2,142 / 2,357 exact |
+| Neo Dunggeunmo Pro 16 (composed from NDGPR16.SVF) | 0.9961, 328 pieces, 8,241 / 11,172 | 0.9946, 312 pieces, 7,540 / 11,172 |
+| Neo Dunggeunmo Pro 32 (composed from NDGPR32.SVF) | 0.9985, 332 pieces, 7,554 / 11,172 | 0.9989, 329 pieces, 8,005 / 11,172 |
+
+No gate fails and no face is blank, so the damage is a composition cost of 0.0015-0.0035 rather than a broken build —
+but the split that a 32-54 px pixel source gets is what matters, and there v2 is 0.05-0.20 below v1.
+
 ## Decision
 
-Shipped as the default. It meets the card's conditions: no bitmap fold regresses beyond 0.002, all four target cells
-improve, the built faces and the hard set do not regress, and the configurable cost is a slightly worse Single Day at
-16 / 24 px and two more thin pieces on Gulim 12. v1 stays selectable with `--model`.
+**Not the default.** It was made the default on 2026-11-29 on the evidence of (a)-(d), then a review measured (e): on
+the Neo Dunggeunmo base faces at 18-54 px cells, which are in the repository and in the training set, v2 splits the
+initial and the medial into the wrong pixels (NEODG32A 0.9719 to 0.7733, 0 exact syllables), and every v2-recipe model
+reproduces it. The gains in (a)-(d) are real and the built-face cost is small, so the weights stay in the repository
+and `--model tools/models/jamohybrid-v2.npz` selects them, where the TrueType designers of (a)-(c) are the target and
+no large-cell pixel source is in play. v1 is the default until the composite mix stops overriding those faces; the
+line to follow is either up-weighting the sparse large-cell sources or giving the model a canvas-geometry input (the
+`--ppem` and `--coord` variants of the scaling study did not fix it, and `--ppem` was much worse overall).
 
 ## Reproducing
 

@@ -782,16 +782,17 @@ afford (wrong pixels with standard limits, fixed / derived groups: Seoul 10 써 
 ### 7.8 Availability
 
 The builder ships as `tools/jamohybrid.py` ([tools](tools.md#toolsjamohybridpy)). For worked examples on three OFL fonts (commands, measured outputs and piece sheets), see the [Hands-on guide to jamo splitting](jamo-split-guide.md). It needs numpy, not torch.
-- Model: `tools/models/jamohybrid-v2.npz` (default since 2026-11-29), 0.9 MB, MIT. It adds to v1's data 26 composite
-  TrueType faces in 17 lineages, rendered at training time from the whole syllable's outline split by its components
-  (mono and grey, 9-24 px, KS and non-KS). `--model tools/models/jamohybrid-v1.npz` selects v1. [Its notes](../tools/models/jamohybrid-v2.md)
-  list every source with its hash and every fold; [v1's](../tools/models/jamohybrid-v1.md) cover the bitmap sources.
-- Held-out label accuracy: v2 leaves every bitmap fold of v1 within 0.0004 and gains 0.002-0.035 where the source is
-  unseen at train time (Neo Dunggeunmo Pro 16 0.955 to 0.990, Single Day 18 0.949 to 0.974). On composite outlines
-  v1 never saw, v2 gains 0.003-0.022 at the target cells (Gulim 12 mono 0.978 to 0.985, 24 mono 0.993 to 0.996, Un
-  Batang 12 mono 0.959 to 0.981, Single Day 12 mono 0.986 to 0.989); Single Day 16 / 24 px lose 0.002-0.003. Built
-  faces move by at most 0.001 either way (Gulim 12 / 24, Single Day 12, Un Batang 12, Gothic A1 12: 0.965-0.996), and
-  the hard set is flat to +0.005.
+- Model: `tools/models/jamohybrid-v1.npz` (the default), 0.9 MB, MIT. It was trained on the Apple and Gulim ground
+  truth, the HangulTalk 1.0 faces and the open jamo-set faces of `svf/`.
+  [Its notes](../tools/models/jamohybrid-v1.md) list every source with its hash, and the held-out folds.
+  `tools/models/jamohybrid-v2.npz` adds 26 composite TrueType faces (17 lineages) rendered from their own components
+  and is the better splitter for TrueType designers (held-out composite outlines +0.003-0.022 at the target cells);
+  `--model` selects it. It is **not** the default: on the Neo Dunggeunmo base faces at 18-54 px cells it splits the
+  initial and medial into the wrong pixels (NEODG32A 0.9719 to 0.7733, NEODG16D 0.958 to 0.894), a failure to fit its
+  own training data that every v2-recipe model reproduces. [Its notes](../tools/models/jamohybrid-v2.md) have the
+  measurement and the built-face cost (NEODG16 0.9914 to 0.9879).
+- Held-out label accuracy of the default model: 0.988-0.998 on the Apple faces, 0.991 / 0.986 on Gulim, and on the open
+  families SANS8J, Neo Dunggeunmo Pro and Single Day (0.95-0.997).
 - Faces built with a fold model (standard limits): 14-30 KB, composed IoU 0.93-0.995, label accuracy 0.95-0.996.
 - Options: `--max-bytes`, `--min-iou`, `--tol`, `--classes`, `--big` (off by default).
 - Speed (4 threads, 11,172 syllables, cells up to about 24 px): the model about 15 s, the default face 7-15 s more,
