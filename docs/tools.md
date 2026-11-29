@@ -84,7 +84,7 @@ HangulTalk, HWP 1.x) but is not tied to one game.
 - an HWP 1.x `HANGUL.SFT` / `HANGUL1/2/3.PFT` (`hwp1`, `--face 0..2`): the JSET tables are HWP.EXE's own rule for the
   face, read through `hwpfont.py`; an HWP 3.0 `HAN16_*.FNT` (`844-hwp3`: the 360-glyph 8x4x4 set after its 2,350
   syllables);
-- any font a `rawcarve.py` compose spec describes (`spec`, with `--spec SPEC.json` or the built-in `spc1500`): the
+- any font a `rawcarve.py` compose spec describes (`spec`, with `--spec SPEC.json` or the built-in `spc1500` or `sambo-elite`): the
   positional file is the bytes the spec's offsets point into, and the JSET is the spec's own rule, exact;
 - `--eng` a raw 8x16 DOS English font (2048 or 4096 bytes), a 16x16 one (8192 bytes: 256 glyphs of 16 rows of 2 bytes, as
   `rawcarve.py eng --width 16` writes; it steps by the right edge of the ink of 0-9, A-Z and a-z plus their smallest left
@@ -116,7 +116,7 @@ HangulTalk `fbit` resource fork, a mode of its own: it takes no `--from-*`, `--e
 | `--layout` (required) | all | a set system: `1044-san`, `621`, `844`, `844-hbios24`, `844-hwp3`, `844-ihnm`, `dkb-printer-12x4x4`, `dkb-printer-7x2x2`, `hanterm-844`, `hanterm-johab`, `hwp1`, `kyra-lok`, `mac-fbit-45sets`, `spec`, `adaptive[:NI,NM,NF]`. `adaptive` needs `--from-ttf` or `--from-svf`; `mac-fbit-45sets` and `hwp1` are modes of their own (the positional file is the `fbit` resource fork, the HWP 1.x Hangul file) |
 | `--face N` (0) | `source`, `hwp1` | typeface of a Dokkaebi printer font (0 or 1), of an HWP 1.x Hangul file (0, 1, 2) |
 | `--eng FILE` (none) | `source`, `hwp1`, `--from-ttf`, `--from-svf` | raw 8x16 English font for ASCII (2048 or 4096 bytes; the 12x24, 20x40 and 24x48 faces and the HWP English fonts above also read); refused with `--bpp 2` and with `mac-fbit-45sets` |
-| `--spec SPEC.json\|spc1500` (none) | `spec` | the `rawcarve.py` compose spec of the positional file (a JSON file, or the built-in `spc1500`: that name always means the built-in, a file of that name is given as `./spc1500`); a JSET initial set per initial piece set the spec names (its `novowel` set first), a medial set per medial table (`nofinal`, `final`, and the `*_kk` tables, which make two lead classes), a final set per final piece set, two tail classes; refused with another layout |
+| `--spec SPEC.json\|spc1500\|sambo-elite` (none) | `spec` | the `rawcarve.py` compose spec of the positional file (a JSON file, or the built-in `spc1500` or `sambo-elite`: that name always means the built-in, a file of that name is given as `./spc1500`); a JSET initial set per initial piece set the spec names (its `novowel` set first), a medial set per medial table (`nofinal`, `final`, and the `*_kk` tables, which make two lead classes), a final set per final piece set, two tail classes; refused with another layout |
 | `--eng-advance N` (none) | where `--eng` is | the step of the `--eng` glyphs of a 16x16, 12x24, 20x40 or 24x48 English font (1..255; refused for an 8x16 one, which steps by 8) |
 | `--eng-face N` (0) | where `--eng` is | the face of an HWP 1.x `ASCII.SFT` / `ASCII.PFT` given as `--eng` (0..5: Myeongjo, Gothic, superscript, subscript, italic, script by HWP's menu) |
 | `--base FILE` (none) | `source`, `hwp1`, `--from-ttf` | SVFN v3 whose non-syllable glyphs are kept (same cell, 1 bpp); ignored by `--from-svf` (the input face is the base); refused with `--bpp 2` and with `mac-fbit-45sets` |
@@ -1528,7 +1528,9 @@ rule written as a JSON spec.
 **Outputs.** `cut`: the bytes. `eng`: 4,096 bytes (256 glyphs of 8x16; an 8xH font padded to 16 rows, `--top` rows
 above), or with `--width 16` 8,192 bytes (256 glyphs of 16x16, 2 bytes a row); `--first C` is the code of the glyph at
 the offset and `--count N` how many are read (the other codes stay blank), `--invert` reads the 0 bits as ink. `region`: the files of each group (`A,B[,C,D]`) interleaved `--unit` 1, 2
-or 4 bytes at a time (MAME's `ROM_LOAD16_BYTE` / `ROM_LOAD32_BYTE` = 1, `ROM_LOAD32_WORD` / `ROM_LOAD64_WORD` = 2), the
+or 4 bytes at a time (MAME's `ROM_LOAD16_BYTE` / `ROM_LOAD32_BYTE` = 1, `ROM_LOAD32_WORD` / `ROM_LOAD64_WORD` = 2), or
+8, 16 or 32 (glyph halves: the TriGem ELITE card keeps a glyph's left strip in a chip's low half and its right strip in
+the high half, cut apart with `cut` and joined with `--unit 16`), the
 groups one after another, `--swap` swapping the bytes of each word (`ROM_LOAD16_WORD_SWAP`); files of a group must have
 the same size, a whole number of units; at most 64 MiB (checked from the files' sizes before reading; an empty group is refused). `ink`: the glyphs from
 `--offset` (`--count`, default all that fit; more than fit is refused) as plain 1 bpp row-major glyphs one after another, ceil(W/8) x H bytes each: an inverted, strip-ordered or
@@ -1541,18 +1543,23 @@ are left out.
 
     python3 tools/rawcarve.py cut FILE --offset O --length N -o OUT
     python3 tools/rawcarve.py eng FILE --offset O [--height H] [--top T] [--first C] [--count N] [--width 8|16] [--invert] -o OUT
-    python3 tools/rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4] [--swap] -o OUT
+    python3 tools/rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4|8|16|32] [--swap] -o OUT
     python3 tools/rawcarve.py ink FILE (--glyph WxH [--order O] | --gfx LAYOUT [--bg PEN | --fg PENS]) [--invert] \
         [--offset O] [--count N] -o OUT
     python3 tools/rawcarve.py bdf FILE [--offset O] (--glyph WxH | --gfx LAYOUT) [--invert] \
-        --chars ascii|ks-hangul|ks-nonhanja|ks-all [--first C] [--count N] [--dense | --grid L0,T0,PITCH] [--ascent A] -o OUT.bdf
+        --chars ascii|ks-hangul|ks-nonhanja|ks-nonhangul|ks-all [--first C] [--count N] \
+        [--dense | --grid L0,T0,PITCH [--code euc|johab]] [--ascent A] -o OUT.bdf
     python3 tools/rawcarve.py bdf FILE [--offset O] --glyph WxH --chars map --map MAP.txt [--ascent A] -o OUT.bdf
-    python3 tools/rawcarve.py compose FILE --spec SPEC.json|spc1500 [--invert] [--syllables ks|all] \
+    python3 tools/rawcarve.py compose FILE --spec SPEC.json|spc1500|sambo-elite [--invert] [--syllables ks|all] \
         [--eng FILE2 --eng-offset O --eng-height H --eng-top T] [--ascent A] -o OUT.bdf
 
 `bdf --chars ks-*` places each KS X 1001 code by `--dense` (glyph i = the i-th code of the set: a 2,350-syllable dump)
 or `--grid L0,T0,PITCH` (glyph = (lead - L0) x PITCH + (trail - T0): `0xA1,0xA1,94` a full table, `0x80,0x80,128` the
-Korean VGA ROMs; a code whose lead is below L0 or whose trail is outside T0 .. T0 + PITCH - 1 is refused); `--chars map`
+Korean VGA ROMs; a code whose lead is below L0 or whose trail is outside T0 .. T0 + PITCH - 1 is refused).
+`ks-nonhangul` is the symbols, jamo and Hanja without the syllable rows. `--code johab` (with `--grid`) indexes each
+symbol's or Hanja's Johab code (KS X 1001 annex 3: rows 1-12 at leads D9-DE, the Hanja at E0-F9, two rows a lead, the
+first on trails 31-7E and 91-A0, the second on A1-FE; row 4's jamo keep their table place DAA1..) instead of its EUC-KR
+bytes: `--grid 0xD8,0x00,256` for a ROM addressed by those codes; a syllable code is refused (it has no such code). `--chars map`
 places glyph GLYPH at U+XXXX for each `GLYPH U+XXXX` line of `--map` (a font in a machine's own order; `msxfont.py
 kfn-map` writes one; UTF-8, `#` comments; a malformed line or a glyph past the file's end is refused with the file and
 line). Negative
@@ -1567,7 +1574,10 @@ or `--invert` inverts every set that does not say `"invert": false`, and the `--
 vowel (optionally another table for ㄱ / ㅋ, the 8x4x4 rule), the final set per vowel or one set, and the font's own
 vowel order; jamo are numbered as Unicode numbers them (the module docstring has the format). `--spec spc1500` (the name always
 means it; a JSON file of that name is `./spc1500`) is the built-in spec of the Samsung SPC-1500 Hangul ROMs (`spc1500_spec`, from MAME's
-`spc1500.cpp`), for the 32 KB region of `ss150fnt.bin` .. `ss153fnt.bin` one after another; `tools/specs/msx2-daewoo.json`
+`spc1500.cpp`), for the 32 KB region of `ss150fnt.bin` .. `ss153fnt.bin` one after another; `--spec sambo-elite`
+(`sambo_elite_spec`) is the TriGem (Sambo) ELITE Hangul card's: initial-and-vowel cells in U18 at
+`(i * 64 + v * 2 + has_final) * 32` by the Johab fields, the finals in U19 at `f * 32`, for the 80 KB region `region U18
+U19` writes ([recipes/sambo-elite.md](recipes/sambo-elite.md)); `tools/specs/msx2-daewoo.json`
 is the spec of the Daewoo MSX2 jamo-set font (the 9,280-byte block cut from a CPC-300 / 400S ext ROM, see the recipes);
 `jamoset.py --layout spec` reads the same specs. Exit 1 with a message on
 a bad offset, spec or empty result.
@@ -1693,6 +1703,34 @@ file).
 
 **Repository modules imported.** `doc_figures_windows.py` (and through it `tbmfont.py`, `svfline.py`, `binscan.py`).
 **Third-party.** Pillow (through `mkfont.py`). **Test.** `tools/test_tbmfont.py` (a synthetic HBIOS disk), `--check`.
+
+### `tools/doc_figures_sambo.py`
+
+**Purpose.** Draws the sample images of [recipes/sambo-elite.md](recipes/sambo-elite.md): four lines on the faces the
+recipe makes from the TriGem (Sambo) ELITE Hangul card's EPROMs, and three glyph sheets (U18's cells of initial ㄱ,
+U19's finals, the first Hanja of U22).
+
+**Status.** Special-purpose (documentation). A sibling of `tools/doc_figures_windows.py` (its `draw` and
+`write_or_check`; the drawing is x2, black on white).
+
+**Inputs.** `--roms DIR`, the folder with the seven dumps under the recipe's names (`M27512@DIP28_ELITE_U18.BIN`,
+`M27128A@DIP28_ELITE_U19.BIN`, `M27512@DIP28_ELITE_U21.BIN` .. `U25.BIN`); no path is written in the script. The faces
+are built in a temporary directory by the recipe's commands (`rawcarve.py region`, `eng`, `compose --spec sambo-elite`,
+`cut`, `region --unit 16`, `bdf --code johab`, `bdfface.py`, `mkfont.py --only-listed`), run with `python3 -I`.
+
+**Outputs.** `sambo-elite-text.png`, `sambo-elite-u18-row.png`, `sambo-elite-u19-finals.png`, `sambo-elite-hanja.png`
+in `docs/images/recipes/sambo-elite/` (8-bit grey, no metadata), and one line per image.
+
+**Synopsis.**
+
+    python3 -I tools/doc_figures_sambo.py --roms DIR [--out DIR] [--check]
+
+`--check` renders in memory and compares with the files in `--out` byte for byte (exit 1 on a difference or a missing
+file).
+
+**Repository modules imported.** `doc_figures_windows.py` (and through it `svfline.py`, `binscan.py`).
+**Third-party.** Pillow (through `mkfont.py`). **Test.** `tools/test_recipes.py` (`SamboElite`, synthetic chips),
+`--check`.
 
 ## 8. Legacy format readers
 

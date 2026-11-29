@@ -13,6 +13,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import bdfface  # noqa: E402
 import jamoset  # noqa: E402
 import mkfont  # noqa: E402
 
@@ -329,6 +330,139 @@ class SvfToTtf(unittest.TestCase):
             out = run(tool, "compare", face_path, back)
             self.assertIn("compared 11318 glyphs: mismatches 0", out)
             self.assertIn("blank glyphs only one face has 1", out)
+
+
+ELITE_VOWEL = (3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29)  # Johab vowel code, ㅏ..ㅣ
+ELITE_FINAL = (1,) + tuple(range(2, 18)) + tuple(range(19, 30))  # Johab final code by Unicode T (0 = none: fill 1)
+
+
+def elite_chips(seed=7):
+    """Synthetic chips of the TriGem (Sambo) ELITE card laid out as docs/recipes/sambo-elite.md reads them, as
+    {U number: bytes}: U18 (64 KB, ink = 0 bits) an initial-and-vowel cell at (i * 64 + v * 2 + has_final) * 32 in two
+    8-pixel strips, U19 (16 KB, ink = 0 bits) the finals at f * 32 (four copies of 32) and an 8x16 English font at
+    0x2000, U21..U25 (64 KB each, ink = 1 bits) a glyph per Johab symbol / Hanja code D8xx..FFxx, its left strip at
+    ((lead & 7) * 256 + trail) * 16 and its right strip 0x8000 bytes later in chip (lead - 0xD8) // 8."""
+    import random
+    rnd = random.Random(seed)
+    u18 = bytearray([0xFF] * 0x10000)
+    for i in range(2, 21):
+        for v in ELITE_VOWEL + (2,):
+            for f in (0, 1):
+                off = (i * 64 + v * 2 + f) * 32
+                for k in range(32):
+                    u18[off + k] = 0xFF ^ (rnd.getrandbits(8) & rnd.getrandbits(8))
+    u19 = bytearray([0xFF] * 0x4000)
+    for f in ELITE_FINAL[1:]:
+        g = bytes(0xFF ^ (rnd.getrandbits(8) & rnd.getrandbits(8)) for _ in range(32))
+        for copy in range(4):
+            u19[(copy * 32 + f) * 32:(copy * 32 + f + 1) * 32] = g
+    u19[0x2000:0x3000] = bytes(b ^ 0xFF for b in eng_8x16())
+    kanji = {u: bytearray(0x10000) for u in (21, 22, 23, 24, 25)}
+    for cp in ("\u3001", "\uff21", "\u4f3d", "\u6b4c", "\u8a70"):  # 、 Ａ 伽 歌 詰 (KS A1A2, A3C1, CAA1, CAA2, FDFE)
+        lead, trail = cp.encode("euc_kr")
+        r, c = lead - 0xA0, trail - 0xA0
+        k, base = (r - 1, 0xD9) if r <= 15 else (r - 42, 0xE0)  # two KS rows a Johab lead (KS X 1001 annex 3)
+        jl, jt = base + k // 2, (c + (0x30 if c <= 78 else 0x42)) if k % 2 == 0 else c + 0xA0
+        chip, idx = kanji[21 + (jl - 0xD8) // 8], ((jl & 7) << 8) | jt
+        chip[idx * 16:idx * 16 + 16] = bytes(rnd.getrandbits(8) | 1 for _ in range(16))
+        chip[0x8000 + idx * 16:0x8000 + idx * 16 + 16] = bytes(rnd.getrandbits(8) for _ in range(16))
+    return {18: bytes(u18), 19: bytes(u19), **{u: bytes(b) for u, b in kanji.items()}}
+
+
+def elite_syllable(chips, L, V, T):
+    """A syllable as the ELITE card's address lines read it (an independent reading of the layout, not rawcarve.py's
+    spec): the OR of U18's cell for (initial code L + 2, vowel code, a final or not) and U19's final, ink = 0 bits."""
+    i, v, f = L + 2, ELITE_VOWEL[V], ELITE_FINAL[T]
+    a, b = (i * 64 + v * 2 + (f != 1)) * 32, f * 32
+    rows = []
+    for n in range(16):
+        cv = (chips[18][a + n] << 8) | chips[18][a + 16 + n]
+        fin = (chips[19][b + n] << 8) | chips[19][b + 16 + n] if f != 1 else 0xFFFF
+        rows.append(0xFFFF ^ (cv & fin))
+    return rows
+
+
+class SamboElite(unittest.TestCase):
+    """docs/recipes/sambo-elite.md on synthetic chips: region U18 U19 + compose --spec sambo-elite (and the exact jamo
+    set), the English font of U19, and the symbol / Hanja chips joined by halves (cut, region --unit 16) and read by
+    their Johab codes (bdf --chars ks-nonhangul --grid 0xD8,0x00,256 --code johab)."""
+
+    def test_recipe_commands(self):
+        chips = elite_chips()
+        rc, js = os.path.join(HERE, "rawcarve.py"), os.path.join(HERE, "jamoset.py")
+        with tempfile.TemporaryDirectory() as d:
+            name = {u: os.path.join(d, f"M27512@DIP28_ELITE_U{u}.BIN") for u in (18, 21, 22, 23, 24, 25)}
+            name[19] = os.path.join(d, "M27128A@DIP28_ELITE_U19.BIN")
+            for u, data in chips.items():
+                with open(name[u], "wb") as fh:
+                    fh.write(data)
+            o = lambda n: os.path.join(d, n)  # noqa: E731
+            run(rc, "region", name[18], name[19], "-o", o("elite-hangul.bin"))
+            run(rc, "eng", name[19], "--offset", "0x2000", "--count", 128, "--invert", "-o", o("elite-eng.bin"))
+            run(rc, "compose", o("elite-hangul.bin"), "--spec", "sambo-elite", "--syllables", "all", "--ascent", 14,
+                "-o", o("elite-hangul-all.bdf"))
+            g = bdfface.read_bdf(o("elite-hangul-all.bdf"))[1]
+            for cp in list(range(0xAC00, 0xD7A4, 89)) + [0xAC00, 0xAC01, 0xD7A3]:
+                self.assertEqual(g[cp][4], elite_syllable(chips, *jamoset.decompose(cp)), hex(cp))
+            out = run(js, "--layout", "spec", "--spec", "sambo-elite", o("elite-hangul.bin"), "--eng",
+                      o("elite-eng.bin"), "--check", "--jset-big", "-o", o("ELITE16J.SVF"))
+            self.assertIn("(43/2/1 sets, 1x2 classes)", out)
+            self.assertIn("identical to rawcarve.py compose", out)
+            f = face(o("ELITE16J.SVF"))
+            t = jamoset.unpack(f.jset)
+            for cp in (0xAC00, 0xB5A0, 0xD7A3):
+                want = b"".join(r.to_bytes(2, "big") for r in elite_syllable(chips, *jamoset.decompose(cp)))
+                self.assertEqual(jamoset.compose(f, t, cp), want, hex(cp))
+            self.assertEqual(f.glyphs[0x41], b"".join(bytes((v, 0)) for v in eng_8x16()[0x41 * 16:0x42 * 16]))
+            # the symbol and Hanja chips: each chip's halves are the left and right strips of its glyphs
+            groups = []
+            for u in (21, 22, 23, 24, 25):
+                for half, off in (("l", 0), ("r", 0x8000)):
+                    run(rc, "cut", name[u], "--offset", off, "--length", 0x8000, "-o", o(f"U{u}.{half}"))
+                groups += ["--group", o(f"U{u}.l"), o(f"U{u}.r")]
+            run(rc, "region", *groups, "--unit", 16, "-o", o("elite-kanji.bin"))
+            text = run(rc, "bdf", o("elite-kanji.bin"), "--glyph", "16x16", "--order", "strips", "--chars",
+                       "ks-nonhangul", "--grid", "0xD8,0x00,256", "--code", "johab", "--ascent", 14,
+                       "-o", o("elite-symhanja.bdf"))
+            self.assertIn("wrote", text)
+            h = bdfface.read_bdf(o("elite-symhanja.bdf"))[1]
+            self.assertEqual(sorted(h), [0x3001, 0x4F3D, 0x6B4C, 0x8A70, 0xFF21])
+            for ch in "\u3001\u4f3d\u8a70":
+                lead, trail = ch.encode("euc_kr")
+                r, c = lead - 0xA0, trail - 0xA0
+                k, base = (r - 1, 0xD9) if r <= 15 else (r - 42, 0xE0)
+                jl, jt = base + k // 2, (c + (0x30 if c <= 78 else 0x42)) if k % 2 == 0 else c + 0xA0
+                chip, idx = chips[21 + (jl - 0xD8) // 8], ((jl & 7) << 8) | jt
+                want = [(chip[idx * 16 + n] << 8) | chip[0x8000 + idx * 16 + n] for n in range(16)]
+                self.assertEqual(h[ord(ch)][4], want, ch)
+            # a syllable has no Johab symbol code: --code johab refuses the syllable rows
+            r = subprocess.run([sys.executable, rc, "bdf", o("elite-kanji.bin"), "--glyph", "16x16", "--chars",
+                                "ks-all", "--grid", "0xD8,0x00,256", "--code", "johab", "-o", o("x.bdf")],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("ks-nonhangul", r.stderr)
+
+    def test_doc_figures(self):
+        """tools/doc_figures_sambo.py on the synthetic chips: four images, --check passes, a changed one fails."""
+        chips = elite_chips()
+        fig = os.path.join(HERE, "doc_figures_sambo.py")
+        with tempfile.TemporaryDirectory() as d:
+            roms, out = os.path.join(d, "roms"), os.path.join(d, "out")
+            os.mkdir(roms)
+            for u, data in chips.items():
+                name = f"M27128A@DIP28_ELITE_U{u}.BIN" if u == 19 else f"M27512@DIP28_ELITE_U{u}.BIN"
+                with open(os.path.join(roms, name), "wb") as fh:
+                    fh.write(data)
+            log = run(fig, "--roms", roms, "--out", out)
+            self.assertEqual(sorted(os.listdir(out)), ["sambo-elite-hanja.png", "sambo-elite-text.png",
+                                                       "sambo-elite-u18-row.png", "sambo-elite-u19-finals.png"])
+            self.assertIn("sambo-elite-text.png", log)
+            self.assertIn("check: ok", run(fig, "--roms", roms, "--out", out, "--check"))
+            with open(os.path.join(out, "sambo-elite-hanja.png"), "ab") as fh:
+                fh.write(b"x")
+            r = subprocess.run([sys.executable, fig, "--roms", roms, "--out", out, "--check"], capture_output=True,
+                               text=True)
+            self.assertEqual(r.returncode, 1)
 
 
 if __name__ == "__main__":
