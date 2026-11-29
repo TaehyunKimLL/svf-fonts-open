@@ -14,8 +14,10 @@ face. Unlike the pixel fit it also gets the split right: which pixels are the in
      contexts start apart and the cheapest pair merges - cost = the pixels that then disagree with the group's
      majority piece - first down to the set limit, then on while a merge adds at most --tol pixels per syllable of its
      smaller group (default cell height / 12 px): such merges remove prediction noise, not designs.
-  4. Identity gates (hard): enough ink and extent; holes (ㅁ ㅂ ㅇ ㅎ ㅃ have one, ㄱ ㄴ ㄷ ㄹ ㅅ ㅈ ㅋ none); the ticks of
-     ㅏ ㅑ ㅓ ㅕ ㅣ and the stubs of ㅗ ㅛ ㅜ ㅠ ㅡ, with a serif tolerance; ㅅ and ㅈ slant. Each check is on where at least
+  4. Identity gates (hard): enough ink and extent; holes (ㅁ ㅂ ㅇ ㅎ ㅃ have one, ㄱ ㄴ ㄷ ㄹ ㅅ ㅈ ㅋ none); the bars of
+     ㄱ ㄲ ㅋ ㄷ ㄸ ㅌ (ㅋ is ㄱ with a middle bar, ㅌ is ㄷ with one, so a piece that loses it reads as the other jamo; the
+     count its own proposals reach is the count a piece must keep); the ticks of ㅏ ㅑ ㅓ ㅕ ㅣ and the stubs of ㅗ ㅛ ㅜ ㅠ
+     ㅡ, with a serif tolerance; ㅅ and ㅈ slant. Each check is on where at least
      90 % of the face's own proposals pass it. A merge that would turn a passing piece into a failing one is not made
      (unless the set limit leaves no other). A group's piece is the majority weighted by the model's probabilities;
      where it fails a gate, the member proposal nearest to it that passes; where none does, the nearest passing piece
@@ -110,6 +112,10 @@ def lvt(s):
 
 HOLE1, HOLE0 = set("ㅁㅂㅇㅎㅃ"), set("ㄱㄴㄷㄹㅅㅈㅋ")
 VT = {"ㅏ": (0, 1), "ㅑ": (0, 2), "ㅓ": (1, 0), "ㅕ": (2, 0), "ㅣ": (0, 0)}    # (left, right) ticks
+# The compound vowels that carry these were measured and are not added: ㅖ (ㅕ + ㅣ) reads (2, 0) on most proposals,
+# but on Gothic A1 the shared serif tolerance (25 %) cuts a correct ㅖ's lower tick as a serif, so the check would
+# change a right piece (혯 U+D62F, 혠 U+D620 lose 0.06 IoU). ㅒ reads no ticks beside the ㅣ, ㅐ none, ㅔ and ㅝ one
+# steady tick with no pair to merge, and ㅘ ㅙ ㅞ vary.
 HT = {"ㅗ": (1, 0), "ㅛ": (2, 0), "ㅜ": (0, 1), "ㅠ": (0, 2), "ㅡ": (0, 0)}    # (up, down) stubs
 FRACS = (0.0, 0.15, 0.2, 0.25)
 
@@ -182,14 +188,77 @@ def span(rows):
     return int(xs.max() - xs.min() + 1) if len(xs) else 0
 
 
-def check(name, slot, a, end_frac):
-    """{check: bool} for a piece of jamo @p name in @p slot (0, 1, 2)."""
+# The horizontal bars a jamo carries. ㅋ is ㄱ with a middle bar, ㅌ is ㄷ with a middle bar; ㄲ and ㄸ carry the bars
+# of both of their halves. A piece that loses the middle bar of ㅋ or ㅌ reads as the other jamo, so this is an
+# identity check like the holes and the ticks.
+BARS = {"ㄱ": 1, "ㄲ": 2, "ㅋ": 2, "ㄷ": 2, "ㄸ": 4, "ㅌ": 3}
+
+
+def bars(a):
+    """The number of horizontal bar strokes of a cropped piece. A bar is a run of ink in one row at least as long as
+    the piece's stroke is thick and at least half as long as its longest run (a 2 px stem seen along a row, or a foot
+    serif, is shorter); runs that touch across rows are one stroke, and a stroke thicker than the piece's bar
+    thickness (side / 12, at least 1 px) counts as that many bars, so a 12 px font that draws two touching bars as
+    a 2 px block still counts two."""
+    c = crop(a).astype(bool)
+    h, w = c.shape
+    if not h or not w:
+        return 0
+    runs = [[] for _ in range(h)]
+    lens = []
+    for y in range(h):
+        x = 0
+        while x < w:
+            if c[y, x]:
+                x2 = x
+                while x2 + 1 < w and c[y, x2 + 1]:
+                    x2 += 1
+                runs[y].append((x, x2))
+                lens.append(x2 - x + 1)
+                x = x2 + 1
+            else:
+                x += 1
+    longest = max(lens)
+    short = [L for L in lens if L < longest]
+    stroke = Counter(short).most_common(1)[0][0] if short else 1   # the width of the stems, the common short run
+    need = min(max(2, 2 * stroke), max(2, (longest + 1) // 2))
+    seg = np.zeros_like(c)
+    for y, row in enumerate(runs):
+        for x0, x1 in row:
+            if x1 - x0 + 1 >= need:
+                seg[y, x0:x1 + 1] = True
+    thick = max(1, int(round(min(h, w) / 12.0)))
+    seen = np.zeros_like(seg)
+    n = 0
+    for y0 in range(h):
+        for x0 in range(w):
+            if not seg[y0, x0] or seen[y0, x0]:
+                continue
+            seen[y0, x0] = True
+            stack, rows = [(y0, x0)], [y0]
+            while stack:
+                y, x = stack.pop()
+                for yy in (y - 1, y, y + 1):
+                    for xx in (x - 1, x, x + 1):
+                        if 0 <= yy < h and 0 <= xx < w and seg[yy, xx] and not seen[yy, xx]:
+                            seen[yy, xx] = True
+                            rows.append(yy)
+                            stack.append((yy, xx))
+            n += max(1, int(round((max(rows) - min(rows) + 1) / float(thick))))
+    return n
+
+
+def check(name, slot, a, end_frac, barmin=None):
+    """{check: bool} for a piece of jamo @p name in @p slot (0, 1, 2). @p barmin: the bar count the face's own
+    proposals reach (Gates); None uses the table's count."""
     if not a.any():
         return {"present": False}
     out = {"present": True}
     c = crop(a).astype(np.uint8)
     h, w = c.shape
     if slot != 1:
+        if name in BARS:
+            out["bars"] = bars(c) >= (BARS[name] if barmin is None else barmin)
         if name in HOLE1:
             out["holes"] = holes(c) >= 1
         elif name in HOLE0:
@@ -227,6 +296,20 @@ class Gates:
                 break
         stat = defaultdict(lambda: [0, 0])
         self.mass, self.extent = {}, {}
+        # the bar count a face draws: the most a check can ask and still pass 90 % of the face's own proposals, so a
+        # 12 px face whose two touching bars are one block, or a serif face whose stem corners read as bars, keeps
+        # its own count instead of turning the check off, and a piece with one bar fewer fails it.
+        self.barmin = {}
+        for k in (0, 2):
+            for j, name in enumerate(NAMES[k]):
+                if name not in BARS:
+                    continue
+                idx = np.nonzero((jamo[:, k] == j) & prop[:, k].any(axis=(1, 2)))[0]
+                if not len(idx):
+                    continue
+                cnt = np.array([bars(prop[i, k]) for i in idx])
+                self.barmin[(k, name)] = max(
+                    [c for c in range(int(cnt.max()), 0, -1) if np.mean(cnt >= c) >= 0.9] or [1])
         for k in range(3):
             for j in range(len(NAMES[k])):
                 if k == 2 and j == 0:
@@ -241,7 +324,7 @@ class Gates:
                     ys, xs = np.nonzero(prop[i, k])
                     hs.append(ys.max() - ys.min() + 1)
                     ws.append(xs.max() - xs.min() + 1)
-                    for ck, ok in check(name, k, prop[i, k], self.frac).items():
+                    for ck, ok in check(name, k, prop[i, k], self.frac, self.barmin.get((k, name))).items():
                         stat[(k, name, ck)][0] += 1
                         stat[(k, name, ck)][1] += ok
                 self.extent[(k, name)] = (float(np.median(hs)), float(np.median(ws)))
@@ -264,7 +347,7 @@ class Gates:
                 return False
         want = self.on.get((k, name), ())
         if want:
-            r = check(name, k, piece, self.frac)
+            r = check(name, k, piece, self.frac, self.barmin.get((k, name)))
             return all(r.get(c, True) for c in want)
         return True
 

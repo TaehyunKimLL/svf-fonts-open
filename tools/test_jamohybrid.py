@@ -168,6 +168,104 @@ class TestChecks(unittest.TestCase):
         a[5, 2:4] = 0               # the tick gone: caught with the serif tolerance too
         self.assertFalse(self.JH.check("ㅏ", 1, a, 0.2)["ticks"])
 
+    @staticmethod
+    def _giyeok(h, w):
+        a = np.zeros((h, w), np.uint8)
+        a[0, :] = 1                 # the top bar
+        a[:, w - 1] = 1             # the stem down the right
+        return a
+
+    @staticmethod
+    def _digeut(h, w):
+        a = np.zeros((h, w), np.uint8)
+        a[0, :] = a[h - 1, :] = 1   # top and bottom bars
+        a[:, 0] = 1                 # the stem down the left
+        return a
+
+    def test_bars(self):
+        JH = self.JH
+        for side in (9, 12, 16, 24):
+            h, w = side, max(3, side // 2)
+            g, d = self._giyeok(h, w), self._digeut(h, w)
+            k = g.copy()
+            k[h // 2, :] = 1                       # ㅋ = ㄱ + a middle bar
+            t = d.copy()
+            t[h // 2, :] = 1                       # ㅌ = ㄷ + a middle bar
+            self.assertEqual([JH.bars(g), JH.bars(k), JH.bars(d), JH.bars(t)], [1, 2, 2, 3], side)
+            self.assertTrue(JH.check("ㄱ", 0, g, 0)["bars"])
+            self.assertTrue(JH.check("ㅋ", 0, k, 0)["bars"])
+            self.assertTrue(JH.check("ㄷ", 0, d, 0)["bars"])
+            self.assertTrue(JH.check("ㅌ", 0, t, 0)["bars"])
+            # the loss the hard set found: ㅋ without its middle bar reads as ㄱ, ㅌ without it reads as ㄷ
+            self.assertFalse(JH.check("ㅋ", 0, g, 0)["bars"])
+            self.assertFalse(JH.check("ㅋ", 2, g, 0)["bars"])
+            self.assertFalse(JH.check("ㅌ", 0, d, 0)["bars"])
+            self.assertFalse(JH.check("ㅌ", 2, d, 0)["bars"])
+            self.assertTrue(JH.check("ㄱ", 2, g, 0)["bars"])
+
+    def test_bars_double(self):
+        JH = self.JH
+        for side in (9, 12, 16, 24):
+            h, w = side, max(3, side // 2)
+            # ㄲ: two ㄱ side by side with a 1 px gap; ㄸ: two ㄷ so
+            kk = np.zeros((h, 2 * w + 1), np.uint8)
+            kk[:, :w] = self._giyeok(h, w)
+            kk[:, w + 1:] = self._giyeok(h, w)
+            tt = np.zeros((h, 2 * w + 1), np.uint8)
+            tt[:, :w] = self._digeut(h, w)
+            tt[:, w + 1:] = self._digeut(h, w)
+            self.assertEqual([JH.bars(kk), JH.bars(tt)], [2, 4], side)
+            self.assertTrue(JH.check("ㄲ", 0, kk, 0)["bars"])
+            self.assertTrue(JH.check("ㄸ", 0, tt, 0)["bars"])
+            # one half's bar gone: ㄲ reads as a broken ㄱ, ㄸ as a broken ㄷ
+            kk[:, :w] = self._giyeok(h, w)
+            kk[0, :w] = 0
+            tt[0, :w] = 0
+            self.assertFalse(JH.check("ㄲ", 0, kk, 0)["bars"])
+            self.assertFalse(JH.check("ㄸ", 0, tt, 0)["bars"])
+
+    def test_tick_pair_9_to_24(self):
+        """ㅕ/ㅑ with two ticks pass; the same piece with the two ticks touching (merged into one stroke) fails."""
+        JH = self.JH
+        for side in (9, 12, 16, 24):
+            for vertical, name in ((True, "ㅕ"), (False, "ㅑ")):
+                h, w = side, max(5, side // 2)
+                a = np.zeros((h, w), np.uint8)
+                if vertical:                       # ㅕ: the stem on the right, ticks to its left
+                    a[:, w - 1] = 1
+                    r1, r2 = max(1, h // 3), max(2, min(h - 2, h // 3 + h // 3))
+                else:                              # ㅑ: the stem on the left, ticks to its right
+                    a[:, 0] = 1
+                    r1, r2 = max(1, h // 3), max(2, min(h - 2, h // 3 + h // 3))
+                if vertical:
+                    a[r1, w - 4:w - 1] = a[r2, w - 4:w - 1] = 1
+                else:
+                    a[r1, 1:4] = a[r2, 1:4] = 1
+                self.assertTrue(JH.check(name, 1, a, 0)["ticks"], (name, side))
+                merged = a.copy()
+                merged[r2] = 0
+                merged[r1 + 1] = merged[r1]        # the two ticks now one 2 px block
+                self.assertFalse(JH.check(name, 1, merged, 0)["ticks"], (name, side))
+
+    def test_bars_calibrated_per_face(self):
+        """Gates takes the bar count its own proposals reach, and a piece one bar short fails."""
+        JH = self.JH
+        h, w = 16, 8
+        two = self._giyeok(h, w).copy()
+        two[h // 2, :] = 1
+        one = self._giyeok(h, w)
+        prop = np.zeros((11, 3, h, w), np.uint8)
+        jamo = np.zeros((11, 3), np.int64)
+        k = JH.TAILS.index("ㅋ")
+        jamo[:, 2] = k
+        prop[:10, 2] = two
+        prop[10, 2] = one
+        g = JH.Gates(jamo, prop)
+        self.assertEqual(g.barmin[(2, "ㅋ")], 2)          # 10/11 pass at two bars
+        self.assertIn("bars", g.on[(2, "ㅋ")])
+        self.assertTrue(g.ok(2, "ㅋ", two))
+        self.assertFalse(g.ok(2, "ㅋ", one))
+
 
 @unittest.skipIf(np is None, "numpy not available")
 class TestChoice(unittest.TestCase):

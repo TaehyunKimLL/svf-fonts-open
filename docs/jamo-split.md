@@ -721,6 +721,7 @@ A piece must keep its jamo's form. The gates are hard:
 |---|---|
 | mass, extent | at least half the median ink and 60 % of the median ink box of that jamo |
 | holes | ㅁ ㅂ ㅇ ㅎ ㅃ have a closed counter; ㄱ ㄴ ㄷ ㄹ ㅅ ㅈ ㅋ have none |
+| bars | ㄱ 1, ㄲ 2, ㅋ 2, ㄷ 2, ㄸ 4, ㅌ 3 horizontal strokes: ㅋ is ㄱ with a middle bar and ㅌ is ㄷ with one, so a piece that loses the bar reads as the other jamo. The count the face's own proposals reach (90 %) is the count a piece must keep |
 | ticks | ㅏ ㅓ: 1, ㅑ ㅕ: 2, ㅣ: 0, on the side the vowel opens to (right for ㅏ ㅑ, left for ㅓ ㅕ), none on the other side |
 | stubs | ㅗ ㅜ: 1, ㅛ ㅠ: 2, ㅡ: 0, above the bar (ㅗ ㅛ) or below it (ㅜ ㅠ) |
 | slant | ㅅ: an apex, wider at the bottom; ㅈ: a bar over a ㅅ |
@@ -735,6 +736,24 @@ within a share of the stroke length at each end. The share is set per face:
 | any other face | its own model proposals | 0-0.25 |
 
 Separately, each check is turned on only where at least 90 % of the reference pieces pass it.
+
+The bars check was measured on the hard set (2026-11-29, jamohybrid at the 12 x 12 class cap). It fires exactly where
+a bar is lost. NanumGothic16's from-TTF build draws its final ㅋ with one bar (핰 U+D570 0.762, 햨 D5A8 0.773): the
+check rejects that one piece and the rebuilt face gives it two (홬 D66C 0.873 → 0.986; 훾 D6FE 0.807 → 0.961 and 췎
+CDCE 0.707 → 0.855, final ㄲ). Thirteen of the 160 hard syllables change, all with final ㅋ or ㄲ, and the hard-set
+mean moves 0.9439 → 0.9429 (exact 0.250 → 0.244): the passing ㅋ proposal is wider and one row lower, so 핰/햨 lose
+0.10 IoU while now reading ㅋ. On the same build from the cached proposals, where every piece already has its bars,
+the check changes nothing. On NanumGothic12, Gothic A1, Un Batang and Neo Dunggeunmo it rejects one to five ㅌ/ㄸ
+pieces (Gothic A1's initial ㅌ was a ㄷ) and the hard-set IoU moves by at most 0.0005 (one Un Batang syllable, -0.015).
+A full build of Neo Dunggeunmo 16 from its precomposed SVF is unchanged on the hard set (0.9742, exact 0.625) and
+repairs its one ㄸ piece with a missing bar. The 12 px from-TTF builds do not line up with the cached 12 px rasters (a
+placement difference, not a gate result), so their figures above are from builds made on the faces' own cached
+proposals.
+The tick check already catches a merged pair (one run beside the main stroke) and is on where the face separates the
+two: it is off on NanumGothic12 because that font draws ㅕ's two ticks as one 2 px stroke, and on Un Batang because
+its serifs read as ticks. The four ㅕ cells in the review are not merged: they carry two strokes one row apart, the
+form the same face's source draws for other syllables (껵 U+AEF5), so no piece-level rule rejects them without failing
+correct output.
 
 ### 7.6 Size and accuracy
 
