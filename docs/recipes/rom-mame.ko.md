@@ -204,7 +204,10 @@ Quiz King of Fighters의 영문 세 구간은 `maker/srcprep.py or-files`로 OR�
   그림으로 그린 낱말만 있다. `quizkofk`의 픽스 레이어에는 한글이 없다.
 - `shangha3`(Shanghai III, `27c4000.ic44`): 16x16x4 타일로 그린 한국어 메시지 음절 약 90개. 메시지 통째이지 폰트가 아니다.
 - `quizchqk`(Quiz Channel Question, 한국어): Dynax 블리터 데이터가 압축되어 있다. 12-24 px의 원시 1 bpp 폰트는 없다.
-- `spc800`(`spc800han.rom`: 한글 BASIC 코드), `spc1000`, `fc100`, `cpc61`, `cpg120`(8x8 / 8x12 문자 ROM, SPC-1000에 한글 그림 셀 몇 개):
-  한글 폰트 없음.
+- `spc800`(삼성 SPC-800, MSX1): `spc800han.rom`은 폰트가 아니라 Z80 한글 BASIC 코드(Qnix 1984, 2.0판)다. 그러나 `spc800bios.rom`의
+  파일 오프셋 0x1B47에 8x8 문자표가 있고 코드 0x86-0xFE가 한글 조각이다. 조합 방식이 미해결이라 글꼴은 만들지 않았다.
+  MAME는 두 덤프를 모두 `BAD_DUMP`로 표시한다
+  ([한글 역사 7.3](../hangul-encodings.ko.md#73-한국-msx-기종-대우-iqcpc-금성-fc-삼성-spc-800)).
+- `spc1000`, `fc100`, `cpc61`, `cpg120`(8x8 / 8x12 문자 ROM, SPC-1000에 한글 그림 셀 몇 개): 한글 폰트 없음.
 
 [레시피 색인](../recipes.ko.md) · [도구 설명서](../tools.ko.md)

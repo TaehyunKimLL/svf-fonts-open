@@ -249,15 +249,37 @@ Hangul *software* fonts of the 1980s, not the ROMs of the Cheonggyecheon clone b
 
 - **Samsung SPC-1000 (1983):** Samsung's first home computer (Z80A 4 MHz, Sharp MZ-inspired, 64 KB RAM, 32 KB Hu-BASIC
   ROM, built-in cassette deck) used a Motorola **MC6847** / AMI S68047 video display generator with 6 KB VRAM (32×16 text
-  mode and 256×192 monochrome graphics) [19]. Its base ROM did not ship a full built-in Hangul OS; Hangul programs
-  relied on software graphics-mode rendering or redefined character cells (details of any factory Hangul ROM or
-  cartridge encoding on SPC-1000 are *unverified* here) [19].
+  mode and 256×192 monochrome graphics) [19]. MAME's `spc1000.cpp` reads the character generator from video RAM
+  (`m_p_videoram[0x1000 + (ch & 0x7f) * 16 + line]`), so the character table lives in the BIOS image (`spcall.rom`,
+  sha256 `f6867816cf56ab0536687bc7922d0411ba6302cf49f4a64c4f957ee3c99a46d7`) and is copied to VRAM; the table is 8×12 cells from file offset 0x5000 (ASCII 0x20 at
+  0x524C, `A` at 0x53E8) [39]. Among the cells are **Hangul pictographs**: a few jamo-like line fragments, the
+  calendar and time words 일 월 화 수 목 금 토 and 년 시 분 초 개 대 인 도 원, and the Chinese weekday characters 日月火水木金土.
+  They are whole-word cells, not a Hangul font: no jamo set and no syllable table. Which BIOS routine copies them to
+  VRAM, which character code the BIOS or BASIC gives each cell (the 7-bit `ch & 0x7f` cannot reach the pictographs above
+  0x5690 without a bank or attribute that was not traced) and the real keyboard labels are *unverified*. Whether any
+  factory Hangul ROM or cartridge existed for the SPC-1000 is also *unverified* [19].
 - **Samsung SPC-1500 (1987):** An unrelated Sharp X1-inspired Z80A machine (96 KB SR-BASIC ROM, 640×200 8-colour
   graphics) that added a dedicated Samsung Hangul display chip (`SSE-1500V`) and four 8 KB inverted font ROMs
   (`ss150fnt.bin` for 8×8/8×16 ASCII and `ss151fnt.bin`–`ss153fnt.bin` for initial, medial and final pieces) [20][21].
-  Verified directly from MAME's `spc1500.cpp`: hardware CRTC output splits Samsung's Johab code into `(h1, h2, h3)`,
-  selects from **6 initial, 2 medial and 2 final sets** (210 active 16×16 pieces stored in 8-pixel strips), and composes
-  by bitwise AND (ink = 0 bits). See the exact extraction recipe in [Samsung SPC-1500](recipes/rom-mame.md#samsung-spc-1500-a-jamo-set-in-four-inverted-roms-exact).
+  Verified directly from MAME's `spc1500.cpp` (the four `ROM_LOAD` lines and `crtc_update_row`): hardware CRTC output
+  splits Samsung's Johab code into `(h1, h2, h3)`, selects from **6 initial, 2 medial and 2 final sets** (210 active
+  16×16 pieces stored in 8-pixel strips), and composes by bitwise AND (ink = 0 bits). The four ROMs are loaded one after
+  another as a 32 KB region; `ss150fnt` holds the English 8×8 (at 0) and 8×16 (at 0x1000) fonts. Their SHA-256:
+  `ss150fnt.bin` `ff02f30759e9d659f6401bf33b30cef60999b5f0ec494a9d00704c86ebc755ba`, `ss151fnt.bin` `61da3df619a733a085d6e4935fd78934b06e0efc1674433ef9c4feae88665888`, `ss152fnt.bin` `a4382b11315f7a5b43ac1cb234bcf19a79a5126d44534fc7dc3b069d6e709f15`, `ss153fnt.bin`
+  `04eb63e4f6eff0ac0447b3bcda77c6d1e7e2b2fa1d199d43e3636aae9213ef5d`. See the exact extraction recipe
+  and its commands in [Samsung SPC-1500](recipes/rom-mame.md#samsung-spc-1500-a-jamo-set-in-four-inverted-roms-exact).
+
+![Hangul text drawn from the SPC-1500's font ROMs: 삼성 SPC-1500 한글, 대한민국 가나다라마바사, x3](images/encodings/spc1500-text.png)
+
+*Samsung SPC-1500 Hangul sample, drawn from the jamo-set face built from the four font ROMs (210 pieces, 16×16, composed by the machine's own rule). The ASCII is the SPC-1500's own 8×16 English font; the rendering is ours (the real display had a CRT scan, no scaling).*
+
+![Pieces of the SPC-1500 Hangul ROMs as 16×16 cells with ROM offsets and slot numbers](images/encodings/spc1500-pieces.png)
+
+*Pieces of the SPC-1500 Hangul ROMs, drawn as 16×16 cells with the ROM offset rule and slot numbers: initial pieces (three of the six sets), medial set 0, final sets 0 and 1. A syllable is the AND of one piece of each kind. Which medial slot is which vowel was read from the picture, not from the driver (*unverified*).*
+
+![The SPC-1000 BIOS character table's Hangul pictograph cells, 8×12, x3](images/encodings/spc1000-cells.png)
+
+*The Hangul pictograph cells in the SPC-1000's character table (BIOS `spcall.rom`, 8×12 cells): jamo-like line fragments, then the words 일 월 화 수 목 금 토 and 년 월 일 시 분 초 개 대 인 도 원, and the Chinese weekday and time characters. Numbers are file offsets in hex.*
 
 ### 7.3 Korean MSX machines (Daewoo IQ/CPC, Goldstar FC, Samsung SPC-800)
 
@@ -267,13 +289,30 @@ MSX-BASIC and educational software ran in Korean without external cartridges [22
 - **MSX1 — Daewoo IQ-1000 (`DPC-100`/`180`/`200`), Goldstar `FC-80U`, Samsung `SPC-800`:** Daewoo's DPC series and
   Goldstar's `FC-80U` share an MSX1 BIOS character table (`0x1B49` in `dpc-200_basic-bios1.rom`) holding 8×8 jamo cells,
   paired with a separate Hangul BASIC driver ROM (`dpc-200_hangul.rom`, `fc-80u_hangul.rom`) that composes each syllable
-  across 2 text rows × 1–2 columns [22]. Samsung's **SPC-800** (1984) was Samsung's only MSX1 machine [24]; whether its
-  Korean domestic Hangul BIOS used the same 8×8 cell layout or a distinct ROM layout is *unverified* here.
+  across 2 text rows × 1–2 columns [22]. Samsung's **SPC-800** (1984) was Samsung's only MSX1 machine [24]. Its two
+  dumps are marked `BAD_DUMP` ("need verification") in MAME's `msx1.cpp` [40], and they split the work as follows.
+  `spc800han.rom` (16 KB, sha256 `a945daf925a52fee0cca2198887778d3dcb983e1a8ff4b30efd29b80248e92dd`, loaded into the `hangul` region at slot 0-2 page 1) is **Hangul BASIC
+  code, not a font**: it starts with the MSX ROM header `AB` and Z80 code, carries the strings "HANOFF", "version 2.0"
+  and "Copyright 1984 by Qnix", and its upper 8 KB is the single byte 0x5E. `spc800bios.rom` (32 KB, sha256
+  `cda1e25c0859d33441f2c39485e98d31d13c0e82b7761213512c554e32fcaaab`), however, **does hold an 8×8 character table** (256 cells from file offset 0x1B47, `A` at 0x41), and
+  its codes 0x86–0xFE (about 121 cells) are Hangul pieces: plain consonant-like shapes in 0x86–0x9F, then
+  consonant-plus-vowel shapes and many stacked three-row pieces. How these pieces combine into syllables (two cells side
+  by side, a three-row stacking, or something drawn by Hangul BASIC), what `HANOFF` switches and the real code mapping
+  beyond ASCII are *unresolved* (it would take the Z80 code to be read), so no text sample is drawn. Whether the table is
+  the same family as Daewoo's (its offset differs by two bytes from `0x1B49`) was not compared byte by byte (*unverified*).
 - **MSX2 — Daewoo IQ-2000 (`CPC-300`/`300E`/`330K`) and `CPC-400`/`400S`:** The upper 16 KB of the MSX2 SUB-ROM holds a
   16×16 **6/2/2 jamo-piece font** that draws all 11,172 modern syllables cleanly. The `CPC-400`/`400S` also added a 256
   KB precomposed font ROM (`cpc-400s_hangulfont.rom`) accessed through I/O ports `D8h`/`D9h`, holding 2,591 Hangul
   syllables plus Hanja. See [Korean MSX fonts (MSX2 and MSX1)](recipes/rom-msx.md#korean-msx-fonts-msx2-and-msx1) for
   SHA1-verified ROM details and conversion recipes.
+
+![The SPC-800 BIOS 8×8 character table, codes 0x80-0xFF, 16 to a row](images/encodings/spc800-bios-8x8.png)
+
+*SPC-800 (MSX1) BIOS: the 8×8 character table at file offset 0x1B47, codes 0x80–0xFF, 16 a row: card suits, then Hangul pieces (single jamo and stacked consonant-and-vowel shapes) of an 8×8-cell Hangul text display. How the pieces compose is unresolved.*
+
+For comparison, the face the [MSX recipe](recipes/rom-msx.md#korean-msx-fonts-msx2-and-msx1) builds from a Daewoo MSX1 BIOS, whose 8×8 jamo cells are laid out by the 모아쓰기 rule:
+
+![The Daewoo MSX1 font: BIOS 8×8 jamo cells laid out by the 모아쓰기 rule, x2](images/recipes/msx/msx1.png)
 
 ### 7.4 7-bit, n-byte, and vendor Johab codes
 
@@ -419,6 +458,8 @@ Unicode / UTF-8 with client-side FreeType rendering [30][31]:
 [36] [iolo/call3327-fonts: composition rules and converters of the CALL-3327 font](https://github.com/iolo/call3327-fonts)  
 [37] [iolo/a2han: Hangul I/O for Apple II VGA cards; disk `kor-luck.dsk` carries the CALL-3327 font](https://github.com/iolo/a2han)  
 [38] iolo's public Apple II Hangul font dumps (`*_HAN.fnt` named after programs, and the bit-reversed `han_*.fnt`), as downloaded from his repositories (`samples/` of `iolo/fed`; the exact path is unverified). His README gives the originals' provenance only as "MCM and the Naver Apple II cafe" (cafe.naver.com/appleii); no licence is stated for the font data.  
+[39] [MAME source: `src/mame/samsung/spc1000.cpp`](https://github.com/mamedev/mame/blob/master/src/mame/samsung/spc1000.cpp)  
+[40] [MAME source: `src/mame/msx/msx1.cpp` (`ROM_START(spc800)`, "Samsung SPC-800 (MSX1, Korea)")](https://github.com/mamedev/mame/blob/master/src/mame/msx/msx1.cpp)  
 
 ---
 

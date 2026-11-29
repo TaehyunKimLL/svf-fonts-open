@@ -221,7 +221,11 @@ has the size given above.
 - `shangha3` (Shanghai III, `27c4000.ic44`): about 90 Korean message syllables drawn as 16x16x4 tiles, whole messages,
   not a font.
 - `quizchqk` (Quiz Channel Question, Korean): the Dynax blitter data is packed; no raw 1 bpp font at 12-24 px.
-- `spc800` (`spc800han.rom`: Hangul BASIC code), `spc1000`, `fc100`, `cpc61`, `cpg120` (8x8 / 8x12 character ROMs, a few
-  Hangul pictograph cells on the SPC-1000): no Hangul font.
+- `spc800` (Samsung SPC-800, MSX1): `spc800han.rom` is Z80 Hangul BASIC code (Qnix 1984, version 2.0), not a font, but
+  `spc800bios.rom` holds an 8x8 character table at file offset 0x1B47 whose codes 0x86-0xFE are Hangul pieces. How they
+  compose is unresolved, so no face is built; MAME marks both dumps `BAD_DUMP`
+  ([Hangul history, 7.3](../hangul-encodings.md#73-korean-msx-machines-daewoo-iqcpc-goldstar-fc-samsung-spc-800)).
+- `spc1000`, `fc100`, `cpc61`, `cpg120` (8x8 / 8x12 character ROMs, a few Hangul pictograph cells on the SPC-1000): no
+  Hangul font.
 
 [Recipes index](../recipes.md) · [Tool reference](../tools.md)
