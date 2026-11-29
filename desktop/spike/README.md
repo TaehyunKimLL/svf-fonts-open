@@ -5,7 +5,7 @@
 Throw-away probes, kept so the numbers in the design can be re-run. Nothing here is the product: `sidecar_spike.py`
 is not `maker/sidecar.py` (it carries a `-P path.py` shim the design rejects), the Electron probes are not the shell.
 Everything ran on 2026-11-05 on Ubuntu 24.04 x86_64 (glibc 2.39), Python 3.12.3, node v22.23.4, npm 12.0.2, from the
-checkout `W=/home/thkim/work/svf-fonts-open-wt/desktop` at `1513dd2` (the code the spike exercises is unchanged by
+checkout `W=/path/to/svf-fonts-open` at `1513dd2` (the code the spike exercises is unchanged by
 the later lifecycle commits). Outputs are quoted as printed; sizes are `du -sh`.
 
 Scratch convention (project rule): every path below under `$TMP_DIR` is scratch, never loose in `/tmp`:
