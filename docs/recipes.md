@@ -51,6 +51,7 @@ Each recipe document covers one kind of source, with its commands and measured r
 | [Korean MSX fonts (MSX2 and MSX1)](recipes/rom-msx.md) | MSX2 Daewoo jamo set, CPC-400S precomposed font, MSX1 BIOS cells and the openMSX harvest |
 | [Korean font ROMs in MAME sets](recipes/rom-mame.md) | MAME sets: the SPC-1500 jamo set, quiz-game sprite fonts, unresolved sets |
 | [TriGem (Sambo) ELITE Hangul display card](recipes/sambo-elite.md) | The EPROMs of a TriGem Hercules-class Hangul card: 조합형 cells and finals, Johab-addressed symbols and 4,888 Hanja, English fonts; how Hangul Hercules cards used their character ROMs |
+| [OMNI BLACKBOX Plus (Hangul font card)](recipes/omni-blackbox.md) | The BLACKBOX Plus BIOS 3.01 disk: no font in its drivers (the fonts are on the card's ROM), the card's ROM map and composition rule, commands for a ROM dump, the Lotus 1-2-3 graph font of its driver sets |
 | [OS/2 Korean fonts (완성형)](recipes/os2.md) | OS/2 System DBCS fonts (완성형) to a precomposed face and a jamo set |
 | [Windows Korean bitmap fonts (3.1, 95, XP)](recipes/windows.md) | Windows 3.1 / 95 TBM fonts (BT16, BT20, GULIM16, GULIM12), Windows 95 `HFONT.SYS`, the embedded strikes of the Windows 95 and XP `gulim.ttc` / `batang.ttc`; sample images |
 | [Classic Mac Korean bitmap fonts](recipes/classic-mac.md) | HangulTalk 1.0 and 7.1 `fbit` bitmap fonts |
