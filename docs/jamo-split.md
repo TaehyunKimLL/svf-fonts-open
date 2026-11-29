@@ -721,6 +721,7 @@ A piece must keep its jamo's form. The gates are hard:
 |---|---|
 | mass, extent | at least half the median ink and 60 % of the median ink box of that jamo |
 | holes | ㅁ ㅂ ㅇ ㅎ ㅃ have a closed counter; ㄱ ㄴ ㄷ ㄹ ㅅ ㅈ ㅋ have none |
+| bars | ㄱ 1, ㄲ 2, ㅋ 2, ㄷ 2, ㄸ 4, ㅌ 3 horizontal strokes: ㅋ is ㄱ with a middle bar and ㅌ is ㄷ with one, so a piece that loses the bar reads as the other jamo. A bar is a run at least twice the stroke width and half the piece's longest run; a 2-3 px thick bar counts one, and a double jamo is counted as two halves split at a blank column (or its middle) so touching halves count two. The count is the largest at least 95 % of the face's proposals reach, and the check is on only where it is above its partner's (ㅋ vs ㄱ, ㅌ vs ㄷ, ㄲ/ㄸ vs ㄱ/ㄷ); where it is not, the check is off and listed in the report's `gates_off` |
 | ticks | ㅏ ㅓ: 1, ㅑ ㅕ: 2, ㅣ: 0, on the side the vowel opens to (right for ㅏ ㅑ, left for ㅓ ㅕ), none on the other side |
 | stubs | ㅗ ㅜ: 1, ㅛ ㅠ: 2, ㅡ: 0, above the bar (ㅗ ㅛ) or below it (ㅜ ㅠ) |
 | slant | ㅅ: an apex, wider at the bottom; ㅈ: a bar over a ㅅ |
@@ -735,6 +736,31 @@ within a share of the stroke length at each end. The share is set per face:
 | any other face | its own model proposals | 0-0.25 |
 
 Separately, each check is turned on only where at least 90 % of the reference pieces pass it.
+
+The bars check was measured on the hard set (jamohybrid at the 12 x 12 class cap). Its count is right across the
+roster at 9-24 px (Seoul 9/10/12, Apple 10/16, Nanum 12/16/24, Gothic A1 12/16/24, Gulim XP 12/16, Un Batang 16/24,
+Neo Dunggeunmo 16): ㅋ asks 2, ㄸ 4 (NanumGothic 12: 3) and ㅌ 3 wherever the face draws it apart from ㄷ. The check
+is off, and listed, where a face does not separate them: ㅌ on Seoul 9, Apple 10, Nanum 12, Gothic A1 12 and Gulim XP
+12, ㄲ on Seoul 10, and all four on Un Batang 16, whose serif ㄱ reads 0 bars, so the partner floor (the table's
+count) keeps them off rather than passing everything. NanumGothic16's from-TTF build draws its final ㅋ with one bar
+and an initial ㄸ with one half's bar missing (핰 U+D570 0.762, 햨 D5A8 0.773): the check rejects the two pieces and
+the rebuilt face draws them whole (홬 D66C 0.873 → 0.986; 훾 D6FE 0.807 → 0.961 and 췎 CDCE 0.707 → 0.855, final ㄲ;
+쀈 U+C008 0.740 → 0.856, initial ㄸ). Seventeen of the 160 hard syllables change, and the hard-set mean moves 0.9439 →
+0.9420 (exact 0.250 → 0.244): the passing ㅋ proposal is wider and one row lower, so 홦/핰/햨 lose 0.10-0.18 IoU while
+now reading ㅋ. The build from the cached proposals, whose pieces already have their bars, is unchanged. On
+NanumGothic12 the check catches a ㄲ and a ㄸ piece that lost one half's bars (꽨 U+AF68 1.000 → 0.884; the
+replacement is thinner but whole), Gothic A1 loses no hard syllable, and Un Batang and Neo Dunggeunmo are unchanged.
+A full Neo Dunggeunmo 16 build from its precomposed SVF is unchanged (0.9742, exact 0.625). The 12 px from-TTF builds
+do not line up with the cached 12 px rasters (a placement difference, not a gate result), so their figures are from
+the cached-proposal builds.
+The tick check catches a merged pair (one run beside the main stroke) and is on where the face separates the two.
+End to end, 엯 엳 엱 옂 compose at IoU 1.000/1.000/0.984/1.000 from the TTF at 16 px and 0.883/0.885/0.891/0.891 from
+the cached proposals, and every composed medial has two tick runs. The 0.88 is the group vote, not a merge: the
+medial piece is shared by 엯 and 껵 (U+AEF5), whose source draws the two ticks one row apart, so the vote pulls 엯's
+wider pair (three rows apart in its source) together; with `refit` disabled the piece is the same, and 엯's context
+is in the source, so placement is not involved. The source is the truth (2026-11-29): a face whose source draws the
+ticks tight keeps its gate off and its tight piece. The 12 px cached build gives 0.850-0.860 with two runs, and its
+gate is off (358/401 proposals) because that font draws the two ticks as one touching 2 px stroke in the source.
 
 ### 7.6 Size and accuracy
 

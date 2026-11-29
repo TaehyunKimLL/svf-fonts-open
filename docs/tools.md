@@ -800,7 +800,8 @@ syllable pixels; a face with no Hangul syllables is refused with a message.
    of these the contexts start apart and the cheapest pair merges (cost: the pixels that then disagree with the
    group's probability-weighted majority piece), first down to the set limit, then on while a merge adds at most
    `--tol` pixels per syllable of its smaller group.
-4. Identity gates, calibrated on the face's own planes: ink and extent, holes, the ticks and stubs of the simple vowels
+4. Identity gates, calibrated on the face's own planes: ink and extent, holes, the bars of ㄱ ㄲ ㅋ ㄷ ㄸ ㅌ (ㅋ and ㅌ
+   carry one horizontal bar more than ㄱ and ㄷ), the ticks and stubs of the simple vowels
    (with a serif tolerance), ㅅ and ㅈ. A merge that would turn a passing piece into a failing one is refused, unless the
    set limit leaves no other. A group's piece that fails is replaced by the member proposal nearest to it that passes,
    else by the nearest passing piece of that jamo in another group.

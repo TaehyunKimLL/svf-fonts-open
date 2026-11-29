@@ -62,7 +62,7 @@ check: composed 11172 syllables from 1232 glyphs, JSET 12279 bytes
 | `composed IoU` / `KS` | 원본 음절과 조합 음절의 평균 IoU. 원본이 KS 2,350자와 다르면 KS IoU를 함께 적는다 | 0.98 이상이면 원본에 매우 가깝다. MCU 실용선은 약 0.90이다 |
 | `exact` | 원본과 픽셀이 1비트도 다르지 않은 음절 수 | 조합형 기반 폰트일수록 높다 |
 | `pieces`, `sets`, `classes` | 저장된 조각 수, 초성/중성/종성 벌 수, 초성x종성 갈래 수 | 표준 JSET 한도는 32/24/16벌, 12x12 갈래다 |
-| `pieces fail a gate` | 정체 관문(잉크량·구멍·획·꺾임)을 통과하지 못한 조각 수 | v2에서는 보통 0이다. 0이 아니면 해당 자모를 눈으로 확인한다 |
+| `pieces fail a gate` | 정체 관문(잉크량·크기·구멍·가로획·곁획·꼭지·기울기)을 통과하지 못한 조각 수 | v2에서는 보통 0이다. 0이 아니면 해당 자모를 눈으로 확인한다 |
 | `;` 뒤의 선택 규칙 문구 | 이 페이스를 고른 종료 규칙(`the smallest class cap within 0.005 IoU…`, `smallest with IoU >= X`, `most accurate within N B`, `fixed limits`) | `--min-iou` / `--max-bytes` 목표를 만족했는지, 가장 가까운 후보로 대체됐는지 확인한다 |
 | `jset=v1 v1=… v2=…` (`jamoset.py`) | 기록한 JSET 블록 버전과 v1·v2 블록의 바이트 크기 | `v1 - v2` 차이가 크면(예: adaptive 12x12) `--jset-version 2`나 `auto`로 수 KB 줄일 수 있다 |
 | `check:` | `--check`가 11,172음절을 모두 조합해 테이블 무결성을 확인한 결과 | 항상 실행한다. 단, 화질이 아니라 구조 정상 여부만 보장한다 |

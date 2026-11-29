@@ -62,7 +62,7 @@ What each field means:
 | `composed IoU` / `KS` | mean IoU between composed and source syllables (KS IoU added when the source differs from KS 2,350) | >= 0.98 is very close to the source; ~0.90 is a practical MCU floor |
 | `exact` | syllables identical bit for bit to the source | higher on piece-built fonts |
 | `pieces`, `sets`, `classes` | stored piece count, initial/medial/final set counts, lead x tail classes | standard JSET limits are 32/24/16 sets and 12x12 classes |
-| `pieces fail a gate` | stored pieces that failed an identity gate (mass, holes, ticks, stubs, slant) | normally 0 in v2; if non-zero, inspect those jamo by eye |
+| `pieces fail a gate` | stored pieces that failed an identity gate (mass, extent, holes, bars, ticks, stubs, slant) | normally 0 in v2; if non-zero, inspect those jamo by eye |
 | trailing phrase after `;` | stopping rule that picked this face (`the smallest class cap within 0.005 IoU…`, `smallest with IoU >= X`, `most accurate within N B`, `fixed limits`) | confirms whether the target (`--min-iou` / `--max-bytes`) was met or fell back to the closest point |
 | `jset=v1 v1=… v2=…` (`jamoset.py`) | JSET block version written and the byte sizes of version 1 and version 2 blocks | if `v1 - v2` is large (for example adaptive 12x12), `--jset-version 2` or `auto` saves kilobytes |
 | `check:` | `--check` composed all 11,172 syllables from the written file | always run it; it verifies table integrity, not visual quality |
