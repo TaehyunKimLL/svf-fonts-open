@@ -442,6 +442,41 @@ class SamboElite(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("ks-nonhangul", r.stderr)
 
+    def test_row4_jamo_by_table_place(self):
+        """--code johab places KS row 4 (the jamo) by its table place, DAA1..DAFE, where the ELITE ROM keeps it (Python's
+        johab codec would move the 51 modern jamo to the syllable area), with the neighbours on either side of the row.
+        The expected Johab codes are written out by hand (KS X 1001 annex 3), not computed by the code under test."""
+        # (code point, KS code, Johab code): end of row 3, first and last of row 4, start of row 5, and two neighbours
+        cases = ((0xFFE3, "A3FE", 0xDAA0), (0x3131, "A4A1", 0xDAA1), (0x3132, "A4A2", 0xDAA2),
+                 (0x318D, "A4FD", 0xDAFD), (0x318E, "A4FE", 0xDAFE), (0x2170, "A5A1", 0xDB31))
+        u21 = bytearray(0x10000)
+        want = {}
+        for n, (cp, ks, jc) in enumerate(cases):
+            self.assertEqual(chr(cp).encode("euc_kr").hex().upper(), ks)
+            idx = ((jc >> 8) & 7) << 8 | (jc & 0xFF)  # chip U21 holds leads D8-DF
+            left = bytes(((n + 1) << 4) | y for y in range(16))
+            right = bytes(0x80 | n for _ in range(16))
+            u21[idx * 16:idx * 16 + 16], u21[0x8000 + idx * 16:0x8000 + idx * 16 + 16] = left, right
+            want[cp] = [(left[y] << 8) | right[y] for y in range(16)]
+        self.assertNotEqual(chr(0x3131).encode("johab"), bytes((0xDA, 0xA1)))  # the codec's place differs
+        rc = os.path.join(HERE, "rawcarve.py")
+        with tempfile.TemporaryDirectory() as d:
+            o = lambda n: os.path.join(d, n)  # noqa: E731
+            groups = []
+            for u in (21, 22, 23, 24, 25):
+                data = bytes(u21) if u == 21 else bytes(0x10000)
+                for half, off in (("l", 0), ("r", 0x8000)):
+                    with open(o(f"U{u}.{half}"), "wb") as fh:
+                        fh.write(data[off:off + 0x8000])
+                groups += ["--group", o(f"U{u}.l"), o(f"U{u}.r")]
+            run(rc, "region", *groups, "--unit", 16, "-o", o("kanji.bin"))
+            run(rc, "bdf", o("kanji.bin"), "--glyph", "16x16", "--order", "strips", "--chars", "ks-nonhangul",
+                "--grid", "0xD8,0x00,256", "--code", "johab", "-o", o("s.bdf"))
+            h = bdfface.read_bdf(o("s.bdf"))[1]
+            self.assertEqual(sorted(h), sorted(want))
+            for cp, rows in want.items():
+                self.assertEqual(h[cp][4], rows, hex(cp))
+
     def test_doc_figures(self):
         """tools/doc_figures_sambo.py on the synthetic chips: four images, --check passes, a changed one fails."""
         chips = elite_chips()
