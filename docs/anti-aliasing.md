@@ -89,7 +89,7 @@ It is disabled by default in FreeType’s auto-hinter [4].
 SVF does not handle gamma. Stored levels are coverage as is (the tools have no gamma option, section 4), and the
 renderer blends encoded channel values without linear-light conversion (section 2.3). This can darken
 black text on a white background [4]. When gamma matters, take coverage with `SVF_T_GRAY8` or `SVF_T_COVERAGE_CB` and blend
-with correction in the application ([C renderer guide section 8](c-renderer-guide.md#8-targets-where-the-pixels-go)),
+with correction in the application ([C renderer guide section 8](c-renderer-guide/drawing-and-targets.md#8-targets-where-the-pixels-go)),
 or put gamma-adjusted colours into an `SVF_T_INDEXED8` palette ramp.
 
 ### 1.5 Subpixel rendering (ClearType) and SVF
@@ -178,7 +178,7 @@ RGB565 applies it to the 5/6/5-bit channel values (red 0..31, green 0..63, blue 
 bit 15 of the pixel taken from bit 15 of `fg565`. XRGB8888 and RGB888 apply it to 8-bit channels, computed in
 `uint32_t` using explicit 32-bit unsigned operands. Colour targets **do not read the existing pixel**: `bg` must be the real
 background colour, and blending over a patterned background needs the callback target
-([C renderer guide section 8](c-renderer-guide.md#8-targets-where-the-pixels-go)). For 2 bpp and 1 bpp cells the
+([C renderer guide section 8](c-renderer-guide/drawing-and-targets.md#8-targets-where-the-pixels-go)). For 2 bpp and 1 bpp cells the
 colours of levels 1..3 are computed once a cell and picked per pixel (`rgb16_pix`); only 8 bpp blends per pixel.
 
 **MONO_PAGE, MONO_ROW.** A bit is set when coverage is at least `mono_threshold` (default 128); 0 counts as 1 (a pixel
@@ -306,7 +306,7 @@ on GRAY8 ("배율 4/9, 그릴 때 GRAY8"); then ("16 px 로 그린 페이스": f
 `NSQRR16A` (2 bpp). Bottom line: the 2 bpp result equals the draw-time 4/9 scale quantised to 4 levels ("같다": equal).
 Shrinking is not redrawing: thin strokes turn grey, and the faces made at 16 px are crisper.*
 
-The renderer's draw-time scale (`scale_num / scale_den`, [C renderer guide section 9](c-renderer-guide.md#9-scaling))
+The renderer's draw-time scale (`scale_num / scale_den`, [C renderer guide section 9](c-renderer-guide/drawing-and-targets.md#9-scaling))
 also uses area averaging. Its output is 8-bit coverage, so compare a stored 2 bpp face with that output
 **quantised to four levels**, rather than with raw GRAY8. The example uses square 36-to-16 cells at 4/9;
 other sizes can differ because `svfscale.py` rounds cell dimensions separately (the 2 bpp and 4/9
@@ -336,7 +336,7 @@ A cell is `((cell width x bpp + 7) / 8) x cell height` bytes, with integer divis
 At scale 1/1, drawing needs one cell of scratch, or two for a streamed face without a block cache.
 Scaling needs two source cells plus the scaled 8-bit cell. Use `svf_chain_scratch_bytes` to size the buffer.
 Each syllable-cache slot uses 8 bytes plus the largest unscaled cell in the chain
-([C renderer guide section 11](c-renderer-guide.md#11-memory-budget)).
+([C renderer guide section 11](c-renderer-guide/hangul-and-memory.md#11-memory-budget)).
 
 | Cell | 1 bpp | 2 bpp | 8 bpp |
 |---|---:|---:|---:|
@@ -354,7 +354,7 @@ Whole faces (same font, same size; the NanumGothic Bold 16 measurements of the
 
 File growth depends on cropped ink boxes, glyph count, tables and layout padding, so these ratios are examples,
 not a general bound. A 2 bpp jamo set can save space when its composition quality is sufficient. `PAPLG18` (an 18 px 2 bpp jamo set) is
-67,200 B in the `mcu-strict` layout ([C renderer guide section 6](c-renderer-guide.md#6-choosing-a-face-for-your-target)).
+67,200 B in the `mcu-strict` layout ([C renderer guide section 6](c-renderer-guide/drawing-and-targets.md#6-choosing-a-face-for-your-target)).
 
 ### 5.2 Speed
 
