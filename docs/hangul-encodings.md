@@ -202,21 +202,48 @@ repository look the way they do; details that could not be verified from primary
 
 In the early 1980s, Apple II imports and domestic clones (such as TriGem's **TriGem 20** in 1981–1982 and boards built
 in Seoul's Sewoon Sangga and Cheonggyecheon electronics market) shipped with English-only character ROMs [16][17].
-Engineers and small shops in Cheonggyecheon produced two waves of add-ons collectively remembered as **Cheonggyecheon
-Hangul (청계천 한글)**:
+Engineers and small shops in Cheonggyecheon produced add-ons collectively remembered as **Cheonggyecheon Hangul
+(청계천 한글)**. Two kinds are told apart here, and the fonts shown below belong to the first only: they are Apple II
+Hangul *software* fonts of the 1980s, not the ROMs of the Cheonggyecheon clone boards.
 
 - **Software HGR drivers and n-byte input.** Early Apple II Hangul utilities loaded jamo bitmaps into RAM and drew
-  syllables onto the Apple II's Hi-Res Graphics (`HGR`) screen, activated from BASIC via `CALL` entry points (accounts
-  cite routines such as `CALL -3327`, using variable-length n-byte jamo sequences delimited by shift codes; exact
-  disassembly and byte map of `CALL -3327` are *unverified* here) [16][18].
-- **Hardware Hangul ROM cards and 7-bit Hangul.** Slot expansion cards carried Hangul font ROM chips (commonly compact
-  jamo-piece sets such as 6×2×1, preserved in Apple II-era raw fonts like `han_woori.fnt` — see [Other DOS-era Korean
-  fonts](recipes/dos-fonts.md#other-dos-era-korean-fonts)) to speed up display and free main RAM [16][17]. Because early
-  8-bit software stripped or reserved bit 7, some cards encoded Hangul inside the 7-bit ASCII range (using upper/lower
-  letter pairs, known as "7-bit Hangul" or Cheonggyecheon 7-bit cards), which was cheap and compatible with 7-bit
-  software but capped the syllable repertoire (~1,300 syllables in some cards) and collided with English text (famously
-  rendering `dBASE` as broken Hangul) [17][18]. Exact ROM pinouts, card-by-card piece tables and complete syllable counts
-  across the many Cheonggyecheon boards are *unverified* here.
+  syllables onto the Apple II's Hi-Res Graphics (`HGR`) screen, activated from BASIC via `CALL` entry points, with
+  variable-length n-byte jamo sequences delimited by shift codes [16][18]. One of them, **CALL-3327** (a Microsoftware
+  listing of June 1986), is no longer a rumour: its original disk image and a restored source are public in
+  [iolo/call3327](https://github.com/iolo/call3327) [35], and the composition rules of its font are in
+  [iolo/call3327-fonts](https://github.com/iolo/call3327-fonts) [36]. Its font is only 128 pieces of 7×8 pixels (8 bytes
+  each, 7 pixels a byte, bit 0 leftmost): the first 0x01–0x19 are extended vowels and compound finals, 0x20–0x5D ASCII,
+  0x5E–0x70 the 19 initials and 0x71–0x7E the 14 basic vowels. A syllable is put together from these pieces in a 14×16
+  cell (7×16 for the horizontal vowels), so all 11,172 syllables can be reached. The font sits at `$8FF`–`$CFE` of the
+  loaded program (byte 0x718B of the disk image); the same font is also inside the disk `kor-luck.dsk` of
+  [iolo/a2han](https://github.com/iolo/a2han) [37].
+- **Hangul programs with 16×16 jamo-piece fonts.** Other Apple II programs carried a 6×2×1 piece font of 184 pieces of
+  16×16 (32 bytes each: 2 byte columns × 16 rows, 8 pixels a byte): one blank piece, 2 medial sets (21 pieces without
+  and 21 with a final), 6 initial sets of 19 (3 × without/with a final, chosen by the kind of vowel: vertical,
+  horizontal, compound) and 27 finals. A syllable is the OR of an initial, a medial and a final piece. The files named
+  after the programs (HGKEY, HLINK, JOONG, MR128, ROMAX, SCRN9, WCOMM, WOORI) were decoded here from iolo's public
+  dumps [38]; iolo's `han_*.fnt` are the same pieces with every byte bit-reversed and re-ordered into Unicode's jamo
+  order (183 of 183 non-blank pieces are equal for HGKEY, HLINK, JOONG, MR128, ROMAX, SCRN9 and WOORI; WCOMM differs in
+  two). Older notes that call `han_woori.fnt` and its kin card ROMs are corrected: these are fonts of Apple II programs.
+- **Hardware Hangul ROM cards and 7-bit Hangul.** Slot expansion cards carried Hangul font ROM chips to speed up display
+  and free main RAM [16][17]. Because early 8-bit software stripped or reserved bit 7, some cards encoded Hangul inside
+  the 7-bit ASCII range (using upper/lower letter pairs, known as "7-bit Hangul" or Cheonggyecheon 7-bit cards), which
+  was cheap and compatible with 7-bit software but capped the syllable repertoire (~1,300 syllables in some cards) and
+  collided with English text (famously rendering `dBASE` as broken Hangul) [17][18]. Exact ROM pinouts, card-by-card
+  piece tables, which clone boards shipped which ROM, and complete syllable counts are *unverified* here; no ROM dump of
+  such a card has been found.
+
+![CALL-3327's 128 pieces of 7×8 pixels, the font composed in a 14×16 cell, x2](images/encodings/a2-call3327.png)
+
+*CALL-3327 (Microsoftware, June 1986): the 128 pieces of 7×8 pixels of the restored font, from [iolo/call3327](https://github.com/iolo/call3327) [35]; syllables are composed from them in a 14×16 cell.*
+
+![The 16×16 font of the Apple II Hangul program HLINK: 184 pieces of the 6×2×1 jamo set](images/encodings/a2-hlink-16x16.png)
+
+*The 16×16 font of the Apple II Hangul program HLINK: a 6×2×1 jamo set of 184 pieces, decoded from iolo's dumps [38].*
+
+![The piece sheet of the same font: medials in 2 sets, initials in 6 sets of 19, finals 27](images/encodings/a2-hlink-pieces.png)
+
+*Its piece sheet: the medials in 2 sets, the initials in 6 sets of 19 and the 27 finals.*
 
 ### 7.2 Samsung SPC-1000 and SPC-1500
 
@@ -388,6 +415,10 @@ Unicode / UTF-8 with client-side FreeType rendering [30][31]:
 [32] [GNU C Library (`glibc`) Internationalization (`iconv`, `gettext`, locales)](https://www.gnu.org/software/libc/manual/html_node/Locales.html)  
 [33] [`libhangul`](https://github.com/libhangul/libhangul) and [Nabi Hangul XIM](https://github.com/libhangul/nabi)  
 [34] [fontconfig User Guide](https://fontconfig.pages.freedesktop.org/fontconfig/fontconfig-user.html) and [Korean orthography (`ko.orth`)](https://gitlab.freedesktop.org/fontconfig/fontconfig/-/blob/main/fc-lang/ko.orth)
+[35] [iolo/call3327: CALL-3327 (Microsoftware, June 1986), restored disk image and source](https://github.com/iolo/call3327)  
+[36] [iolo/call3327-fonts: composition rules and converters of the CALL-3327 font](https://github.com/iolo/call3327-fonts)  
+[37] [iolo/a2han: Hangul I/O for Apple II VGA cards; disk `kor-luck.dsk` carries the CALL-3327 font](https://github.com/iolo/a2han)  
+[38] iolo's public Apple II Hangul font dumps (`*_HAN.fnt` named after programs, and the bit-reversed `han_*.fnt`), as downloaded from his repositories (`samples/` of `iolo/fed`; the exact path is unverified). His README gives the originals' provenance only as "MCM and the Naver Apple II cafe" (cafe.naver.com/appleii); no licence is stated for the font data.  
 
 ---
 
