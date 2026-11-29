@@ -49,6 +49,7 @@
 | [한글 VGA 폰트 ROM (86Box)](recipes/rom-86box.ko.md) | 86Box ROM 세트의 한글 VGA 폰트 ROM(Trigem, 가산, ATI) |
 | [한국 MSX 폰트 (MSX2와 MSX1)](recipes/rom-msx.ko.md) | MSX2 대우 자모 세트, CPC-400S 완성형 폰트, MSX1 BIOS 셀과 openMSX 수집 |
 | [MAME 세트의 한글 폰트 ROM](recipes/rom-mame.ko.md) | MAME 세트: SPC-1500 자모 세트, 퀴즈 게임의 스프라이트 폰트, 풀지 못한 세트 |
+| [OMNI BLACKBOX Plus (한글 폰트 카드)](recipes/omni-blackbox.ko.md) | BLACKBOX Plus BIOS 3.01 디스크: 드라이버에 폰트가 없음(폰트는 카드 ROM에 있다), 카드의 ROM 지도와 조합 규칙, ROM 덤프용 명령, 드라이버 세트의 로터스 1-2-3 그래프 폰트 |
 | [OS/2 한글 폰트(완성형)](recipes/os2.ko.md) | OS/2 System DBCS 폰트(완성형)에서 완성형 페이스와 자모 세트 |
 | [Windows 한글 비트맵 폰트 (3.1, 95, XP)](recipes/windows.ko.md) | Windows 3.1 / 95 TBM 폰트(BT16, BT20, GULIM16, GULIM12), Windows 95 `HFONT.SYS`, Windows 95와 XP `gulim.ttc` / `batang.ttc`의 내장 스트라이크; 샘플 그림 |
 | [클래식 Mac 한글 비트맵 폰트](recipes/classic-mac.ko.md) | HangulTalk 1.0과 7.1 `fbit` 비트맵 폰트 |
