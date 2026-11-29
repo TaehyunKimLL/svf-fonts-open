@@ -71,7 +71,7 @@ v1/v2/BIG/JMAP, and four pitfalls with what to do instead.
 | You type | What the agent does |
 | --- | --- |
 | "Why are the 8,822 syllables outside KS blank in my face?" | explains that a KS-only source holds no data for them, and points at [Size and accuracy](recipes/sets.md#size-and-accuracy) |
-| "Explain johab to me." | gives the 16-bit fields and reads [the bit layout](jamo-sets.md#12-the-bit-layout-of-the-16-bit-johab-code) with it |
+| "Explain johab to me." | gives the 16-bit fields and reads [the bit layout](jamo-sets/character-set.md#12-the-bit-layout-of-the-16-bit-johab-code) with it |
 | "How many sets (벌) should this face have?" | gives the selection rule and [Choosing the number of sets](recipes/sets.md#choosing-the-number-of-sets) |
 
 **Does not cover.** The commands to run, or the numbers of one face; those are measured in the recipes.

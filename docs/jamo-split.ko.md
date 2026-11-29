@@ -33,7 +33,7 @@ Neo둥근모 Pro)만으로 그리며, `--check`는 다시 그려 바이트 단�
 
 - **조각**: 벌마다, 자모마다 비트맵 하나(1 bpp) 또는 단계 지도 하나(2 bpp).
 - **표**: 초성 갈래와 종성 갈래, 그리고 (초성 갈래, 중성, 종성 갈래) 칸마다 초성·중성·종성의 벌
-  ([JSET](jamo-sets.ko.md#41-생각의-틀)).
+  ([JSET](jamo-sets/jset-format.ko.md#41-생각의-틀)).
 
 목표는 고른 조각을 합쳤을 때 음절마다 원래 글자가 나오는 것이다. 합치는 규칙은 포맷이 정한다. 1 bpp에서는 조각들의
 **OR**이고, 2 bpp에서는 픽셀마다 단계의 **최댓값**이다([안티앨리어싱 3장](anti-aliasing.ko.md#3-자모-세트-단계에서는-or가-아니라-최댓값)).
@@ -148,7 +148,7 @@ flowchart TD
 | `621` | 6 / 2 / 1 | | 애플 II 시절 체계 |
 | `adaptive[:NI,NM,NF]` | 8 / 4 / 4에서 최대 32 / 24 / 12(기본값)까지 | 최대 12 x 12 | `jamoadapt.py`가 글꼴을 보고 벌을 나누고 갈래를 묶는다 |
 
-DOS 선택 규칙은 [자모 세트 2.3절](jamo-sets.ko.md#23-8x4x4의-선택-규칙)에 그림으로 있다. 벌 수와 그 비용은
+DOS 선택 규칙은 [자모 세트 2.3절](jamo-sets/sets-and-systems.ko.md#23-8x4x4의-선택-규칙)에 그림으로 있다. 벌 수와 그 비용은
 [벌 수 정하기](recipes/sets.ko.md#벌-수-정하기)에서 비교한다.
 
 **적응형**(`jamoadapt.adapt`)은 8x4x4에서 시작하고, 기여 음절(donor)을 재료로 쓴다. 기여 음절이란 각 음절에서 한
@@ -258,14 +258,14 @@ KS X 1001 밖에서 흔하다. 이런 조각은 차례로 다음에서 가져온
   하는 관문이 있다. `--recog`를 주면 상위 후보를 외부 인식기로 다시 채점한다.
 - `jamoexc.py build FACE EXC.json OUT`은 LIST 모드 JMAP 블록을 더한다. 최대 **255**개 음절을 통째로(`"whole"`) 그리거나
   이미 있는 조각으로 다시 조합하고(`"pieces"`), 나머지는 모두 글꼴의 JSET이 대체로 그린다
-  ([자모 세트 6장](jamo-sets.ko.md#6-버전-3-jmap-list-그리고-규칙형과-표형의-비교)).
+  ([자모 세트 6장](jamo-sets/jmap-and-list.ko.md#6-버전-3-jmap-list-그리고-규칙형과-표형의-비교)).
 
 ### 2.8 맥 HangulTalk 7.1.x (`macfbit_svf.py`)
 
 맥 글꼴은 글자 칸 482개와 표 하나를 저장한다. 표는 KS 음절 2,350개마다 OR로 겹칠 칸을 최대 셋 적는다. 모든 칸을 그대로
 조각으로 삼아 JSET 표에 넣으면 맞지 않는다. 모음과 받침이 같은데 중성이나 종성 칸이 다른 두 초성은 초성 갈래를 함께
 쓸 수 없는데, 서울12에는 그런 쌍이 171쌍 가운데 130쌍 있다
-([자모 세트 6.4절](jamo-sets.ko.md#64-seoul12-같은-글꼴-두-구조)). 그래서 두 가지 형태를 둔다.
+([자모 세트 6.4절](jamo-sets/jmap-and-list.ko.md#64-seoul12-같은-글꼴-두-구조)). 그래서 두 가지 형태를 둔다.
 
 - **직접형**(기본값). 맥 칸을 조각으로 쓰는 JMAP 블록으로, KS 2,350자만 그린다. `--with-jset`을 주면 나머지 음절을 위한
   파생 JSET을 대체 블록으로 더한다.
@@ -316,7 +316,7 @@ flowchart LR
 | BIG (`--jset-big`, `SVF_JSET_BIG`로 빌드한 엔진) | 최대 128 / 128 / 64 | 최대 19 x 28 | 원본 자신의 더 큰 표(맥 글꼴, `jamovec.py render --jset-big`). `jamoset.py --layout adaptive`는 여전히 32 / 24 / 16, 12 x 12에서 멈춘다 |
 
 표준 JSET 블록은 32 / 24 / 16벌과 12 x 12 갈래까지 허용한다(`tools/jamoset.py`의 `JSET_LIMITS`). 그보다 큰 글꼴에는
-BIG이 필요한데, 대부분의 MCU 빌드는 BIG을 빼 둔다([자모 세트 5장](jamo-sets.ko.md#5-jset-버전-2와-big)). 2026-10 전에
+BIG이 필요한데, 대부분의 MCU 빌드는 BIG을 빼 둔다([자모 세트 5장](jamo-sets/jset-format.ko.md#5-jset-버전-2와-big)). 2026-10 전에
 빌드한 엔진은 8 x 8 갈래보다 많으면 거부한다.
 
 ### 3.2 벌을 늘리면 얻는 것: 측정한 곡선
@@ -380,7 +380,7 @@ KS 음절의 획을 빠뜨리거나, (기준 판이 있을 때) 다른 자모로
 첫 움직임들은 거의 공짜다(드문 변형을 거의 같은 짝에 묶는다). 단계가 갈수록 바이트당 비용이 오르고, 쪼개진 음절(획이
 끊기거나 떨어진 음절)이 16 K까지 420개 는다. 관문은 획을 잃는 것은 막지만 끊기는 것은 막지 않는다. 같은 도구로 아두이노
 Uno용 12 px 서울12 프리셋을 12,624바이트 파생형 글꼴에서 만들었다. S8K 8,160, S7K 7,012, S6K 6,144, S5K 5,548바이트이고,
-마지막은 허용되는 움직임이 더 없던 지점이다([자모 세트 6.4절](jamo-sets.ko.md#64-seoul12-같은-글꼴-두-구조)). 연구에서
+마지막은 허용되는 움직임이 더 없던 지점이다([자모 세트 6.4절](jamo-sets/jmap-and-list.ko.md#64-seoul12-같은-글꼴-두-구조)). 연구에서
 자모 인식기는 합치기 전 글꼴(11,936바이트 빌드)의 KS 음절 67.9 %에서, 8,136바이트 글꼴에서는 67.2 %에서 세 자모를 모두
 맞게 읽었다. 바이트를 3분의 1 줄이는 데 1점이 채 들지 않았다.
 
@@ -498,7 +498,7 @@ ROM 글꼴은 16x16 완성형 격자다. 맞는지 여부는 매체가 아니라
 
 ### 4.5 맥 HangulTalk 표 글꼴
 
-서울12가 실제 예다([자모 세트 6.4절](jamo-sets.ko.md#64-seoul12-같은-글꼴-두-구조),
+서울12가 실제 예다([자모 세트 6.4절](jamo-sets/jmap-and-list.ko.md#64-seoul12-같은-글꼴-두-구조),
 [클래식 맥](recipes/classic-mac.ko.md#클래식-mac-hangultalk-71)).
 
 - **직접형 JMAP.** 맥 조각 207개를 그대로 두고 KS 2,350자만 그린다(라틴 없이 15,016바이트).
@@ -926,7 +926,7 @@ flowchart TD
 
 **이 저장소**
 
-- [자모 세트](jamo-sets.ko.md): 포맷(JSET v1/v2, BIG, JMAP, LIST), 벌 체계, IoU([2.1.1](jamo-sets.ko.md#211-iou-조합-품질)), 서울12([6.4](jamo-sets.ko.md#64-seoul12-같은-글꼴-두-구조)).
+- [자모 세트](jamo-sets.ko.md): 포맷(JSET v1/v2, BIG, JMAP, LIST), 벌 체계, IoU([2.1.1](jamo-sets/sets-and-systems.ko.md#211-iou-조합-품질)), 서울12([6.4](jamo-sets/jmap-and-list.ko.md#64-seoul12-같은-글꼴-두-구조)).
 - [안티앨리어싱](anti-aliasing.ko.md): 최댓값 조합과 2 bpp 측도.
 - 레시피: [윤곽선 글꼴](recipes/outline-fonts.ko.md)(TrueType/OpenType 글꼴에서 조각을 얻는 세 방법), [svf/의 글꼴](recipes/svf-faces.ko.md), [벌 수 정하기](recipes/sets.ko.md), [86Box ROM](recipes/rom-86box.ko.md), [MAME ROM](recipes/rom-mame.ko.md), [MSX ROM](recipes/rom-msx.ko.md), [프로그램과 드라이버](recipes/programs-and-drivers.ko.md), [클래식 맥](recipes/classic-mac.ko.md), [데스크톱 경로](recipes/desktop-routes.ko.md).
 - [도구](tools.ko.md): `jamoset.py`, `jamovec.py`, `jamomerge.py`, `jamofill.py`, `jamoexc.py`, `macfbit_svf.py`, `doc_figures_split.py`와 라이브러리.

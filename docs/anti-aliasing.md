@@ -214,7 +214,7 @@ application blend once is the safe route.
 ## 3. Jamo sets: the maximum, not OR, at levels
 
 A jamo-set (조합형) face picks an initial, medial and final piece for each syllable and overlays them in one cell
-([jamo sets, section 4.1](jamo-sets.md#41-the-model)). SVF's rule is the **per-pixel maximum of the coverage**
+([jamo sets, section 4.1](jamo-sets/jset-format.md#41-the-model)). SVF's rule is the **per-pixel maximum of the coverage**
 ([spec/SVF.md](../spec/SVF.md#jamo-set-fonts-flags-bit-1)). At 1 bpp the maximum is the OR. At 2 bpp it is taken per
 2-bit field, at 8 bpp per byte (`svf__merge` in `c/src/svf_jamo.c`, `compose` in `tools/jamoset.py`).
 
@@ -316,7 +316,7 @@ syllables of an OS/2 font). The stored face costs memory, the draw-time scale co
 ### 4.3 Measuring quality
 
 A 1 bpp jamo set is measured by the IoU (intersection over union, 1 = identical) of its composed syllables against the
-font's glyphs ([jamo sets, section 2.1.1](jamo-sets.md#211-iou-composition-quality)). At 2 bpp the level difference is
+font's glyphs ([jamo sets, section 2.1.1](jamo-sets/sets-and-systems.md#211-iou-composition-quality)). At 2 bpp the level difference is
 used:
 
 - `aa_quality()` of `jamoaa.py` reports the **mean absolute level difference a pixel** on its raw 0..3 scale (the

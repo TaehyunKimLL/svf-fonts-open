@@ -20,9 +20,9 @@ going deeper. The numbers are the format's, not one face's.
 | KS X 1001 | 2,350 syllables only, 94 a row in rows 0xB0-0xC8 |
 | Johab code | 16 bits: bit 15 = 1, initial 5 bits, medial 5, final 5; fill values initial 1, medial 2, final 1 |
 
-Sources: [Two ways: 2,350 and 11,172 syllables](../../docs/jamo-sets.md#11-two-ways-2350-and-11172-syllables),
-[The Unicode formula](../../docs/jamo-sets.md#13-the-unicode-formula-and-its-relation-to-johab),
-[The bit layout of the johab code](../../docs/jamo-sets.md#12-the-bit-layout-of-the-16-bit-johab-code).
+Sources: [Two ways: 2,350 and 11,172 syllables](../../docs/jamo-sets/character-set.md#11-two-ways-2350-and-11172-syllables),
+[The Unicode formula](../../docs/jamo-sets/character-set.md#13-the-unicode-formula-and-its-relation-to-johab),
+[The bit layout of the johab code](../../docs/jamo-sets/character-set.md#12-the-bit-layout-of-the-16-bit-johab-code).
 
 Example: 한 = ㅎ (18), ㅏ (0), ㄴ (4) → 0xAC00 + (18 x 21 + 0) x 28 + 4 = **U+D55C**; johab 0xD065; EUC-KR C7D1.
 
@@ -40,9 +40,9 @@ from a whole glyph when the face stores one ([compat entries](../../spec/SVF.md#
 | Commercial johab (1980s) | 11,172 | the same field form, vendor variants (Sambo/KSSM, others); standardized in 1992, dropped by Windows 95 |
 | Unicode | 11,172 | U+AC00..U+D7A3; UTF-8/16/32 are byte forms of the code points |
 
-Sources: [EUC-KR and CP949](../../docs/jamo-sets.md#111-euc-kr-and-cp949),
-[Unicode and encoding forms](../../docs/jamo-sets.md#112-unicode-and-encoding-forms),
-[Commercial johab](../../docs/jamo-sets.md#141-commercial-johab-and-the-ks-precomposed-code-dispute).
+Sources: [EUC-KR and CP949](../../docs/jamo-sets/character-set.md#111-euc-kr-and-cp949),
+[Unicode and encoding forms](../../docs/jamo-sets/character-set.md#112-unicode-and-encoding-forms),
+[Commercial johab](../../docs/jamo-sets/character-set.md#141-commercial-johab-and-the-ks-precomposed-code-dispute).
 
 A document in KS X 1001 can write only 2,350 syllables; the others need CP949, johab or Unicode. A source that draws
 the 2,350 has no data for the other 8,822, which matters for a fit (see the pitfalls).
@@ -56,7 +56,7 @@ the 2,350 has no data for the other 8,822, which matters for a fit (see the pitf
 | Size | 16x16 1 bpp: 32 B a glyph; 11,172 = 357,504 B, the KS 2,350 = 75,200 B | 8x4x4: 360 pieces = 11,520 B at 16 px, and all 11,172 compose |
 
 Measured in this repository: `NEODG16.SVF` is 133,720 B precomposed; `SANS8J.SVF` is 15,740 B (8x4x4, draws all
-11,172). Sources: [Why pieces: memory](../../docs/jamo-sets.md#21-why-pieces-memory),
+11,172). Sources: [Why pieces: memory](../../docs/jamo-sets/sets-and-systems.md#21-why-pieces-memory),
 [the jamo block](../../spec/SVF.md#jamo-block).
 
 ## Sets and classes
@@ -66,13 +66,13 @@ Measured in this repository: `NEODG16.SVF` is 133,720 B precomposed; `SANS8J.SVF
 - The set of each jamo is chosen from the others: the **initial's** set from the medial's shape (vertical, horizontal or
   compound vowel) and whether a final is present; the **medial's** set from whether the initial is ㄱ/ㅋ and whether a
   final is present; the **final's** set from the medial's shape
-  ([Sets: a jamo's shape depends on where it sits](../../docs/jamo-sets.md#22-sets-a-jamos-shape-depends-on-where-it-sits)).
+  ([Sets: a jamo's shape depends on where it sits](../../docs/jamo-sets/sets-and-systems.md#22-sets-a-jamos-shape-depends-on-where-it-sits)).
 - 8x4x4 in practice: initials 0-4 without a final by vowel kind, 5-7 with a final; medials 0-1 without a final by ㄱ/ㅋ,
   2-3 with a final; finals 0-3 by vowel
-  ([The selection rule of 8x4x4](../../docs/jamo-sets.md#23-the-selection-rule-of-8x4x4)).
+  ([The selection rule of 8x4x4](../../docs/jamo-sets/sets-and-systems.md#23-the-selection-rule-of-8x4x4)).
 - A set holds 20 (initial), 22 (medial) or 28 (final) slots; slot 0 of each set is blank. Other systems (6x2x1, 10x4x4,
   the printer sets) select by the same idea with different tables
-  ([Set systems compared](../../docs/jamo-sets.md#24-set-systems-compared)).
+  ([Set systems compared](../../docs/jamo-sets/sets-and-systems.md#24-set-systems-compared)).
 - More sets follow the font more closely and cost bytes and table size; how many to use:
   [Choosing the number of sets](../../docs/recipes/sets.md#choosing-the-number-of-sets).
 
@@ -86,7 +86,7 @@ Measured in this repository: `NEODG16.SVF` is 133,720 B precomposed; `SANS8J.SVF
 | JSET v2 | the same tables bit-packed; a compact choice for constrained targets ([version 2](../../spec/SVF.md#jset-v2)) |
 | JMAP (v3) | a mapping per syllable (dense, sparse or LIST) with an optional v1/v2 fallback; for choices class rules cannot express ([JMAP](../../spec/SVF.md#jmap)) |
 | Standard limits | 12 x 12 lead/tail classes and 32 / 24 / 16 initial/medial/final sets ([limits](../../spec/SVF.md#jamo-set-fonts-flags-bit-1)) |
-| BIG | `SVF_JSET_BIG` / `--jset-big`: 19 x 28 classes and 128 / 128 / 64 sets; the reader must be built for it ([BIG](../../docs/jamo-sets.md#52-big-only-the-limits)) |
+| BIG | `SVF_JSET_BIG` / `--jset-big`: 19 x 28 classes and 128 / 128 / 64 sets; the reader must be built for it ([BIG](../../docs/jamo-sets/jset-format.md#52-big-only-the-limits)) |
 
 A syllable is read as a cell of (lead class, vowel, tail class), so the set limits hold per lead class for the initial,
 per vowel for the medial and per tail class for the final

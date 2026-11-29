@@ -36,7 +36,7 @@ Given the precomposed syllables of a font, find:
 
 - **pieces**: for each set and each jamo, a bitmap (1 bpp) or a level map (2 bpp);
 - **tables**: lead and tail classes, and for each (lead class, medial, tail class) cell the initial, medial and final set
-  ([JSET](jamo-sets.md#41-the-model));
+  ([JSET](jamo-sets/jset-format.md#41-the-model));
 
 so that composing the chosen pieces reproduces each syllable. Composition is fixed by the format: the **OR** of the pieces
 at 1 bpp, the **per-pixel maximum** of their levels at 2 bpp
@@ -149,7 +149,7 @@ The layout fixes the classes and the set of each context before the fit; the fit
 | `621` | 6 / 2 / 1 | | the Apple II era system |
 | `adaptive[:NI,NM,NF]` | from 8 / 4 / 4 up to 32 / 24 / 12 (default) | up to 12 x 12 | `jamoadapt.py` splits sets and clusters classes from the font |
 
-The DOS selection rules are drawn in [Jamo sets, section 2.3](jamo-sets.md#23-the-selection-rule-of-8x4x4); the set
+The DOS selection rules are drawn in [Jamo sets, section 2.3](jamo-sets/sets-and-systems.md#23-the-selection-rule-of-8x4x4); the set
 counts and their cost are compared in [Choosing the number of sets](recipes/sets.md#choosing-the-number-of-sets-벌-수).
 
 **Adaptive** (`jamoadapt.adapt`) starts from 8x4x4 and works on donors: each syllable's region of each jamo, as
@@ -258,14 +258,14 @@ Neo Dunggeunmo with `--components` ([Outline fonts](recipes/outline-fonts.md#jam
   leaks; with `--recog` it re-scores the best moves with an external recogniser.
 - `jamoexc.py build FACE EXC.json OUT` adds a JMAP block in LIST mode: up to **255** syllables drawn whole (`"whole"`) or
   recombined from existing pieces (`"pieces"`), the face's JSET kept as the fallback for everything else
-  ([Jamo sets, chapter 6](jamo-sets.md#6-version-3-jmap-list-and-rules-against-tables)).
+  ([Jamo sets, chapter 6](jamo-sets/jmap-and-list.md#6-version-3-jmap-list-and-rules-against-tables)).
 
 ### 2.8 Mac HangulTalk 7.1.x (`macfbit_svf.py`)
 
 The Mac fonts store 482 glyph slots and a table that names, for each of the 2,350 KS syllables, up to three slots ORed
 together. Taking every slot as a piece under JSET tables fails: two initials that use a different medial or final slot
 with the same vowel and final cannot share a lead class, and Seoul12 has 130 such pairs of 171
-([Jamo sets, section 6.4](jamo-sets.md#64-seoul12-one-font-two-structures)). So there are two forms:
+([Jamo sets, section 6.4](jamo-sets/jmap-and-list.md#64-seoul12-one-font-two-structures)). So there are two forms:
 
 - **direct** (default): a JMAP block whose pieces are the Mac slots, covering the KS 2,350 only (`--with-jset` adds a
   derived JSET as the fallback for the other syllables);
@@ -317,7 +317,7 @@ decide.
 | BIG (`--jset-big`, an engine built with `SVF_JSET_BIG`) | up to 128 / 128 / 64 | up to 19 x 28 | a source's own larger tables (Mac fonts, `jamovec.py render --jset-big`); `jamoset.py --layout adaptive` still stops at 32 / 24 / 16 and 12 x 12 |
 
 The standard JSET block allows 32 / 24 / 16 sets and 12 x 12 classes (`JSET_LIMITS` in `tools/jamoset.py`); a face above
-those needs BIG, which most MCU builds leave out ([Jamo sets, chapter 5](jamo-sets.md#5-jset-version-2-and-big)).
+those needs BIG, which most MCU builds leave out ([Jamo sets, chapter 5](jamo-sets/jset-format.md#5-jset-version-2-and-big)).
 Engines built before 2026-10 reject more than 8 x 8 classes.
 
 ### 3.2 What more sets buy: a measured curve
@@ -379,7 +379,7 @@ The first moves are almost free (rare variants tied to a near twin); the cost pe
 split syllables (a stroke broken or detached) grow by 420 to 16 K: the gates stop lost strokes, not broken ones. The same
 tool made the 12 px Seoul12 presets for the Arduino Uno from the 12,624-byte derived face: S8K 8,160, S7K 7,012, S6K 6,144
 and S5K 5,548 bytes, the last where no allowed move was left
-([Jamo sets, section 6.4](jamo-sets.md#64-seoul12-one-font-two-structures)). In research, a jamo recogniser read all three jamo
+([Jamo sets, section 6.4](jamo-sets/jmap-and-list.md#64-seoul12-one-font-two-structures)). In research, a jamo recogniser read all three jamo
 correctly in 67.9 % of the KS syllables of the unmerged face (an 11,936-byte build) and in 67.2 % of the 8,136-byte one:
 cutting a third of the bytes cost less than one point there.
 
@@ -494,7 +494,7 @@ missing) and 374 outside KS that its driver's lists name. Every syllable the ROM
 
 ### 4.5 Mac HangulTalk table fonts
 
-Seoul12 is the worked case ([Jamo sets, section 6.4](jamo-sets.md#64-seoul12-one-font-two-structures);
+Seoul12 is the worked case ([Jamo sets, section 6.4](jamo-sets/jmap-and-list.md#64-seoul12-one-font-two-structures);
 [Classic Mac](recipes/classic-mac.md#classic-mac-hangultalk-71)): the direct JMAP keeps the 207 Mac pieces and draws
 the KS 2,350 only (15,016 bytes without Latin); the derived JSET (8 x 4 classes, 9/6/3 sets, 219 pieces, 9,716 bytes) draws
 all 11,172, with the KS 2,350 exact, 4,630 regular and **4,192 guessed**. Whether BIG's 19 lead classes would let the Mac
@@ -929,7 +929,7 @@ flowchart TD
 
 **In this repository**
 
-- [Jamo sets](jamo-sets.md): the format (JSET v1/v2, BIG, JMAP, LIST), the set systems, IoU ([2.1.1](jamo-sets.md#211-iou-composition-quality)), Seoul12 ([6.4](jamo-sets.md#64-seoul12-one-font-two-structures)).
+- [Jamo sets](jamo-sets.md): the format (JSET v1/v2, BIG, JMAP, LIST), the set systems, IoU ([2.1.1](jamo-sets/sets-and-systems.md#211-iou-composition-quality)), Seoul12 ([6.4](jamo-sets/jmap-and-list.md#64-seoul12-one-font-two-structures)).
 - [Anti-aliasing](anti-aliasing.md): composition by the maximum and the 2 bpp measures.
 - Recipes: [Outline fonts](recipes/outline-fonts.md) (the three ways to get pieces from a TrueType/OpenType font), [Faces of svf/](recipes/svf-faces.md), [Choosing the number of sets](recipes/sets.md), [86Box ROMs](recipes/rom-86box.md), [MAME ROMs](recipes/rom-mame.md), [MSX ROMs](recipes/rom-msx.md), [Programs and drivers](recipes/programs-and-drivers.md), [Classic Mac](recipes/classic-mac.md), [Desktop routes](recipes/desktop-routes.md).
 - [Tools](tools.md): `jamoset.py`, `jamovec.py`, `jamomerge.py`, `jamofill.py`, `jamoexc.py`, `macfbit_svf.py`, `doc_figures_split.py` and the libraries.
