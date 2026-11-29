@@ -87,9 +87,9 @@ for a region of exactly 65,535 bytes ([spec/SVF.md](../../spec/SVF.md)); `SVF_JM
 
 An unsupported block version does not fail `svf_open_*`: stored glyphs (including any precomposed Hangul glyphs) remain
 usable, and an unread JMAP still uses a readable fallback; otherwise Hangul composition is disabled. Check `svf_status`
-after opening ([C renderer guide](../c-renderer-guide.md) 10.1). `SVF_SMALL` sets the **defaults** of `SVF_JMAP`,
+after opening ([C renderer guide 10.1](../c-renderer-guide/hangul-and-memory.md#101-what-your-build-reads)). `SVF_SMALL` sets the **defaults** of `SVF_JMAP`,
 `SVF_JMAP_LIST`, `SVF_JMAP_RECOG` and `SVF_JSET_BIG` to 0 even on desktop hosts, so a `SVF_SMALL` build opens JMAP or
-BIG faces plain (same guide, chapter 12).
+BIG faces plain ([section 12](../c-renderer-guide/hangul-and-memory.md#12-compile-time-switches-three-recipes)).
 
 ### 7.2 Code size
 
@@ -133,8 +133,7 @@ composition (opening still succeeds). `SVF__JSET_LOAD_MAX` is 65,534 with `SVF_J
 ### 7.4 Streaming and the syllable cache
 
 A mapped face (`svf_open_mapped`) reads directly in place. Font bytes stored in flash or AVR `PROGMEM` need no RAM copy;
-plain `const` alone does not guarantee flash-only storage on AVR ([C renderer guide](../c-renderer-guide.md) chapter
-11). A streamed face (`svf_open_stream`) reads all tables once at open into a caller-provided buffer
+plain `const` alone does not guarantee flash-only storage on AVR ([C renderer guide, section 11](../c-renderer-guide/hangul-and-memory.md#11-memory-budget)). A streamed face (`svf_open_stream`) reads all tables once at open into a caller-provided buffer
 (`svf_stream_tables_size`) holding the code point table, metrics table, **entire readable JSET region**, and glyph
 offset table ([c/include/svf.h](../../c/include/svf.h) lines 229-230). That makes JSET block size a direct RAM cost:
 the difference between 8x4x4 v1 (1,101 B) and v2 (272 B), or 12 x 12 v1 (11,681 B) and v2 (5,324 + aliases), comes
@@ -200,7 +199,7 @@ A block cache eliminates `rd()` calls on cached blocks; a syllable-cache hit byp
 
 Rendered pixels are identical with or without caching. On a streamed 16x16 face, drawing `"한글 ab"` at 3/2 scale made
 10 `rd()` calls on the first draw and 0 on the cached redraw. Because the cache is round-robin with linear scan, tens of
-slots fit small targets best ([C renderer guide](../c-renderer-guide.md) 10.2).
+slots fit small targets best ([C renderer guide 10.2](../c-renderer-guide/hangul-and-memory.md#102-the-composed-syllable-cache)).
 
 ### 7.5 Composition speed
 
@@ -211,7 +210,7 @@ meets the 50 µs budget, while `syl_bwelk` misses at `-Os` and meets it at `-O2`
 run, a version 2 copy was 6-10 % slower than the same build's v1 face ([section 5.3](jset-format.md#53-the-speed-of-version-2-pico):
 6,091 / 7,321 cycles). All of these benchmarks used `HGKEY6J` (6x2x1, not in the public set) and were not re-run with
 `NEODG16G` ([docs/STATUS.md](../STATUS.md)). Results are emulated and do not model the hardware XIP cache
-([C renderer guide](../c-renderer-guide.md) 13.5).
+([C renderer guide 13.5](../c-renderer-guide/platforms-and-integration.md#135-raspberry-pi-pico-and-pico-2-pico-sdk)).
 
 ### 7.6 Seoul12: separating face size from firmware size
 
@@ -224,7 +223,7 @@ JSET also extrapolates the other 8,822 syllables.
 ### 7.7 Turning readers on in an MCU build
 
 - **CMake (Pico SDK, ESP-IDF):** attach switches to the target with `target_compile_definitions`, as in
-  `c/ports/pico/CMakeLists.txt` line 75 ([C renderer guide](../c-renderer-guide.md) 13.5):
+  `c/ports/pico/CMakeLists.txt` line 75 ([C renderer guide 13.5](../c-renderer-guide/platforms-and-integration.md#135-raspberry-pi-pico-and-pico-2-pico-sdk)):
 
   ```cmake
   target_compile_definitions(app PRIVATE SVF_NO_SCALE SVF_TARGETS=0x02 SVF_JMAP=1)
@@ -233,11 +232,11 @@ JSET also extrapolates the other 8,822 syllables.
   Avoid setting `CMAKE_C_FLAGS` globally, which also affects SDK files; scope reader switches to the target that
   compiles the application and renderer.
 - **Same value in every translation unit:** pass identical switches to the library sources and every file that includes
-  `svf.h` ([C renderer guide](../c-renderer-guide.md) chapters 2 and 12). `SVF_JMAP` changes `svf_face`'s struct layout.
+  `svf.h` ([C renderer guide sections 2](../c-renderer-guide/getting-started.md#2-getting-the-library-into-your-build) and [12](../c-renderer-guide/hangul-and-memory.md#12-compile-time-switches-three-recipes)). `SVF_JMAP` changes `svf_face`'s struct layout.
 - **Arduino (`arduino-cli`):** use `compiler.c.extra_flags` and `compiler.cpp.extra_flags`, not `build.extra_flags`
   (which also reaches assembler sources; `c/ports/arduino/README.md`).
 - **Verify:** after opening, inspect `SVF_FACE_JSET_BAD`, `JSET_UNREAD`, `JMAP_BAD` and `JMAP_UNREAD` in `svf_status`;
-  use `gcc -dM -E` to check toolchain defaults ([C renderer guide](../c-renderer-guide.md) chapter 12).
+  use `gcc -dM -E` to check toolchain defaults ([C renderer guide, section 12](../c-renderer-guide/hangul-and-memory.md#12-compile-time-switches-three-recipes)).
 
 ## 8. Choosing: recommendations by memory budget
 

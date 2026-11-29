@@ -260,7 +260,7 @@ by `test_status_unread_bits` and `test_jmap_list_status_matrix` in `tools/test_c
 | `sdl` | `svfsdl.c`, one source for SDL2 and SDL3, every SDL pixel format the kinds cover, headless byte check | [ports/sdl/README.md](ports/sdl/README.md) |
 
 How to take a port's files and flags into a project of your own, how to embed a face (`bench/mkface.py`) and which face fits which
-target: [docs/c-renderer-guide.md](../docs/c-renderer-guide.md), sections 5, 6 and 13.
+target: [docs/c-renderer-guide.md](../docs/c-renderer-guide.md) ([section 5](../docs/c-renderer-guide/getting-started.md#5-embedding-a-face), [section 6](../docs/c-renderer-guide/drawing-and-targets.md#6-choosing-a-face-for-your-target) and [section 13](../docs/c-renderer-guide/platforms-and-integration.md#13-platforms)).
 
 The original ESP32 (Xtensa LX6, Odroid-Go) has size rows (`esp32-xtensa`) but no port image: it needs its own driver and
 board code. The Arduino Mega reads PROGMEM below 64 KB only (near `pgm_read_byte`); far reads are not supported.

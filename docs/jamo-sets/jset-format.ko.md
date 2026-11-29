@@ -180,7 +180,7 @@ flowchart TD
 ```
 
 C 렌더러에서는 `svf_jamo_pieces(&face, 0xD55C, pieces)`가 3을 돌려주고 `pieces`에 113, 215, 239를 채우며, `svf_glyph`가
-조합된 셀을 돌려준다([C 렌더러 가이드](../c-renderer-guide.ko.md) 10장).
+조합된 셀을 돌려준다([C 렌더러 가이드 10장](../c-renderer-guide/hangul-and-memory.ko.md#10-한글-자모-페이스와-음절-조합)).
 
 ### 4.4 완성형과 같은가
 

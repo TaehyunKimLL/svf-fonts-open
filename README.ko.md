@@ -56,17 +56,18 @@ Mac)를 SVF로 변환하는 방법을 입력 종류별 레시피 장으로 설�
 | 경로 | 내용 |
 | --- | --- |
 | [spec/SVF.ko.md](spec/SVF.ko.md) | SVFN v3 형식(헤더, 레이아웃 바이트, 테이블, 글리프 레코드, 프로파일, 자모 세트 JSET v1/v2, BIG, JMAP과 LIST, 글리프별 dy. v1과 v2는 폐기) |
-| `docs/STATUS.md` | 개발 상태: 구성 요소, 구현 이력, 기능·크기·속도, 한계와 검사 |
-| `docs/tools.ko.md` | 모든 도구: 목적, 입력, 출력, 옵션, 그리고 남은 빈틈. 레시피는 `docs/recipes.ko.md`와 `docs/recipes/`에 있다 |
-| [docs/desktop-app.ko.md](docs/desktop-app.ko.md) | SVF maker 데스크톱 앱: 빠른 시작(체크아웃에서 빌드, 첫 변환), 사용법, 메시지, 복구와 제거, 프라이버시와 보안, 한계 |
-| [docs/c-renderer-guide.ko.md](docs/c-renderer-guide.ko.md) | C 렌더러 통합 가이드: 빌드, 페이스 열기, 줄 그리기, 타깃, 스케일, 한글, 메모리, 문제 해결 |
+| [docs/STATUS.md](docs/STATUS.md) | 개발 상태: 구성 요소, 구현 이력, 기능·크기·속도, 한계와 검사 |
+| [docs/tools.ko.md](docs/tools.ko.md), `docs/tools/` | 도구 설명서 색인과 주제별 7개 문서(`face-builders`, `face-transforms`, `jamo-builders`, `jamo-hybrid-and-patch`, `inspection-and-build`, `extraction`, `legacy-readers`), 도구의 제약. 레시피는 `docs/recipes.ko.md`와 `docs/recipes/`에 있다 |
+| [docs/desktop-app.ko.md](docs/desktop-app.ko.md), `docs/desktop-app/` | SVF maker 데스크톱 앱 사용 안내 색인과 3개 문서(`quick-start`, `using-the-app`, `operations-and-troubleshooting`) |
+| [docs/maker-desktop.ko.md](docs/maker-desktop.ko.md) | 데스크톱 maker 구현, 패키징, 서드파티 고지, 자동 검증과 플랫폼 상태 |
+| [docs/maker-audit.ko.md](docs/maker-audit.ko.md), `docs/maker-audit/` | maker 기능 점검 색인(현재 요약)과 시점별 기록 2개 문서(`capability-records`, `closing-evidence`) |
+| [docs/c-renderer-guide.ko.md](docs/c-renderer-guide.ko.md), `docs/c-renderer-guide/` | C 렌더러 통합 가이드 색인과 4개 문서(`getting-started`, `drawing-and-targets`, `hangul-and-memory`, `platforms-and-integration`) |
 | [docs/web-renderer-guide.ko.md](docs/web-renderer-guide.ko.md) | 웹 렌더러 사용법: emsdk 빌드, WASM 로딩, 캔버스·Node 예제, 색상, 측정, 메모리, picker API |
-| `docs/jamo-sets.ko.md` | 조합형 해설: 문자 집합, 글꼴 기법과 벌 체계(8x4x4 등), SVF의 JSET v1/v2/BIG/JMAP/LIST와 실제 페이스로 따라가는 예, MCU에서의 제약 |
-| `docs/jamo-split.ko.md` | 자모 분리: 완성형 글꼴에 자모 세트 맞추기(레이아웃, 1 bpp와 2 bpp 맞춤, 벡터 맞춤, 맥의 나머지 이전, LIST), 원본 종류별 결과, 수치로 적은 약점, 시도의 역사, 결정 흐름(그림은 `tools/doc_figures_split.py`) |
-| `docs/jamo-split-guide.ko.md` | 자모 분리 실습 가이드: OFL 폰트 3종(Neo둥근모 16, 나눔고딕 12/16 px, Galmuri11 12 px)으로 따라 하는 명령, 측정 표, 샘플 그림과 조각 분해(그림은 `tools/doc_figures_jamoguide.py`) |
-| `docs/anti-aliasing.ko.md` | 안티앨리어싱: 커버리지, 감마, 서브픽셀 렌더링을 하지 않는 이유, 1/2/8 bpp와 2 bpp 단계, 타깃별 단계-색 변환 규칙, 2 bpp 자모 세트의 최댓값(OR가 아님), 윤곽과 축소로 AA 페이스 만들기, 메모리·속도·bpp 선택(그림은 `tools/doc_figures_aa.py`) |
-| `docs/recipes.ko.md` | 레시피 색인: 입력 종류별 빠른 시작(아웃라인, 비트맵, DOS 원시, ROM, 클래식 Mac, 기존 SVF), 페이스 점검, KS X 1001과 인코딩 참고, 레시피 문서 목록 |
-| `docs/recipes/` | 입력 종류마다 레시피 문서 하나(아웃라인 폰트, 비트맵 폰트, DOS 시대 폰트, 프로그램 안의 폰트, 86Box / MSX / MAME ROM, OS/2, 클래식 Mac, 기존 SVF와 SVF에서 TTF로), 다시 실행한 수치가 든 각 레시피, 벌 수 정하기, maker의 경로 표(경로 대 명령줄), `svf/`의 각 페이스를 만드는 방법 |
+| [docs/jamo-sets.ko.md](docs/jamo-sets.ko.md), `docs/jamo-sets/` | 조합형과 자모 세트 색인과 5개 문서(`character-set`, `sets-and-systems`, `jset-format`, `jmap-and-list`, `mcu-and-choosing`) |
+| [docs/jamo-split.ko.md](docs/jamo-split.ko.md), `docs/jamo-split/` | 자모 분리 색인과 4개 문서(`fitting`, `sets-and-cases`, `limits-and-lessons`, `learned-split`. 그림은 `tools/doc_figures_split.py`) |
+| [docs/jamo-split-guide.ko.md](docs/jamo-split-guide.ko.md) | 자모 분리 실습 가이드: OFL 폰트 3종(Neo둥근모 16, 나눔고딕 12/16 px, Galmuri11 12 px)으로 따라 하는 명령, 측정 표, 샘플 그림과 조각 분해(그림은 `tools/doc_figures_jamoguide.py`) |
+| [docs/anti-aliasing.ko.md](docs/anti-aliasing.ko.md) | 안티앨리어싱: 커버리지, 감마, 서브픽셀 렌더링을 하지 않는 이유, 1/2/8 bpp와 2 bpp 단계, 타깃별 단계-색 변환 규칙, 2 bpp 자모 세트의 최댓값(OR가 아님), 윤곽과 축소로 AA 페이스 만들기, 메모리·속도·bpp 선택(그림은 `tools/doc_figures_aa.py`) |
+| [docs/recipes.ko.md](docs/recipes.ko.md), `docs/recipes/` | 레시피 색인(입력 종류별 빠른 시작, 페이스 점검, KS X 1001과 인코딩 참고)과 입력 종류별 레시피 문서, 벌 수 정하기, maker 경로 표, `svf/`의 각 페이스를 만드는 방법 |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | 기능별 설계 문서와 구현 계획 |
 | `svf/dos/` | 완성형 및 자모 세트 페이스(처음에는 ScummVM 한글 맵용으로 만듦)와 그 라이선스 `.TXT` 파일 |
 | `svf/jamo-extra/` | 합성 글리프 폰트에서 만든 추가 자모 세트 페이스(`FACES.TSV`) |
@@ -75,7 +76,7 @@ Mac)를 SVF로 변환하는 방법을 입력 종류별 레시피 장으로 설�
 | `maker/` | SVF maker: 도구를 실행해 업로드하거나 로컬에서 선택한 폰트를 페이스로 변환하는 HTTP 서버(`maker/server.py`) |
 | `desktop/` | SVF maker 데스크톱 앱: maker를 감싼 Electron 셸과 그 Linux AppImage 빌드(`docs/desktop-app.ko.md`, `docs/maker-desktop.ko.md`) |
 | `web/` | WASM 폰트 선택기 페이지, 그 페이스 색인과 테스트([web/README.ko.md](web/README.ko.md)) |
-| `skills/` | 코딩 에이전트용 스킬: `SKILL.md` 네 파일, 그 [README](skills/README.md)와 [docs/skills.ko.md](docs/skills.ko.md) |
+| `skills/` | 코딩 에이전트용 스킬: `SKILL.md` 네 파일, 그 [README](skills/README.ko.md)와 [docs/skills.ko.md](docs/skills.ko.md) |
 | `tools/` | 폰트 도구와 그 테스트(`python3 -m unittest discover -s tools -p 'test_*.py'`). SVF maker의 테스트: `python3 -m unittest discover -s maker/test -p 'test_*.py'`. `facecheck.py`는 페이스를 매니페스트와 맵에 대조해 검사한다. `macfbit3.py`, `macfbit_svf.py`, `macsfnt.py`는 사용자가 제공하는 클래식 Mac 폰트를 변환한다(그런 폰트는 배포하지 않는다) |
 | `tools/build/` | `build_faces.py`와 그 레시피 표 `faces.tsv`: `ttf/`의 폰트로부터 `svf/`의 페이스를 다시 빌드하고 비교한다 |
 | `manifest/` | 모든 페이스의 sha256 기준선(`facecheck.py verify`) |

@@ -25,7 +25,7 @@
 **가장 중요한 규칙이 하나 있다. `svf.h`를 include하는 모든 소스 파일과 라이브러리 소스는 반드시 같은 `-D` 스위치로 컴파일해야 한다.**
 `SVF_JMAP`은 `svf_face` 구조체 크기를 바꾸므로, 스위치가 다른 오브젝트를 섞어 링크하면 메모리가 손상된다. 스위치는 프로젝트 공통 플래그 변수나 강제 include 헤더 한곳에 모아 관리한다.
 
-데스크톱(`__unix__`, `_WIN32`, `__APPLE__`을 정의하는 컴파일러), DOS(`__DJGPP__`), WASM(`__EMSCRIPTEN__`) 빌드에서는 스위치를 따로 줄 필요가 없다. 기본적으로 모든 타깃 유형, 스트리밍, 스케일링, 모든 자모 블록 버전이 켜져 있으므로, 특정 기능을 *뺄* 때만 스위치를 지정한다. **그 밖의 타깃에는 소형 장치용 기본값이 적용된다.** MCU, 베어메탈, 또는 위 매크로를 하나도 정의하지 않는 컴파일러에서는 버전 3(JMAP, LIST) 자모 블록과 BIG 확장 한도가 꺼진다. 따라서 이 기능이 필요한 페이스는 조합 기능 없는 일반 페이스로 열린다. 필요한 기능은 `-DSVF_JMAP=1`처럼 명시적으로 켜야 하며(12절), 데스크톱에서도 `-DSVF_SMALL`을 주면 같은 효과가 적용된다(12절).
+데스크톱(`__unix__`, `_WIN32`, `__APPLE__`을 정의하는 컴파일러), DOS(`__DJGPP__`), WASM(`__EMSCRIPTEN__`) 빌드에서는 스위치를 따로 줄 필요가 없다. 기본적으로 모든 타깃 유형, 스트리밍, 스케일링, 모든 자모 블록 버전이 켜져 있으므로, 특정 기능을 *뺄* 때만 스위치를 지정한다. **그 밖의 타깃에는 소형 장치용 기본값이 적용된다.** MCU, 베어메탈, 또는 위 매크로를 하나도 정의하지 않는 컴파일러에서는 버전 3(JMAP, LIST) 자모 블록과 BIG 확장 한도가 꺼진다. 따라서 이 기능이 필요한 페이스는 조합 기능 없는 일반 페이스로 열린다. 필요한 기능은 `-DSVF_JMAP=1`처럼 명시적으로 켜야 하며([12절](hangul-and-memory.ko.md#12-컴파일-타임-스위치-세-가지-레시피)), 데스크톱에서도 `-DSVF_SMALL`을 주면 같은 효과가 적용된다([12절](hangul-and-memory.ko.md#12-컴파일-타임-스위치-세-가지-레시피)).
 
 ### 2.1 CMake와 Makefile에서 설정하기
 
@@ -49,7 +49,7 @@ cmake --build /tmp/svf-cmake
 make -C c O=/tmp/svf-make lib CFLAGS='-O2 -DSVF_JMAP=1 -DSVF_JMAP_LIST=1'
 ```
 
-자체 Makefile에서는 앱과 다섯 개 C 소스에 동일한 `CPPFLAGS`를 적용한다. 제공된 `c/Makefile`은 `CFLAGS`로 정의를 받는다. Arduino는 포트 빌드 스크립트나 전역 extra flags에, ESP-IDF는 `${COMPONENT_LIB}`에 정의를 둔다. Pico SDK에서는 SDK 초기화와 별개로 앱 타깃의 `target_compile_definitions`를 사용하며 `CMAKE_C_FLAGS`는 덮어쓰지 않는다. 각 포트의 정확한 명령은 13절을 따른다.
+자체 Makefile에서는 앱과 다섯 개 C 소스에 동일한 `CPPFLAGS`를 적용한다. 제공된 `c/Makefile`은 `CFLAGS`로 정의를 받는다. Arduino는 포트 빌드 스크립트나 전역 extra flags에, ESP-IDF는 `${COMPONENT_LIB}`에 정의를 둔다. Pico SDK에서는 SDK 초기화와 별개로 앱 타깃의 `target_compile_definitions`를 사용하며 `CMAKE_C_FLAGS`는 덮어쓰지 않는다. 각 포트의 정확한 명령은 [13절](platforms-and-integration.ko.md#13-플랫폼)을 따른다.
 
 ## 3. 완전한 첫 번째 프로그램
 
@@ -251,7 +251,7 @@ done:
 `svf_has(f, cp)`는 페이스가 해당 코드 포인트를 그릴 수 있는지(저장된 글리프, 조합 가능한 음절, 호환 자모)를 알려 준다.
 `svf_metrics_of(f, cp, &m)`는 글리프의 전진 폭(advance), 베어링, 잉크 너비, 수직 오프셋을 반환한다.
 
-놓치기 쉽지만 중요한 함수가 `svf_status(f)`다. 열기 자체가 성공하더라도 무엇이 무시되거나 바뀌었는지 알리는 **상태 비트**가 설정될 수 있다. 예를 들어 `SVF_FACE_JSET_BAD`는 자모 블록이 검증에 실패했다는 뜻이며, 이때 페이스는 조합 기능 없는 일반 페이스로 열린다. `SVF_FACE_JSET_UNREAD`는 버전 1·2 헤더는 유효하지만 이 빌드에 해당 리더가 없음을 뜻한다. 한글 음절이 나오지 않을 때 가장 먼저 확인할 값은 `svf_status(f)`가 0인지 여부다(16절).
+놓치기 쉽지만 중요한 함수가 `svf_status(f)`다. 열기 자체가 성공하더라도 무엇이 무시되거나 바뀌었는지 알리는 **상태 비트**가 설정될 수 있다. 예를 들어 `SVF_FACE_JSET_BAD`는 자모 블록이 검증에 실패했다는 뜻이며, 이때 페이스는 조합 기능 없는 일반 페이스로 열린다. `SVF_FACE_JSET_UNREAD`는 버전 1·2 헤더는 유효하지만 이 빌드에 해당 리더가 없음을 뜻한다. 한글 음절이 나오지 않을 때 가장 먼저 확인할 값은 `svf_status(f)`가 0인지 여부다([16절](platforms-and-integration.ko.md#16-문제-해결)).
 
 열기 반환값이 `SVF_OK`라도 아래 상태 비트가 함께 켜질 수 있다. 저장된 글리프는 그대로 그릴 수 있으므로 앱에 필요한 문자는 `svf_has`로 확인하고, 진단 로그에는 오류 코드와 상태를 함께 남긴다.
 
@@ -285,15 +285,15 @@ done:
 |---|---|---|
 | AVR(Arduino Uno) | `PROGMEM` 플래시 | 라이브러리를 `-include avr/pgmspace.h '-DSVF_RD8(p)=pgm_read_byte(p)'`로 빌드한다. `SVF_RD8`이 없으면 플래시 주소를 RAM으로 읽어 `svf_open_mapped`가 `SVF_E_MAGIC`을 반환한다. `svf_draw_utf8`에 넘기는 텍스트는 일반 메모리 읽기로 처리하므로 RAM에 둔다(`PROGMEM` 문자열은 `strncpy_P`로 먼저 복사). |
 | 그 밖의 Arduino 코어(ARM, ESP32, RP2040) | 플래시의 `const` 배열 | 플래시가 메모리에 매핑되어 있어 `SVF_RD8` 재정의와 `PROGMEM`이 모두 필요 없다(`mkface`는 `__AVR__`에서만 `PROGMEM`을 붙인다). |
-| ESP32(ESP-IDF) | 플래시 `.rodata`의 `const` 배열, **또는** `esp_partition_mmap`으로 매핑한 데이터 파티션, **또는** 스트리밍하는 SPIFFS 파일 | 데이터 파티션을 쓰면 페이스가 앱 이미지와 그 크기에서 빠진다. SPIFFS + `svf_open_stream`은 메모리 매핑 주소 공간도 차지하지 않는다(13.4절). |
-| Raspberry Pi Pico / Pico 2 | 플래시의 `const` 배열(XIP) | XIP 캐시를 통해 읽는다. 블록에 처음 접근할 때 플래시 읽기가 발생한다(13.5절). |
+| ESP32(ESP-IDF) | 플래시 `.rodata`의 `const` 배열, **또는** `esp_partition_mmap`으로 매핑한 데이터 파티션, **또는** 스트리밍하는 SPIFFS 파일 | 데이터 파티션을 쓰면 페이스가 앱 이미지와 그 크기에서 빠진다. SPIFFS + `svf_open_stream`은 메모리 매핑 주소 공간도 차지하지 않는다([13.4절](platforms-and-integration.ko.md#134-esp32esp-idf)). |
+| Raspberry Pi Pico / Pico 2 | 플래시의 `const` 배열(XIP) | XIP 캐시를 통해 읽는다. 블록에 처음 접근할 때 플래시 읽기가 발생한다([13.5절](platforms-and-integration.ko.md#135-raspberry-pi-pico와-pico-2pico-sdk)). |
 | CH582 | CodeFlash의 `const` 배열 | 링커가 `.rodata`를 플래시에 배치하므로 RAM 사본이 생기지 않는다. |
 | DOS, SDL, 데스크톱, WASM | 메모리에 읽어 들인 파일(`fread`, `SDL_LoadFile`, 모듈로 복사한 JavaScript `Uint8Array`), 또는 `mmap` | 4.2절처럼 파일에서 스트리밍할 수도 있다. 버퍼는 페이스를 사용하는 동안 유지해야 한다. |
 
 <a id="52-연-뒤에-페이스를-확인하라"></a>
 ### 5.2 페이스를 연 뒤 상태 확인하기
 
-`svf_open_mapped`가 성공해도 파일 구조가 유효할 뿐, 현재 빌드가 해당 페이스의 한글을 조합할 수 있다는 보장은 없다. 초기화할 때 한 번 두 가지를 모두 확인한다. 아래 `text_cb.c` 예제는 호스트와 Cortex-M0+에서 바로 컴파일되며, 13.1절의 Uno 플래그에서 `-DSVF_TARGETS=0x10`으로 바꾸면 AVR에서도 빌드된다(콜백 타깃을 쓰므로 `0x02`로 빌드하면 `text_init`이 -3을 반환한다).
+`svf_open_mapped`가 성공해도 파일 구조가 유효할 뿐, 현재 빌드가 해당 페이스의 한글을 조합할 수 있다는 보장은 없다. 초기화할 때 한 번 두 가지를 모두 확인한다. 아래 `text_cb.c` 예제는 호스트와 Cortex-M0+에서 바로 컴파일되며, [13.1절](platforms-and-integration.ko.md#131-arduino-uno와-그-밖의-arduino-코어)의 Uno 플래그에서 `-DSVF_TARGETS=0x10`으로 바꾸면 AVR에서도 빌드된다(콜백 타깃을 쓰므로 `0x02`로 빌드하면 `text_init`이 -3을 반환한다).
 
 ```c
 /* text_cb.c - draw UTF-8 with a face embedded by c/bench/mkface.py through your own pixel routine. */

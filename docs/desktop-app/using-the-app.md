@@ -40,7 +40,7 @@ Every path is checked: it must be absolute, must not be a symbolic link, must no
 overlap the output folder or another source, and, when `SVF_MAKER_ROOTS` is set, must be inside one of its folders
 (the output folder too: `SVF_MAKER_ROOTS=$HOME/fonts:$HOME/svf-out` allows sources under `~/fonts` and an output
 folder under `~/svf-out`; an output folder outside every root is refused with `output folder: outside SVF_MAKER_ROOTS`). A refused
-path is listed with its reason (section 11).
+path is listed with its reason ([section 11](operations-and-troubleshooting.md#11-messages-you-may-see)).
 
 While a job lives the app keeps intermediate files in `.svf-maker-<id>/` inside the output folder (permissions 0700; on
 Windows an ACL that grants only you and SYSTEM) and removes them when the job ends, is deleted or the app quits. Choose an
@@ -234,7 +234,7 @@ routes marked (experimental) are usable only when the font's **experimental** bo
 | Kind | Routes |
 |---|---|
 | precomposed | `mkfont` (outline or ISO 10646 bitmap to SVF); `johab844` (DOS raw, 16 px); `bdfface` (KS C 5601 BDF plus a Latin companion, or a known ROM set's carved Hangul and English); `mac fbit 7.1 bdf + mkfont`; `hwp bdf + mkfont` (HWP/KS raw); `copy` (copy v3 or convert v2 to v3); `svf2ttf` (an SVF written as its TTF / BDF only) |
-| jamo | `spec` (a known set's exact jamo set: SPC-1500); `composite` (a composite-glyph outline font); `experimental fit` (outline fonts; 1 or 2 bpp, slow, quality-bound; experimental); `mask fit` (1 bpp, experimental; needs `freetype-py`, `uharfbuzz` and a mask font with OpenType jamo substitution, see section 9); `vector fit` (experimental; takes minutes per font); `dos raw`; `hanterm`; `hwp1`; `hwp3 844` (16 px); `hwp bdf + from-svf fit` (experimental); `mac fbit 1.0`; `mac fbit 7.1 direct` (native) and `derived` (experimental); `bdfface + from-svf fit` and `from-svf fit` (experimental); `copy` (an SVF that already has jamo pieces); `svf2ttf` (a jamo SVF written as its TTF / BDF only) |
+| jamo | `spec` (a known set's exact jamo set: SPC-1500); `composite` (a composite-glyph outline font); `experimental fit` (outline fonts; 1 or 2 bpp, slow, quality-bound; experimental); `mask fit` (1 bpp, experimental; needs `freetype-py`, `uharfbuzz` and a mask font with OpenType jamo substitution, see [section 9](operations-and-troubleshooting.md#9-where-files-live-logs-and-environment-variables)); `vector fit` (experimental; takes minutes per font); `dos raw`; `hanterm`; `hwp1`; `hwp3 844` (16 px); `hwp bdf + from-svf fit` (experimental); `mac fbit 1.0`; `mac fbit 7.1 direct` (native) and `derived` (experimental); `bdfface + from-svf fit` and `from-svf fit` (experimental); `copy` (an SVF that already has jamo pieces); `svf2ttf` (a jamo SVF written as its TTF / BDF only) |
 
 Presets are named starting points. The advanced panel overrides them.
 
@@ -249,7 +249,7 @@ Presets are named starting points. The advanced panel overrides them.
 ## 6. What a run writes
 
 Conversion results are written under the output folder as follows. Job metadata, shell state and logs are
-kept separately in the app data folder (section 9).
+kept separately in the app data folder ([section 9](operations-and-troubleshooting.md#9-where-files-live-logs-and-environment-variables)).
 
     <output>/
       svf/<dest>/<NAME>.SVF          the face
@@ -293,7 +293,7 @@ kept separately in the app data folder (section 9).
 ![The About dialog: SVF maker 0.1.0, build unknown, Electron 45.2.3, Chromium, Node, "renderer sandbox: off (--no-sandbox; user namespaces unavailable)", with the buttons Ok and Third-party licences](../images/maker/about.png)
 
 *Help > About from a development run (so "build unknown" and no sidecar version line), on a host where user namespaces
-are unavailable: the renderer sandbox is off (section 8).*
+are unavailable: the renderer sandbox is off ([section 8](operations-and-troubleshooting.md#8-privacy-and-security)).*
 
 The app has no tray icon (the toolset's indicator libraries are removed, see
 [maker-desktop.md](../maker-desktop.md#4-licences-and-corresponding-sources)).

@@ -24,7 +24,7 @@ arduino-cli compile -b arduino:avr:uno c/ports/arduino \
     --build-property "compiler.c.extra_flags=$F" --build-property "compiler.cpp.extra_flags=$F"
 ```
 
-생성한 `face.c`는 `.ino` 옆에 두고, C++ 쪽에서는 5.3절처럼 `extern "C"`(C 링키지)로 선언한다.
+생성한 `face.c`는 `.ino` 옆에 두고, C++ 쪽에서는 [5.3절](getting-started.ko.md#53-c와-arduino-facec는-c-파일로-둔다)처럼 `extern "C"`(C 링키지)로 선언한다.
 `compiler.c.extra_flags`와 `compiler.cpp.extra_flags`에는 같은 플래그를 넘긴다. `build.extra_flags`는 어셈블러에도 전달되므로 `-include avr/pgmspace.h`를 넣는 용도로 쓰지 않는다. AVR에서 `PROGMEM`을 읽으려면 `SVF_RD8` 재정의가 필수다.[2] 그릴 텍스트는 RAM에 두거나 `strncpy_P` 등으로 복사한 뒤 넘긴다.
 
 [arduino.ino](../../c/ports/arduino/arduino.ino)는 128 x 64(1,024바이트) 페이지 버퍼에 그린 뒤 `Wire`로 16바이트씩 전송한다.
@@ -66,7 +66,7 @@ DJ="$HOME/opt/djgpp/bin/i586-pc-msdosdjgpp"
 
 `svfdemo.c`는 `PAPLG16`과 `PAPLG18`을 스트리밍으로 열며, 1 KiB 블록 캐시를 각각 16슬롯·64슬롯 사용한다.
 320 x 200 GRAY8 화면(64,000바이트)을 렌더링한 뒤 그레이스케일 팔레트와 함께 VGA 모드 13h로 복사한다.
-`svfvesa.c`는 8·15·16·24·32 bpp VBE 타깃을 지원하며, 큰 페이스는 4.2절의 스트리밍으로 연결한다.
+`svfvesa.c`는 8·15·16·24·32 bpp VBE 타깃을 지원하며, 큰 페이스는 [4.2절](getting-started.ko.md#42-스트리밍-방식-파일을-디스크sd-카드네트워크에-둔-채-읽기)의 스트리밍으로 연결한다.
 자세한 실행 방법은 [DOS 포트](../../c/ports/dos/README.ko.md)를 참고한다.
 
 ### 13.4 ESP32(ESP-IDF)
@@ -92,7 +92,7 @@ target_compile_definitions(${COMPONENT_LIB} PUBLIC SVF_NO_SCALE SVF_TARGETS=0x08
 ```
 
 플래시 `const` 배열은 `svf_open_mapped`로 바로 연다. 별도 데이터 파티션을 쓸 때는 `esp_partition_find_first`로 파티션을 찾은 뒤 `esp_partition_mmap(..., ESP_PARTITION_MMAP_DATA, &ptr, &handle)`으로 매핑하고 실제 파일 길이로 연다.
-페이스 사용이 끝나면 `esp_partition_munmap(handle)`로 매핑을 해제한다. SPIFFS를 쓸 때는 `esp_vfs_spiffs_register`로 마운트한 뒤 4.2절의 stdio 콜백으로 스트리밍한다. 자체 컴포넌트에서 이 API를 호출한다면 `esp_partition`·`spiffs` 의존성도 함께 선언한다.[5]
+페이스 사용이 끝나면 `esp_partition_munmap(handle)`로 매핑을 해제한다. SPIFFS를 쓸 때는 `esp_vfs_spiffs_register`로 마운트한 뒤 [4.2절](getting-started.ko.md#42-스트리밍-방식-파일을-디스크sd-카드네트워크에-둔-채-읽기)의 stdio 콜백으로 스트리밍한다. 자체 컴포넌트에서 이 API를 호출한다면 `esp_partition`·`spiffs` 의존성도 함께 선언한다.[5]
 
 컬러 프로파일은 320 x 24 RGB565 밴드(15,360바이트)를 `spi_device_polling_transmit`로 ILI9341에 전송한다.
 `SVF_TF_RGB16_BIGENDIAN`은 드라이버에 맞춰 설정한다(QEMU `esp_rgb` 드라이버는 플래그 0).
@@ -202,8 +202,8 @@ svf_web_compile "$PWD" /tmp/svf-module
 | 시작할 때 폰트 열기 | `svf_open_mapped`(메모리에 올린 페이스) 또는 `svf_open_stream`(큰 페이스, 적은 RAM) |
 | 문자열의 폭과 높이 구하기 | `svf_measure_utf8`(`width`는 잉크 폭이 아니라 펜 이동 총 거리. 높이는 `ascent + descent` 또는 페이스의 `cell_h`) |
 | 문자열 그리기 | 타깃에 `svf_draw_utf8` 호출 |
-| 애플리케이션 자체 서피스에 그리기 | `ctx`에 서피스를 넘긴 `SVF_T_COVERAGE_CB`(8.2절), 또는 픽셀 포맷이 일치하는 타깃 유형 |
-| 같은 문자열을 매 프레임 그리기 | 음절 캐시(10.2절) 활용 + 렌더링된 문자열 비트맵 자체 캐시 |
+| 애플리케이션 자체 서피스에 그리기 | `ctx`에 서피스를 넘긴 `SVF_T_COVERAGE_CB`([8.2절](drawing-and-targets.ko.md#82-콜백-타깃-만능-어댑터)), 또는 픽셀 포맷이 일치하는 타깃 유형 |
+| 같은 문자열을 매 프레임 그리기 | 음절 캐시([10.2절](hangul-and-memory.ko.md#102-조합된-음절-캐시)) 활용 + 렌더링된 문자열 비트맵 자체 캐시 |
 | 자체 레이아웃용 글리프별 전진 폭 | `svf_metrics_of`, 또는 한 글자에 대한 `svf_measure_utf8` |
 
 통합할 때 자주 부딪히는 주의 사항은 다음과 같다.
@@ -216,7 +216,7 @@ svf_web_compile "$PWD" /tmp/svf-module
 6. **멀티스레드.** 서로 독립된 페이스와 체인은 병렬로 사용할 수 있다. 반면 스트리밍 페이스나 음절 캐시처럼 내부 상태가 바뀌는 객체는 동시에 공유하지 않는다. 각 호출에는 독립된 스크래치와 타깃을 넘긴다.
 7. **클리핑.** 타깃의 클리핑 영역(`clip_x0..clip_y1`)을 대화 상자 영역에 맞춘다. 라이브러리는 영역 바깥에 쓰지 않으며 완전히 바깥에 있는 셀의 글리프는 아예 읽지 않는다.
 8. **외부 페이스 검증.** `svf_open_*`는 악의적인 입력 파일을 거부하도록 설계되었고 퍼즈 테스트도 거쳤다. 다만 직접 빌드해 검증한 페이스가 아니라면 절대 `-DSVF_JSET_TRUSTED=1`로 빌드하지 않는다.
-9. **어디서나 같은 스위치 사용**(2절).
+9. **어디서나 같은 스위치 사용**([2절](getting-started.ko.md#2-라이브러리를-빌드에-넣기)).
 
 실제 래퍼는 페이스·체인·스크래치·음절 캐시를 한 구조체나 객체로 묶고, 내부에서 `svf_measure_utf8`과 `svf_draw_utf8`을 호출하는 `width(str)`·`draw(str, x, y_top)` 메서드를 제공하는 형태로 만들면 깔끔하다.
 
@@ -224,7 +224,7 @@ svf_web_compile "$PWD" /tmp/svf-module
 
 - **레퍼런스 비교.** `tools/svfline.py`는 같은 줄을 Python으로 렌더링하며, C 출력과 바이트 단위로 일치해야 한다. `tools/test_c_renderer.py`는 저장소 자체의 비교 테스트이므로 양쪽 구동 방법은 이를 참고한다.
 - **자동 검증(게이트).** `make -C c check`는 새니타이저를 켠 상태로 단위 테스트를 실행하고, 어느 오브젝트 파일도 `malloc`, `calloc`, `realloc`, `free`를 참조하지 않는지 검사하며, Python 출력 비교까지 수행한다.
-- **직접 확인하기.** 레이아웃 문제를 가장 빨리 잡는 방법은 알려진 문자열을 `SVF_T_GRAY8` 버퍼에 그려 터미널에 출력하는 작은 테스트 프로그램이다(3절). 테스트 바이너리는 `-fsanitize=address,undefined`로 컴파일한다.
+- **직접 확인하기.** 레이아웃 문제를 가장 빨리 잡는 방법은 알려진 문자열을 `SVF_T_GRAY8` 버퍼에 그려 터미널에 출력하는 작은 테스트 프로그램이다([3절](getting-started.ko.md#3-완전한-첫-번째-프로그램)). 테스트 바이너리는 `-fsanitize=address,undefined`로 컴파일한다.
 - **페이스 파일 검사.** 페이스 파일 내부를 보려면 `c/build/svfdump FACE info`(헤더 값, 레이아웃 단위, `jset_bad`·`jset_unread`·`jmap_bad`·`jmap_unread` 상태 비트)를 실행한다. `svfdump FACE has U+AC00 U+D55C`로 각 코드 포인트 지원 여부를 확인하고, `svfdump FACE syllables`로 조합된 음절 셀을 전부 덤프할 수 있다(Python 동일성 테스트의 C 쪽 도구). Python에서는 `jamoset.parse_svfn`을 쓴다. 참고로 `tools/facecheck.py`는 개별 페이스 검사기가 **아니라** 매니페스트와 폰트 맵이 가리키는 페이스를 검사하는 도구다. 페이스 제작은 [메이커 앱](../maker-desktop.ko.md), 조회와 미리보기는 [데스크톱 앱](../desktop-app.ko.md)을 참고한다.
 
 ## 16. 문제 해결
@@ -234,7 +234,7 @@ svf_web_compile "$PWD" /tmp/svf-module
 | `svf_open_mapped`가 `SVF_E_MAGIC`을 반환 | SVFN 파일이 아니거나, 텍스트 모드로 읽었거나, 파일이 잘림 | 바이너리 모드로 열고 파일 길이를 비교 |
 | `SVF_E_VERSION` | 버전 2 파일 | `tools/svf2to3.py`로 버전 3 변환 |
 | `SVF_E_LAYOUT` | `-DSVF_LAYOUTS=...`로 제한 빌드했는데 페이스가 다른 레이아웃 사용 | 빌드가 지원하는 프로파일로 페이스를 다시 만들거나 `SVF_LAYOUTS` 범위 확장 |
-| 라틴은 나오는데 한글이 전혀 안 그려짐 | 조합 기능 없는 일반 페이스로 열림(`svf_status`의 `SVF_FACE_JSET_BAD`, `JSET_UNREAD`, `JMAP_BAD`, `JMAP_UNREAD` 확인) | 페이스가 요구하는 리더를 켜고 다시 빌드(10.1절)하거나 호환 형식으로 페이스 재생성 |
+| 라틴은 나오는데 한글이 전혀 안 그려짐 | 조합 기능 없는 일반 페이스로 열림(`svf_status`의 `SVF_FACE_JSET_BAD`, `JSET_UNREAD`, `JMAP_BAD`, `JMAP_UNREAD` 확인) | 페이스가 요구하는 리더를 켜고 다시 빌드([10.1절](hangul-and-memory.ko.md#101-빌드-설정에-따른-자모-블록-지원-범위))하거나 호환 형식으로 페이스 재생성 |
 | 한글 자리에 빈 간격만 생김 | 체인의 어느 페이스에도 해당 코드 포인트가 없음 | `svf_has(face, cp)`로 확인하고 페이스를 추가하거나 `missing_advance` 조정 |
 | `svf_draw_utf8`가 `SVF_E_NOMEM`을 반환 | 스크래치가 `svf_chain_scratch_bytes`보다 작음(배율이나 페이스 변경 후 미갱신) | `svf_chain_scratch_bytes`를 다시 계산해 스크래치 확대 |
 | `svf_target_init`에서 `SVF_E_ARG` | 타깃 유형이 `SVF_TARGETS`에 없음, `buf_len < rows * stride`, stride 부족, 또는 `w`/`h`가 0 | 항목별로 확인. `GRAY`는 초기화 후 `gray_bits` 설정 |
@@ -242,11 +242,11 @@ svf_web_compile "$PWD" /tmp/svf-module
 | `INDEXED8` 타깃에서 글자가 안 보임 | 배경 인덱스가 잉크 팔레트 구간보다 낮지 않음(최댓값 유지 규칙) | 배경 인덱스가 잉크 구간 아래에 오도록 팔레트 재정렬 |
 | 컬러 텍스트 가장자리에 테두리(halo)가 생김 | `bg565`/`bg888`이 실제 배경색과 다름 | 실제 배경색을 지정하거나 콜백 타깃으로 블렌딩 |
 | 글리프가 한 행 위나 아래로 어긋남 | 기준선 대신 상단 행을 넘김 | `y_baseline = top + ascent`로 전달 |
-| AVR `PROGMEM` 배열 페이스에서 `svf_open_mapped`가 `SVF_E_MAGIC`을 반환 | `-DSVF_RD8(p)=pgm_read_byte(p)` 없이 빌드해 플래시 주소를 RAM으로 읽음 | 모든 라이브러리 소스를 `-include avr/pgmspace.h '-DSVF_RD8(p)=pgm_read_byte(p)'`로 빌드(5.1절) |
-| 페이스 배열이 RAM을 차지하거나 링크 시 RAM 초과 오류 발생 | `xxd -i`로 배열을 생성함(`const`가 없어 `.data`에 배치) | `c/bench/mkface.py`로 생성(5절)하고 `size`에서 data가 아닌 text에 잡히는지 확인 |
-| `-DSVF_SMALL`을 넣은 뒤 한글이 안 그려짐 | `SVF_SMALL`이 `SVF_JMAP`, `SVF_JMAP_LIST`, `SVF_JMAP_RECOG`, `SVF_JSET_BIG` 기본값을 꺼서 버전 3·BIG 페이스가 일반 페이스로 열림(`JSET_BAD`. `JMAP_UNREAD`는 `-DSVF_JMAP_RECOG=1`일 때만) | `-DSVF_JMAP=1 -DSVF_JSET_BIG=1`을 추가하거나 빌드가 읽는 형식으로 페이스 재생성(10.1절, 12절) |
-| 일부 한글 음절만 그려지고 나머지가 누락됨 | 페이스의 JMAP이 SPARSE 또는 LIST이며 폴백 블록이 없어 등록된 음절만 조합함 | 음절별로 `svf_has(face, cp)` 확인. 폴백 블록이나 조밀한 테이블을 포함해 페이스 재생성(10절) |
-| 텍스트 오른쪽 끝이 버퍼에서 잘림 | 버퍼 폭을 펜 이동 거리(`e.width`)만으로 잡았는데 마지막 글리프 잉크가 그 너머로 뻗음 | `e.width + svf_cell_w(face)`로 여유 확보(3절) |
+| AVR `PROGMEM` 배열 페이스에서 `svf_open_mapped`가 `SVF_E_MAGIC`을 반환 | `-DSVF_RD8(p)=pgm_read_byte(p)` 없이 빌드해 플래시 주소를 RAM으로 읽음 | 모든 라이브러리 소스를 `-include avr/pgmspace.h '-DSVF_RD8(p)=pgm_read_byte(p)'`로 빌드([5.1절](getting-started.ko.md#51-플랫폼별-배열-배치-위치)) |
+| 페이스 배열이 RAM을 차지하거나 링크 시 RAM 초과 오류 발생 | `xxd -i`로 배열을 생성함(`const`가 없어 `.data`에 배치) | `c/bench/mkface.py`로 생성([5절](getting-started.ko.md#5-페이스-내장하기))하고 `size`에서 data가 아닌 text에 잡히는지 확인 |
+| `-DSVF_SMALL`을 넣은 뒤 한글이 안 그려짐 | `SVF_SMALL`이 `SVF_JMAP`, `SVF_JMAP_LIST`, `SVF_JMAP_RECOG`, `SVF_JSET_BIG` 기본값을 꺼서 버전 3·BIG 페이스가 일반 페이스로 열림(`JSET_BAD`. `JMAP_UNREAD`는 `-DSVF_JMAP_RECOG=1`일 때만) | `-DSVF_JMAP=1 -DSVF_JSET_BIG=1`을 추가하거나 빌드가 읽는 형식으로 페이스 재생성([10.1절](hangul-and-memory.ko.md#101-빌드-설정에-따른-자모-블록-지원-범위), [12절](hangul-and-memory.ko.md#12-컴파일-타임-스위치-세-가지-레시피)) |
+| 일부 한글 음절만 그려지고 나머지가 누락됨 | 페이스의 JMAP이 SPARSE 또는 LIST이며 폴백 블록이 없어 등록된 음절만 조합함 | 음절별로 `svf_has(face, cp)` 확인. 폴백 블록이나 조밀한 테이블을 포함해 페이스 재생성([10절](hangul-and-memory.ko.md#10-한글-자모-페이스와-음절-조합)) |
+| 텍스트 오른쪽 끝이 버퍼에서 잘림 | 버퍼 폭을 펜 이동 거리(`e.width`)만으로 잡았는데 마지막 글리프 잉크가 그 너머로 뻗음 | `e.width + svf_cell_w(face)`로 여유 확보([3절](getting-started.ko.md#3-완전한-첫-번째-프로그램)) |
 | 업그레이드 후 크래시나 이상한 값 출력 | 소스 파일(컴파일 단위)마다 서로 다른 `-D` 스위치로 빌드됨(`SVF_JMAP`이 `svf_face` 크기 변경) | 동일한 플래그 집합으로 전체 다시 빌드 |
 | 스트리밍 페이스에서 `SVF_E_IO` | 읽기 콜백이 요청 길이보다 적게 읽거나 음수를 반환함 | 성공 시 정확히 `len`바이트, 실패 시 음수를 반환하도록 수정하고 파일 위치 이동 로직 확인 |
 

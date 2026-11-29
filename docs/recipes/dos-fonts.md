@@ -171,7 +171,7 @@ precomposed face is a design touched up syllable by syllable (about 9.4 times th
 *The 2,350 precomposed syllables of the same `$KMYZN24.FNT` (same English and symbols), x2: compare with the jamo set above*
 
 The images are drawn by `tools/doc_figures_hbios.py --disk "$HB"`, which builds the faces with the commands above
-(`--check` compares with the images in the repository byte for byte; [Tool reference](../tools.md)).
+(`--check` compares with the images in the repository byte for byte; [Tool reference](../tools/extraction.md#toolsdoc_figures_hbiospy)).
 
 <a id="hwp-1x-and-2x-fonts"></a>
 

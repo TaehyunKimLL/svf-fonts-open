@@ -53,9 +53,10 @@ Run from the repository root:
 python3 -B -m unittest tools.test_skills tools.test_tools_doc tools.test_recipes
 ```
 
-- `tools/test_tools_doc.py`: the tool-path section headings of `docs/tools.md` and the population of tool files must be
-  the same set; a new tool needs its section, and an old heading with no file fails as stale. Test files are outside
-  the population, so they are described in prose, not as a section heading.
+- `tools/test_tools_doc.py`: the tool-path section headings across `docs/tools.md` and `docs/tools/*.md` (and their
+  `.ko.md` pairs) and the population of tool files must be the same set; a new tool needs its section, and an old heading
+  with no file fails as stale. Test files are outside the population, so they are described in prose, not as a section
+  heading.
 - `tools/test_recipes.py`: the recipe commands run end to end on synthetic and OFL inputs.
 - `tools/test_skills.py`: the skills' frontmatter, the tool paths and jamo-tool options they name, and their links and
   anchors.
@@ -67,7 +68,7 @@ python3 -B -m unittest tools.test_skills tools.test_tools_doc tools.test_recipes
 
 ## Where a fact goes
 
-- A tool's purpose, inputs and options: `docs/tools.md` and `docs/tools.ko.md`.
+- A tool's purpose, inputs and options: `docs/tools.md` / `docs/tools/*.md` and their `.ko.md` pairs.
 - A conversion procedure: the recipe document for that source, plus a row in
   [`docs/recipes.md`](../../docs/recipes.md#recipe-documents) when the source is a new kind.
 - A file-format or reader rule: `spec/SVF.md` and `spec/SVF.ko.md`.

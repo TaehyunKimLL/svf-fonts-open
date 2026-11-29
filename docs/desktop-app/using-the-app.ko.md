@@ -39,7 +39,7 @@
 폴더나 다른 소스와 겹치지 않아야 하며, `SVF_MAKER_ROOTS`가 설정되어 있으면 그 폴더들 중 하나 안에 있어야 한다
 (출력 폴더도 마찬가지다. `SVF_MAKER_ROOTS=$HOME/fonts:$HOME/svf-out`이면 `~/fonts` 아래의 소스와 `~/svf-out` 아래의 출력 폴더를
 허용한다. 어떤 루트에도 속하지 않는 출력 폴더는 `output folder: outside SVF_MAKER_ROOTS`로 거부된다). 거부된 경로는 이유와 함께
-나열된다(11절).
+나열된다([11절](operations-and-troubleshooting.ko.md#11-볼-수-있는-메시지)).
 
 작업이 살아 있는 동안 앱은 중간 파일을 출력 폴더 안의 `.svf-maker-<id>/`(권한 0700. Windows에서는 나와 SYSTEM에만 권한을 주는
 ACL)에 두고, 작업이 끝나거나 삭제되거나 앱이 종료될 때 지운다. 클라우드 클라이언트가 **동기화하지 않는** 출력 폴더를 고른다.
@@ -223,7 +223,7 @@ quality, stderr, result이므로 어떤 폰트에 어떤 단계가 실행되었�
 | 종류 | 경로 |
 |---|---|
 | precomposed | `mkfont`(아웃라인 또는 ISO 10646 비트맵에서 SVF로); `johab844`(DOS raw, 16 px); `bdfface`(KS C 5601 BDF와 라틴 동반 폰트, 또는 알려진 ROM 세트에서 잘라 낸 한글과 영문); `mac fbit 7.1 bdf + mkfont`; `hwp bdf + mkfont`(HWP/KS 원시); `copy`(v3 복사 또는 v2를 v3로 변환); `svf2ttf`(SVF를 TTF / BDF로만) |
-| jamo | `spec`(알려진 세트의 정확한 자모 세트: SPC-1500); `composite`(합성 글리프 아웃라인 폰트); `experimental fit`(아웃라인 폰트, 1 또는 2 bpp, 느림, 품질 제약, experimental); `mask fit`(1 bpp, experimental, `freetype-py`, `uharfbuzz`, OpenType 자모 치환이 있는 마스크 폰트 필요, 9절 참조); `vector fit`(experimental, 폰트당 수 분 소요); `dos raw`; `hanterm`; `hwp1`; `hwp3 844`(16 px); `hwp bdf + from-svf fit`(experimental); `mac fbit 1.0`; `mac fbit 7.1 direct`(native)와 `derived`(experimental); `bdfface + from-svf fit`과 `from-svf fit`(experimental); `copy`(이미 자모 조각이 있는 SVF); `svf2ttf`(자모 SVF를 TTF / BDF로만) |
+| jamo | `spec`(알려진 세트의 정확한 자모 세트: SPC-1500); `composite`(합성 글리프 아웃라인 폰트); `experimental fit`(아웃라인 폰트, 1 또는 2 bpp, 느림, 품질 제약, experimental); `mask fit`(1 bpp, experimental, `freetype-py`, `uharfbuzz`, OpenType 자모 치환이 있는 마스크 폰트 필요, [9절](operations-and-troubleshooting.ko.md#9-파일-위치-로그-환경-변수) 참조); `vector fit`(experimental, 폰트당 수 분 소요); `dos raw`; `hanterm`; `hwp1`; `hwp3 844`(16 px); `hwp bdf + from-svf fit`(experimental); `mac fbit 1.0`; `mac fbit 7.1 direct`(native)와 `derived`(experimental); `bdfface + from-svf fit`과 `from-svf fit`(experimental); `copy`(이미 자모 조각이 있는 SVF); `svf2ttf`(자모 SVF를 TTF / BDF로만) |
 
 프리셋은 이름 붙은 출발점이다. 고급 패널이 프리셋을 덮어쓴다.
 
@@ -237,7 +237,7 @@ quality, stderr, result이므로 어떤 폰트에 어떤 단계가 실행되었�
 
 ## 6. 실행이 쓰는 것
 
-변환 결과는 다음과 같이 출력 폴더 아래에 쓴다. 작업 메타데이터, 셸 상태, 로그는 앱 데이터 폴더에 따로 저장한다(9절).
+변환 결과는 다음과 같이 출력 폴더 아래에 쓴다. 작업 메타데이터, 셸 상태, 로그는 앱 데이터 폴더에 따로 저장한다([9절](operations-and-troubleshooting.ko.md#9-파일-위치-로그-환경-변수)).
 
     <output>/
       svf/<dest>/<NAME>.SVF          페이스
@@ -278,7 +278,7 @@ quality, stderr, result이므로 어떤 폰트에 어떤 단계가 실행되었�
 ![About 대화상자: SVF maker 0.1.0, build unknown, Electron 45.2.3, Chromium, Node, "renderer sandbox: off (--no-sandbox; user namespaces unavailable)", Ok와 Third-party licences 버튼](../images/maker/about.png)
 
 *개발 실행(그래서 "build unknown"이고 사이드카 버전 줄이 없다)에서 사용자 네임스페이스를 쓸 수 없는 호스트의 Help > About:
-렌더러 샌드박스가 꺼져 있다(8절).*
+렌더러 샌드박스가 꺼져 있다([8절](operations-and-troubleshooting.ko.md#8-프라이버시와-보안)).*
 
 앱에는 트레이 아이콘이 없다(도구 세트의 indicator 라이브러리를 제거한다.
 [maker-desktop.ko.md](../maker-desktop.ko.md#4-라이선스와-대응-소스) 참조).

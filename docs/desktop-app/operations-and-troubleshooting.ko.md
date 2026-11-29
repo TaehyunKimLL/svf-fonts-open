@@ -47,7 +47,7 @@
 |---|---|
 | `JAMOSET_PYLIB` | `freetype-py`와 `uharfbuzz`가 있는 폴더. `mask fit` 경로와 `binarize mono`를 활성화한다. |
 | `JAMOSET_MASK_FONT` | `mask fit`이 조각을 한정하는 데 쓰는, OpenType 자모 치환(`ljmo`, `vjmo`, `tjmo`)이 있는 폰트 파일. 없으면 도구는 ScummVM 트리 옆의 NotoSansKR을 찾는데 패키지된 앱에는 그것이 없으므로, `mask fit`을 쓸 때는 지정한다. |
-| `SVF_MAKER_ROOTS` | 콜론으로 구분한 절대 경로 폴더들(Windows에서는 세미콜론으로 구분: `C:\fonts;D:\out`). 모든 소스와 **출력 폴더**가 이 중 하나 안에 있어야 한다(밖의 경로는 "outside SVF_MAKER_ROOTS"로 거부된다). 루트를 나눈 예: `SVF_MAKER_ROOTS=$HOME/fonts:$HOME/svf-out ./svf-maker-0.1.0.AppImage`. 설정하지 않으면 3.2절의 규칙 외에 제한이 없다. |
+| `SVF_MAKER_ROOTS` | 콜론으로 구분한 절대 경로 폴더들(Windows에서는 세미콜론으로 구분: `C:\fonts;D:\out`). 모든 소스와 **출력 폴더**가 이 중 하나 안에 있어야 한다(밖의 경로는 "outside SVF_MAKER_ROOTS"로 거부된다). 루트를 나눈 예: `SVF_MAKER_ROOTS=$HOME/fonts:$HOME/svf-out ./svf-maker-0.1.0.AppImage`. 설정하지 않으면 [3.2절](using-the-app.ko.md#32-소스-패널왼쪽)의 규칙 외에 제한이 없다. |
 | `SVF_RECOG_PYTHON` + `SVF_RECOG_DIR` | 인터프리터(절대 경로, numpy, torch, PIL, fontTools 포함)와, 조각 정체성 검사를 위한 사용자 자신의 `recog.py`가 있는 폴더. 점수 계산 전용이며 아무것도 함께 배포되지 않는다. 이것이 없으면 페이지는 검사를 쓸 수 없다고 표시한다. |
 | `SVF_MAKER_DEV=1` | 개발 모드: 동결 사이드카 대신 체크아웃에서 `python3 -P maker/server.py`(Windows: `PATH`에서 찾은 `python.exe`)를 실행한다. `SVF_MAKER_DEV_REPO`가 체크아웃을 지정한다. |
 | `SVF_MAKER_DEVTOOLS=1` | 개발자 도구와 View > Toggle DevTools 항목을 활성화한다. |
@@ -71,7 +71,7 @@
 
 ![batch settings 위의 노란 메시지 줄 "PUT /api/jobs/0000000000a3/settings: HTTP 400: batch: dest my/set is not dos, jamo-extra, games/<name> or new/<name>". dest는 "new...", new 칸에는 my/set](../images/maker/dest-refused.png)
 
-*거부된 설정: dest `my/set`은 받아들이는 형식(3.4절)이 아니다. 고칠 때까지 아무것도 저장되지 않는다.*
+*거부된 설정: dest `my/set`은 받아들이는 형식([3.4절](using-the-app.ko.md#34-일괄-설정왼쪽-열의-오른쪽))이 아니다. 고칠 때까지 아무것도 저장되지 않는다.*
 
 실패한 단계는 오류와 함께 단계 표에 남고, 작업은 다른 단계를 계속한다.
 
@@ -122,7 +122,7 @@
   `no such file or folder`, `the path is a symlink`, `/ cannot be chosen`, `not a regular file or folder`(소스), `not a folder`(출력),
   `the data folder cannot be chosen`, `outside SVF_MAKER_ROOTS`, `the output folder must not overlap an input`,
   `overlaps another input`. 링크 대신 실제 경로를 고르고, 출력 폴더를 소스와 떨어뜨려 둔다.
-- `confirm the DOS Johab layout`: 행에서 DOS raw 폰트의 배치를 고른다(3.3절).
+- `confirm the DOS Johab layout`: 행에서 DOS raw 폰트의 배치를 고른다([3.3절](using-the-app.ko.md#33-폰트-표설정-아래-전체-너비)).
 
 ## 12. 복구, 데스크톱 통합, 제거
 

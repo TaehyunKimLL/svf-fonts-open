@@ -9,7 +9,7 @@
 ## 0. 빠른 시작
 
 Linux(x86_64)에서는 내려받을 파일이 없다. 앱은 아래처럼 이 저장소의 git 체크아웃에서 빌드한다. Windows(x64)에서는 빌드
-워크플로가 만드는 두 `.exe` 파일을 쓴다(아래 [Windows (x64)](#windows-x64)). macOS는 아직 지원하지 않는다(13절).
+워크플로가 만드는 두 `.exe` 파일을 쓴다(아래 [Windows (x64)](#windows-x64)). macOS는 아직 지원하지 않는다([13절](operations-and-troubleshooting.ko.md#13-한계와-검증되지-않은-것)).
 
 **필요한 것**
 
@@ -96,7 +96,7 @@ Python 공유 라이브러리 `libpython3.12t64`도 사용할 수 있어야 한�
 
    *실행 중: 끝난 페이스는 바로 그려진다. 상단 바에 "running"과 cancel 버튼이 보인다.*
 
-5. 작업이 끝나면 **open folder**를 누른다. 페이스는 `<output>/svf/<dest>/`에 있다(6절).
+5. 작업이 끝나면 **open folder**를 누른다. 페이스는 `<output>/svf/<dest>/`에 있다([6절](using-the-app.ko.md#6-실행이-쓰는-것)).
 
    ![끝난 작업의 상단 바: "done — written to /home/user/svf-shots/sample/out"과 open folder, edit and re-run, delete job 버튼. 아래 단계 표의 모든 단계가 done](../images/maker/done.png)
 
@@ -114,7 +114,7 @@ Pillow와 fontTools를 import할 수 있어야 한다):
 `~/.config/svf-maker/maker-dev`). `--no-sandbox`는 사용자 네임스페이스를 막는 호스트용이며, 사용 가능한 호스트에서는 생략한다.
 로그는 `~/.config/svf-maker/logs/shell.log`에 쌓인다(`SVF_MAKER_SHELL_LOG=stderr`이면 화면에도 출력된다).
 
-**제거**: AppImage와 `~/.config/svf-maker/`를 삭제한다(12절).
+**제거**: AppImage와 `~/.config/svf-maker/`를 삭제한다([12절](operations-and-troubleshooting.ko.md#12-복구-데스크톱-통합-제거)).
 
 ### Windows (x64)
 
@@ -135,11 +135,11 @@ Windows SmartScreen이 "Windows의 PC 보호"를 보여 준다. **추가 정보*
 검사하는 데 시간이 걸릴 수 있다. 그 밖에 권한을 묻는 것은 없다: 설치 프로그램은 권한을 올리지 않고, 앱은 네트워크 연결을 만들지
 않는다(Windows 방화벽이 묻는 일이 없다).
 
-**쓰기.** 시작 메뉴의 "SVF maker"(또는 포터블 파일)로 시작한다. 창과 단계는 Linux와 같다(위의 첫 변환, 3~7절). 경로는 Windows
+**쓰기.** 시작 메뉴의 "SVF maker"(또는 포터블 파일)로 시작한다. 창과 단계는 Linux와 같다(위의 첫 변환, [3~7절](using-the-app.ko.md)). 경로는 Windows
 경로다(`C:\Users\you\Fonts`, `\\server\share\fonts`). 드라이브 전체(`C:\`)는 출력 폴더가 될 수 없다.
 
-**어디에 있나.** 앱의 데이터는 `%APPDATA%\svf-maker\`에 있다(`maker\`에 작업, `logs\shell.log`에 로그. 9절). **제거**: 제거(설치
-프로그램)하거나 포터블 파일을 지운 다음 `%APPDATA%\svf-maker\`를 지운다(12절).
+**어디에 있나.** 앱의 데이터는 `%APPDATA%\svf-maker\`에 있다(`maker\`에 작업, `logs\shell.log`에 로그. [9절](operations-and-troubleshooting.ko.md#9-파일-위치-로그-환경-변수)). **제거**: 제거(설치
+프로그램)하거나 포터블 파일을 지운 다음 `%APPDATA%\svf-maker\`를 지운다([12절](operations-and-troubleshooting.ko.md#12-복구-데스크톱-통합-제거)).
 
 ## 2. 앱 시작
 
@@ -151,13 +151,13 @@ Linux에서 패키지는 파일 하나 `svf-maker-<version>.AppImage`(약 133~13
 - AppImage는 정적으로 링크된 자체 FUSE 3 코드로 스스로를 마운트한다. 머신에는 `fusermount` 또는 `fusermount3`만 있으면
   되며(Ubuntu 24.04에 있다) `libfuse.so.2`는 필요 없다.
 - 기록된 빌드는 glibc 2.39를 사용했다. 더 오래된 glibc는 검증하지 않았으며 필요한 심벌 버전은 빌드 호스트에서 수집한 라이브러리에 따라 달라진다.
-- `/tmp`에서 실행이 가능해야 한다. 이미지는 `/tmp/.mount_*` 아래에 마운트된다(12절).
+- `/tmp`에서 실행이 가능해야 한다. 이미지는 `/tmp/.mount_*` 아래에 마운트된다([12절](operations-and-troubleshooting.ko.md#12-복구-데스크톱-통합-제거)).
 - 그래픽 세션이 필요하다. `$DISPLAY`가 없으면 앱은 Electron의 "Missing X server" 메시지와 함께 멈춘다.
 - 사용자당 앱은 한 번에 하나만 실행된다. 다시 시작하면 기존 창에 포커스가 가고(두 번째 프로세스는 아무것도 띄우기 전에
   종료한다), 두 서버가 하나의 데이터 폴더를 공유할 수는 없다(`instance.lock`).
 - 런처의 사용자 네임스페이스 검사에 실패하면 런처가 `--no-sandbox`를 추가하며,
-  렌더러는 Chromium의 샌드박스 없이 실행된다(자동이며 아무것도 넘길 필요가 없다). Help > About에 이 사실이 표시된다. 8절을 참조한다.
-- AppImage는 아무것도 설치하지 않는다. 메뉴 항목도, 아이콘 테마 항목도 없다. 추가하는 방법은 12절에 있다.
+  렌더러는 Chromium의 샌드박스 없이 실행된다(자동이며 아무것도 넘길 필요가 없다). Help > About에 이 사실이 표시된다. [8절](operations-and-troubleshooting.ko.md#8-프라이버시와-보안)을 참조한다.
+- AppImage는 아무것도 설치하지 않는다. 메뉴 항목도, 아이콘 테마 항목도 없다. 추가하는 방법은 [12절](operations-and-troubleshooting.ko.md#12-복구-데스크톱-통합-제거)에 있다.
 
 Windows에서 패키지는 설치 프로그램이나 포터블 `.exe`다(빠른 시작, [Windows (x64)](#windows-x64)). 같은 규칙이 적용된다: 사용자당
 한 번에 앱 하나, 데이터 폴더당 서버 하나. 그곳에서는 Chromium의 렌더러 샌드박스가 켜져 있다(Help > About이 "renderer sandbox: on"이라고

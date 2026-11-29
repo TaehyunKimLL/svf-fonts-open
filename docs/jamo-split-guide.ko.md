@@ -420,7 +420,7 @@ check: composed 11172 syllables from 569 glyphs, JSET 6683 bytes
 
 ## 7. 관련 문서
 
-- [자모 분리](jamo-split.ko.md): 맞춤 알고리즘, 정체 관문, v2 평가와 약점(7.8장).
+- [자모 분리](jamo-split.ko.md): 맞춤 알고리즘, 정체 관문, v2 평가와 약점([7.8장](jamo-split/learned-split.ko.md#78-쓸-수-있는-도구)).
 - [자모 세트](jamo-sets.ko.md): 조합형 인코딩, 벌 체계, JSET v1/v2/BIG/JMAP/LIST 구조.
 - [벌 수 정하기](recipes/sets.ko.md): 레이아웃별 바이트·IoU 곡선과 크기·정확도 선택.
-- [도구 설명서](tools.ko.md): `jamohybrid.py`, `jamoset.py`, `mkfont.py`, `svfline.py`, `doc_figures_jamoguide.py` 옵션 전체.
+- [도구 설명서](tools.ko.md): [`jamohybrid.py`](tools/jamo-hybrid-and-patch.ko.md#toolsjamohybridpy), [`jamoset.py`](tools/jamo-builders.ko.md#toolsjamosetpy), [`mkfont.py`](tools/face-builders.ko.md#toolsmkfontpy), [`svfline.py`](tools/inspection-and-build.ko.md#toolssvflinepy), [`doc_figures_jamoguide.py`](tools/inspection-and-build.ko.md#toolsdoc_figures_jamoguidepy) 옵션 전체.

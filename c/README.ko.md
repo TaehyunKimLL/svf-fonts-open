@@ -260,7 +260,7 @@ LIST 헤더 규칙(R1', L2, L3, R4)만 적용한다: 통과하는 블록은 폴�
 | `sdl` | `svfsdl.c`, SDL2와 SDL3를 위한 하나의 소스, 타깃 종류가 다루는 모든 SDL 픽셀 포맷, 헤드리스 바이트 검사 | [ports/sdl/README.ko.md](ports/sdl/README.ko.md) |
 
 포트의 파일과 플래그를 자신의 프로젝트로 가져가는 방법, 페이스를 내장하는 방법(`bench/mkface.py`), 어떤 페이스가 어떤 타깃에 맞는지는
-[docs/c-renderer-guide.ko.md](../docs/c-renderer-guide.ko.md)의 5, 6, 13절에 있다.
+[docs/c-renderer-guide.ko.md](../docs/c-renderer-guide.ko.md)의 [5절](../docs/c-renderer-guide/getting-started.ko.md#5-페이스-내장하기), [6절](../docs/c-renderer-guide/drawing-and-targets.ko.md#6-타깃에-맞는-페이스-고르기), [13절](../docs/c-renderer-guide/platforms-and-integration.ko.md#13-플랫폼)에 있다.
 
 원래의 ESP32(Xtensa LX6, Odroid-Go)에는 크기 행(`esp32-xtensa`)이 있지만 포트 이미지는 없다: 자체 드라이버와
 보드 코드가 필요하다. Arduino Mega는 64 KB 아래의 PROGMEM만 읽는다(near `pgm_read_byte`). far 읽기는 지원하지 않는다.

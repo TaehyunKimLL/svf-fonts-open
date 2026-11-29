@@ -49,7 +49,7 @@ Optional environment variables (set them before starting the app):
 |---|---|
 | `JAMOSET_PYLIB` | A folder with `freetype-py` and `uharfbuzz`; enables the `mask fit` route and `binarize mono`. |
 | `JAMOSET_MASK_FONT` | The font file with OpenType jamo substitution (`ljmo`, `vjmo`, `tjmo`) that `mask fit` uses to confine the pieces. Without it the tool looks for NotoSansKR beside the ScummVM tree, which a packaged app does not have, so set it when you use `mask fit`. |
-| `SVF_MAKER_ROOTS` | Colon-separated absolute folders (on Windows semicolon-separated: `C:\fonts;D:\out`). Every source **and the output folder** must be inside one of them (a path outside is refused with "outside SVF_MAKER_ROOTS"). Example with separate roots: `SVF_MAKER_ROOTS=$HOME/fonts:$HOME/svf-out ./svf-maker-0.1.0.AppImage`. Unset: no restriction beyond the rules in section 3.2. |
+| `SVF_MAKER_ROOTS` | Colon-separated absolute folders (on Windows semicolon-separated: `C:\fonts;D:\out`). Every source **and the output folder** must be inside one of them (a path outside is refused with "outside SVF_MAKER_ROOTS"). Example with separate roots: `SVF_MAKER_ROOTS=$HOME/fonts:$HOME/svf-out ./svf-maker-0.1.0.AppImage`. Unset: no restriction beyond the rules in [section 3.2](using-the-app.md#32-sources-panel-left). |
 | `SVF_RECOG_PYTHON` + `SVF_RECOG_DIR` | An interpreter (absolute path, with numpy, torch, PIL, fontTools) and a folder with your own `recog.py` for the piece identity check. Scoring only; nothing is shipped. Without them the page says the check is unavailable. |
 | `SVF_MAKER_DEV=1` | Development mode: run `python3 -P maker/server.py` (Windows: the `python.exe` found on `PATH`) from a checkout instead of the frozen sidecar. `SVF_MAKER_DEV_REPO` names the checkout. |
 | `SVF_MAKER_DEVTOOLS=1` | Enables the developer tools and a View > Toggle DevTools item. |
@@ -75,7 +75,7 @@ The page shows a message line under the top bar for anything the server refuses.
 
 ![The yellow message line "PUT /api/jobs/0000000000a3/settings: HTTP 400: batch: dest my/set is not dos, jamo-extra, games/<name> or new/<name>" above the batch settings, where dest is "new..." and the new field holds my/set](../images/maker/dest-refused.png)
 
-*A refused setting: the dest `my/set` is not one of the accepted forms (section 3.4); nothing is saved until it is fixed.*
+*A refused setting: the dest `my/set` is not one of the accepted forms ([section 3.4](using-the-app.md#34-batch-settings-right-of-the-left-column)); nothing is saved until it is fixed.*
 
 A failed step stays in the steps table with its error and the job goes on with the other steps:
 
@@ -129,7 +129,7 @@ your settings:
   (a source), `not a folder` (the output), `the data folder cannot be chosen`, `outside SVF_MAKER_ROOTS`, `the output
   folder must not overlap an input`, `overlaps another input`. Pick the real path instead of a link, and keep the
   output folder apart from the sources.
-- `confirm the DOS Johab layout`: choose the layout of a DOS raw font in its row (section 3.3).
+- `confirm the DOS Johab layout`: choose the layout of a DOS raw font in its row ([section 3.3](using-the-app.md#33-fonts-table-full-width-below-the-settings)).
 
 ## 12. Recovery, desktop integration and uninstall
 

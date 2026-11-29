@@ -224,7 +224,7 @@ IoU 0.994). XP와 지금의 Windows의 굴림 12, 16 px는 음절과 ASCII 모�
 
 그림은 `tools/doc_figures_windows.py`가 그린다. 폰트 경로를 인수로 받아 위의 명령으로 페이스를 만들고, `svfline.py`로 네 줄을
 흰 바탕에 검은 글자, 2배로 그린다. TBM 페이스의 기호 줄은 같은 파일의 기호 블록에서 `mkfont.py`로 구운 두 번째 페이스에서 온다.
-`--check`는 저장소의 그림과 바이트 단위로 비교한다([도구 설명서](../tools.ko.md)):
+`--check`는 저장소의 그림과 바이트 단위로 비교한다([도구 설명서](../tools/extraction.ko.md#toolsdoc_figures_windowspy)):
 
     python3 -I tools/doc_figures_windows.py --bt16 $W31/BT16.TBM --bt20 $W31/BT20.TBM --gulim16 $W95/MINI/GULIM16.TBM \
         --gulim12 $W95/MINI/GULIM12.TBM --win95-gulim $W95/gulim.ttc --xp-gulim $WXP/gulim.ttc --xp-batang $WXP/batang.ttc --check

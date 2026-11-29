@@ -100,7 +100,7 @@ Electron은 실행마다 토큰을 생성하고 `userData` 아래 데이터 폴�
 - 마스크 맞춤 명령줄 실행 기록은 [recipes/outline-fonts.ko.md](recipes/outline-fonts.ko.md#truetype와-opentype-폰트에서-만드는-자모-세트)(방법 2)와 [recipes/desktop-routes.ko.md](recipes/desktop-routes.ko.md#데스크톱-앱과-maker-경로)에 있다. 그것이 maker의 전체 `mask fit` 실행을 검증하지는 않는다.
 - 조각 인식기의 실제 모델은 검증되지 않았으며 통합 테스트는 스텁을 사용한다.
 - 데스크톱 자동 테스트는 대화상자를 스텁으로 바꾸고 GPU를 끈다. 실제 대화상자·파일 관리자·창 관리자·GPU·샌드박스 검증은 별도이다.
-- Windows NSIS·portable 빌드는 `windows-build` 브랜치에서 Actions를 통과했으나 main에 병합되지 않았다. macOS와 오래된 glibc는 미검증이다. [플랫폼 상태](maker-desktop.ko.md#65-windows와-macos-2026-11-27-상태)를 참고한다. 서버 배포용 systemd unit은 제공하지 않는다.
+- Windows x64 NSIS·portable 빌드(`.github/workflows/windows.yml`, `maker/oscompat.py`)는 병합되어 GitHub Actions `windows-latest`를 통과했으나 실제 데스크톱에서는 실행하지 않았다. macOS와 오래된 glibc는 미검증이다. [플랫폼 상태](maker-desktop.ko.md#65-windows와-macos-2026-11-27-상태)를 참고한다. 서버 배포용 systemd unit은 제공하지 않는다.
 
 사용 가능한 테스트와 패키지 검증은 [패키징 안내](maker-desktop.ko.md#5-자동-검증과-기록된-실행)에 있다.
 렌더러 통합은 [C 가이드](c-renderer-guide.ko.md), 구조는 [렌더러 설계](../spec/renderer-design.ko.md),

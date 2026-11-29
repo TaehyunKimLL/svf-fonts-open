@@ -175,7 +175,7 @@ RGB565는 5/6/5비트 채널 값(빨강 0..31, 초록 0..63, 파랑 0..31)에 �
 
 ![한 줄을 MONO_ROW(1 bpp 페이스, 2 bpp 페이스를 임계값 128로), GRAY 2비트, GRAY8, RGB565, XRGB8888 타깃에 그린 결과](images/anti-aliasing/targets.png)
 
-*그림 4. 같은 줄 "SVF 2 bpp 안티앨리어싱 글꼴"(안티앨리어싱 글꼴)을 타깃마다 그린 결과(왼쪽 3배 확대, 오른쪽 실제 크기). 첫 줄은
+*그림 4. 같은 줄 "SVF 2 bpp 안티앨리어싱 글꼴"을 타깃마다 그린 결과(왼쪽 3배 확대, 오른쪽 실제 크기). 첫 줄은
 1 bpp 페이스 NEODG16, 나머지는 컬러/회색 포트의 페이스 PAPLG16 + PAPLG18(2 bpp). 둘째 줄 "2 bpp, 임계값 128"은 같은 2 bpp
 페이스를 MONO에 그려 단계 1이 사라진 결과로, 획이 가늘고 끊긴다. "SSD1327 같은 회색"은 2비트 GRAY 타깃을 가리킨다. 실제 SSD1327 포트는 픽셀당 4비트로 패킹하며
 (`c/ports/pico/disp_ssd1327.c`, `c/ports/esp32/main/disp_ssd1327.c`), 이 행은 coverage 네 단계만 보여 준다.*
@@ -350,7 +350,7 @@ GRAY8, MONO_PAGE, MONO_ROW, RGB565만 노출하며, 24/32비트 캔버스 색은
 ## 6. 관련 문서
 
 - [SVF 형식 명세](../spec/SVF.ko.md): bpp와 셀 배치, 자모 세트의 최댓값 조합.
-- [C 렌더러 가이드](c-renderer-guide.ko.md): 타깃(8장), 스케일링(9장), 한글 조합(10장), 메모리(11장).
+- [C 렌더러 가이드](c-renderer-guide.ko.md): [타깃](c-renderer-guide/drawing-and-targets.ko.md#8-타깃-픽셀-출력-버퍼와-콜백), [스케일링](c-renderer-guide/drawing-and-targets.ko.md#9-스케일링), [한글 조합](c-renderer-guide/hangul-and-memory.ko.md#10-한글-자모-페이스와-음절-조합), [메모리](c-renderer-guide/hangul-and-memory.ko.md#11-메모리-예산).
 - [웹 렌더러 가이드](web-renderer-guide.ko.md): 색상과 RGB565 출력.
 - [조합형과 자모 세트](jamo-sets.ko.md): 조각과 벌, JSET.
 - [레시피](recipes.ko.md): [2 bpp 안티에일리어싱 페이스](recipes/outline-fonts.ko.md#truetypeopentype-폰트에서-2-bpp-안티에일리어싱-페이스-만들기),
@@ -358,7 +358,6 @@ GRAY8, MONO_PAGE, MONO_ROW, RGB565만 노출하며, 24/32비트 캔버스 색은
 - [도구](tools.ko.md): [mkfont.py](tools/face-builders.ko.md#toolsmkfontpy), [jamoaa.py](tools/jamo-builders.ko.md#toolsjamoaapy),
   [svfscale.py](tools/face-transforms.ko.md#toolssvfscalepy), [svfline.py](tools/inspection-and-build.ko.md#toolssvflinepy),
   [doc_figures_aa.py](tools/inspection-and-build.ko.md#toolsdoc_figures_aapy).
-
 - [렌더러 설계](../spec/renderer-design.ko.md): 배치와 스케일링의 동작 모델.
 - [데스크톱 앱](desktop-app.ko.md), [maker 데스크톱](maker-desktop.ko.md): 페이스 생성과 미리보기 비교.
 - [README](../README.ko.md): 문서와 응용 프로그램 진입점.

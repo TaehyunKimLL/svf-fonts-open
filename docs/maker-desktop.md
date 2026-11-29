@@ -3,7 +3,7 @@
 # SVF maker desktop implementation and packaging
 
 SVF maker consists of an Electron shell, a Python HTTP server (sidecar), and a page served by that server.
-It builds a Linux x86_64 AppImage. See the [desktop app](desktop-app.md) for installation and use,
+It packages a Linux x86_64 AppImage locally and a Windows x64 installer/portable executable on GitHub Actions (section 6.5). See the [desktop app](desktop-app.md) for installation and use,
 the [maker guide](../maker/README.md) for the server and HTTP API, and the [capability audit](maker-audit.md)
 for conversion features. The [design](superpowers/specs/2026-11-05-maker-desktop-design.md) and
 [implementation plan](superpowers/plans/2026-11-05-maker-desktop.md) describe the architecture.
@@ -214,7 +214,7 @@ xvfb-run -a -s "-screen 0 1280x1024x24" desktop/node_modules/.bin/electron --no-
 
 ## 6. Support and remaining verification
 
-Packaging in this checkout targets Linux x86_64. Section 6.5 describes the separate Windows branch.
+This checkout builds the Linux x86_64 AppImage locally and the Windows x64 installer and portable executable on GitHub Actions (section 6.5).
 
 ### 6.1. glibc floor
 

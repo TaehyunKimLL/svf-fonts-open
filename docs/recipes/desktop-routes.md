@@ -12,7 +12,7 @@ Up: [Recipes index](../recipes.md) · Related: [Maker desktop](../maker-desktop.
 
 ## Desktop app and maker routes
 
-For the UI workflow, see [Maker desktop](../maker-desktop.md); for render previews, see [Desktop app](../desktop-app.md).
+For the UI workflow and render previews, see [Using the desktop app](../desktop-app/using-the-app.md); for packaging and internals, see [Maker desktop](../maker-desktop.md).
 
 The maker ([maker desktop](../maker-desktop.md), [desktop app](../desktop-app.md), [maker server](../../maker/README.md))
 detects each file's kind (`maker/detect.py`) and offers the routes of `maker/routes.py` for it; every route is a command

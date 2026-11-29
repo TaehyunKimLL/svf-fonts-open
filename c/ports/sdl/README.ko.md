@@ -30,7 +30,7 @@ rBits, gBits, bBits, aBits, rShift, gShift, bShift, aShift)`이다.
 
 ## 자신의 프로그램에서
 
-가장 작은 사용은 서피스 하나, 매핑한 페이스 하나, 호출 하나이다. [docs/c-renderer-guide.ko.md](../../../docs/c-renderer-guide.ko.md) 13.6절에 완전한 SDL3 샘플이 있다
+가장 작은 사용은 서피스 하나, 매핑한 페이스 하나, 호출 하나이다. [C 렌더러 가이드 13.6절](../../../docs/c-renderer-guide/platforms-and-integration.ko.md#136-sdl2와-sdl3)에 완전한 SDL3 샘플이 있다
 (`SDL_LoadFile`, `SDL_CreateSurface(..., SDL_PIXELFORMAT_XRGB8888)`, `SDL_LockSurface`,
 `svf_target_init(&t, SVF_T_XRGB8888, surf->pixels, (size_t)surf->pitch * surf->h, w, h, (uint16_t)surf->pitch)`,
 `svf_draw_utf8`). 여기서 SDL 3.5.0-dev로 빌드하고 실행했다. `c/src/*.c`, `-I c/include`, `$(pkg-config --cflags --libs sdl3)`로 컴파일하며 `-D` 스위치는 없다(호스트

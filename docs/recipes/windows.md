@@ -241,7 +241,7 @@ strikes](bitmap-fonts.md#embedded-bitmap-strikes) (16 px `125,288` bytes, ink 37
 The images are drawn by `tools/doc_figures_windows.py`. It takes the font paths as arguments, builds the faces with the
 commands above and draws the four lines with `svfline.py`, black on white, x2. The symbol line of a TBM face comes from
 a second face baked by `mkfont.py` from the same file's symbol block. `--check` compares with the images in the
-repository byte for byte ([Tool reference](../tools.md)):
+repository byte for byte ([Tool reference](../tools/extraction.md#toolsdoc_figures_windowspy)):
 
     python3 -I tools/doc_figures_windows.py --bt16 $W31/BT16.TBM --bt20 $W31/BT20.TBM --gulim16 $W95/MINI/GULIM16.TBM \
         --gulim12 $W95/MINI/GULIM12.TBM --win95-gulim $W95/gulim.ttc --xp-gulim $WXP/gulim.ttc --xp-batang $WXP/batang.ttc --check

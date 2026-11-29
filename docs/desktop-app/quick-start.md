@@ -10,7 +10,7 @@ Up: [Desktop app index](../desktop-app.md) · Next: [Using the app: window, inpu
 
 There is no download on Linux (x86_64): the app is built from a git checkout of this repository, as below. On Windows
 (x64) take the two `.exe` files the build workflow makes ([Windows (x64)](#windows-x64) below). macOS is not supported yet
-(section 13).
+([section 13](operations-and-troubleshooting.md#13-limits-and-what-has-not-been-verified)).
 
 **You need**
 
@@ -103,7 +103,7 @@ from synthetic and OFL inputs only. The page's labels are in English. Paths are 
 
    *A run in progress: finished faces are drawn at once; the top bar says "running" and offers cancel.*
 
-5. When the job is done, press **open folder**: the faces are in `<output>/svf/<dest>/` (section 6).
+5. When the job is done, press **open folder**: the faces are in `<output>/svf/<dest>/` ([section 6](using-the-app.md#6-what-a-run-writes)).
 
    ![The top bar of a finished job: "done — written to /home/user/svf-shots/sample/out" with the buttons open folder, edit and re-run and delete job; below, the steps table with every step done](../images/maker/done.png)
 
@@ -121,7 +121,7 @@ system `python3`, which must import Pillow and fontTools):
 The shell finds no packaged sidecar, so it starts `python3 -P maker/server.py` from the checkout (data folder
 `~/.config/svf-maker/maker-dev`). `--no-sandbox` is for hosts that deny user namespaces; omit it on hosts where they are available. Logs go to `~/.config/svf-maker/logs/shell.log` (`SVF_MAKER_SHELL_LOG=stderr` also prints them).
 
-**Remove it**: delete the AppImage and `~/.config/svf-maker/` (section 12).
+**Remove it**: delete the AppImage and `~/.config/svf-maker/` ([section 12](operations-and-troubleshooting.md#12-recovery-desktop-integration-and-uninstall)).
 
 ### Windows (x64)
 
@@ -144,11 +144,11 @@ the one you downloaded from the run, then **Run anyway**. The browser may also w
 permission: the installer does not elevate, and the app makes no network connection (Windows Firewall is never asked).
 
 **Use it.** Start "SVF maker" from the Start menu (or the portable file). The window and the steps are the same as on Linux
-(First conversion above; sections 3 to 7). Paths are Windows paths (`C:\Users\you\Fonts`, `\\server\share\fonts`);
+(First conversion above; [sections 3 to 7](using-the-app.md)). Paths are Windows paths (`C:\Users\you\Fonts`, `\\server\share\fonts`);
 a whole drive (`C:\`) cannot be the output folder.
 
 **Where things are.** The app's data is in `%APPDATA%\svf-maker\` (`maker\` holds the jobs, `logs\shell.log` the log;
-section 9). **Remove it**: uninstall (installer) or delete the portable file, then delete `%APPDATA%\svf-maker\` (section 12).
+[section 9](operations-and-troubleshooting.md#9-where-files-live-logs-and-environment-variables)). **Remove it**: uninstall (installer) or delete the portable file, then delete `%APPDATA%\svf-maker\` ([section 12](operations-and-troubleshooting.md#12-recovery-desktop-integration-and-uninstall)).
 
 ## 2. Starting the app
 
@@ -160,13 +160,13 @@ On Linux the package is one file, `svf-maker-<version>.AppImage` (about 133 to 1
 - The AppImage mounts itself with its own statically linked FUSE 3 code; it needs only `fusermount` or `fusermount3` on
   the machine (present on Ubuntu 24.04), not `libfuse.so.2`.
 - The recorded build used glibc 2.39; older glibc versions have not been verified. The required symbol versions depend on the libraries collected on the build host.
-- `/tmp` must allow execution: the image is mounted under `/tmp/.mount_*` (section 12).
+- `/tmp` must allow execution: the image is mounted under `/tmp/.mount_*` ([section 12](operations-and-troubleshooting.md#12-recovery-desktop-integration-and-uninstall)).
 - A graphical session is required. Without `$DISPLAY` the app stops with Electron's "Missing X server" message.
-- The AppImage installs nothing: no menu entry, no icon theme entry. Section 12 says how to add one.
+- The AppImage installs nothing: no menu entry, no icon theme entry. [Section 12](operations-and-troubleshooting.md#12-recovery-desktop-integration-and-uninstall) says how to add one.
 - Only one app per user runs at a time. Starting it again focuses the existing window (and its second process quits
   before it spawns anything). Two servers can never share one data folder (`instance.lock`).
 - On systems where the launcher's user-namespace probe fails the launcher adds `--no-sandbox`, and the
-  renderer runs without Chromium's sandbox (automatically; you need not pass anything); Help > About says so. See section 8.
+  renderer runs without Chromium's sandbox (automatically; you need not pass anything); Help > About says so. See [section 8](operations-and-troubleshooting.md#8-privacy-and-security).
 
 On Windows the package is the installer or the portable `.exe` (Quick start, [Windows (x64)](#windows-x64)). The same
 rules hold: one app per user at a time, one server per data folder. Chromium's renderer sandbox is on there (Help > About

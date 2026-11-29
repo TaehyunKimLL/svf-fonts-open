@@ -86,8 +86,8 @@ RECOG 빌드의 "머리 규칙"은 플래그와 NS(R1 또는 R1', R3 또는 L3),
 
 지원하지 않는 블록 버전은 열기 오류가 아니다. 저장된 글리프(저장된 한글 음절 포함)는 계속 쓸 수 있고, 읽지 못하는 JMAP도 읽을 수
 있는 대체 블록이 있으면 그것을 쓰며, 그렇지 않으면 한글 조합이 비활성화된다. 열 때 `svf_status`를 확인하라
-([C 렌더러 가이드](../c-renderer-guide.ko.md) 10.1). `SVF_SMALL`은 데스크톱에서도 `SVF_JMAP`, `SVF_JMAP_LIST`,
-`SVF_JMAP_RECOG`, `SVF_JSET_BIG`의 **기본값**을 0으로 바꾸므로 JMAP·BIG 페이스를 일반 페이스로 연다(같은 안내서 12장).
+([C 렌더러 가이드 10.1절](../c-renderer-guide/hangul-and-memory.ko.md#101-빌드-설정에-따른-자모-블록-지원-범위)). `SVF_SMALL`은 데스크톱에서도 `SVF_JMAP`, `SVF_JMAP_LIST`,
+`SVF_JMAP_RECOG`, `SVF_JSET_BIG`의 **기본값**을 0으로 바꾸므로 JMAP·BIG 페이스를 일반 페이스로 연다([12장](../c-renderer-guide/hangul-and-memory.ko.md#12-컴파일-타임-스위치-세-가지-레시피)).
 
 ### 7.2 코드 크기
 
@@ -130,7 +130,7 @@ ATmega328P(32 KB)를 넘어 ATmega2560(Mega)에서 40,508바이트로 링크된�
 ### 7.4 스트리밍과 음절 캐시
 
 매핑 페이스(`svf_open_mapped`)는 파일을 제자리에서 읽는다. 플래시나 AVR `PROGMEM`에 둔 글꼴 바이트는 RAM 복사가 필요 없다
-(단, AVR에서 `const` 선언만으로 플래시 전용 배치가 보장되지는 않는다; [C 렌더러 가이드](../c-renderer-guide.ko.md) 11장).
+(단, AVR에서 `const` 선언만으로 플래시 전용 배치가 보장되지는 않는다; [C 렌더러 가이드 11장](../c-renderer-guide/hangul-and-memory.ko.md#11-메모리-예산)).
 스트리밍 페이스(`svf_open_stream`)는 열 때 호출자 버퍼(`svf_stream_tables_size`)에 코드 포인트 표, 메트릭 표, **읽을 수 있는
 JSET 영역 전체**, 글리프 오프셋 표를 한 번에 올린다([c/include/svf.h](../../c/include/svf.h) 229-230행). 따라서 JSET 블록
 크기가 곧 RAM 비용이 되며, 8x4x4 v1(1,101 B)과 v2(272 B), 12 x 12 v1(11,681 B)과 v2(5,324 + alias)의 차이가 그대로 RAM
@@ -195,7 +195,7 @@ sequenceDiagram
 
 출력 픽셀은 캐시 유무와 관계없이 같다. 스트리밍 16x16 페이스에서 `"한글 ab"`를 3/2 배율로 처음 그릴 때 `rd()` 호출 10회가
 발생했고, 캐시 후 다시 그릴 때는 0회였다. 라운드 로빈·선형 탐색 구조이므로 작은 대상에는 수십 칸 규모가 알맞다
-([C 렌더러 가이드](../c-renderer-guide.ko.md) 10.2).
+([C 렌더러 가이드 10.2절](../c-renderer-guide/hangul-and-memory.ko.md#102-조합된-음절-캐시)).
 
 ### 7.5 조합 속도
 
@@ -204,7 +204,7 @@ Pico(RP2040, rp2040js 125 MHz) MONO_PAGE `-Os`에서 버전 1 페이스는 가(2
 [docs/STATUS.md](../STATUS.md) 기준으로 앞은 50 µs 예산을 충족하고, 뒤는 `-Os`에서는 넘지만 `-O2`(47.18 µs)에서 충족한다.
 버전 2 사본은 앞선 2026-10-26 측정에서 같은 빌드의 버전 1 페이스보다 6-10 % 느렸다([5.3절](jset-format.ko.md#53-버전-2의-속도-pico)의
 6,091 / 7,321 사이클). 측정 대상은 공개판에 없는 HGKEY6J(6x2x1)이며 NEODG16G로 다시 재지 않았다([docs/STATUS.md](../STATUS.md)).
-에뮬레이터 측정치이며 실제 하드웨어 XIP 캐시는 모델링하지 않았다([C 렌더러 가이드](../c-renderer-guide.ko.md) 13.5).
+에뮬레이터 측정치이며 실제 하드웨어 XIP 캐시는 모델링하지 않았다([C 렌더러 가이드 13.5절](../c-renderer-guide/platforms-and-integration.ko.md#135-raspberry-pi-pico와-pico-2pico-sdk)).
 
 ### 7.6 Seoul12: 페이스 크기와 펌웨어 크기
 
@@ -215,8 +215,7 @@ Pico(RP2040, rp2040js 125 MHz) MONO_PAGE `-Os`에서 버전 1 페이스는 가(2
 
 ### 7.7 MCU 빌드에서 리더를 켜는 법
 
-- **CMake(Pico SDK, ESP-IDF):** Pico 예제(`c/ports/pico/CMakeLists.txt` 75행; [C 렌더러 가이드](../c-renderer-guide.ko.md)
-  13.5)처럼 대상에 `target_compile_definitions`로 지정한다:
+- **CMake(Pico SDK, ESP-IDF):** Pico 예제(`c/ports/pico/CMakeLists.txt` 75행; [C 렌더러 가이드 13.5절](../c-renderer-guide/platforms-and-integration.ko.md#135-raspberry-pi-pico와-pico-2pico-sdk))처럼 대상에 `target_compile_definitions`로 지정한다:
 
   ```cmake
   target_compile_definitions(app PRIVATE SVF_NO_SCALE SVF_TARGETS=0x02 SVF_JMAP=1)
@@ -224,11 +223,11 @@ Pico(RP2040, rp2040js 125 MHz) MONO_PAGE `-Os`에서 버전 1 페이스는 가(2
 
   `CMAKE_C_FLAGS`는 SDK 컴파일까지 넓게 영향을 주므로 응용과 렌더러 소스를 빌드하는 대상에 한정해 지정한다.
 - **모든 번역 단위에 같은 값:** 라이브러리 소스와 `svf.h`를 include하는 모든 파일에 같은 스위치를 넘긴다
-  ([C 렌더러 가이드](../c-renderer-guide.ko.md) 2장, 12장). 특히 `SVF_JMAP`은 `svf_face` 구조체 배치를 바꾼다.
+  ([C 렌더러 가이드 2장](../c-renderer-guide/getting-started.ko.md#2-라이브러리를-빌드에-넣기), [12장](../c-renderer-guide/hangul-and-memory.ko.md#12-컴파일-타임-스위치-세-가지-레시피)). 특히 `SVF_JMAP`은 `svf_face` 구조체 배치를 바꾼다.
 - **Arduino(`arduino-cli`):** 어셈블러 소스까지 건드리는 `build.extra_flags` 대신 `compiler.c.extra_flags`와
   `compiler.cpp.extra_flags`를 쓴다(`c/ports/arduino/README.md`).
 - **확인:** 연 뒤 `svf_status`에서 `SVF_FACE_JSET_BAD`, `JSET_UNREAD`, `JMAP_BAD`, `JMAP_UNREAD`를 확인하고, 툴체인 기본값은
-  `gcc -dM -E`로 확인한다([C 렌더러 가이드](../c-renderer-guide.ko.md) 12장).
+  `gcc -dM -E`로 확인한다([C 렌더러 가이드 12장](../c-renderer-guide/hangul-and-memory.ko.md#12-컴파일-타임-스위치-세-가지-레시피)).
 
 ## 8. 고르는 법: 메모리 예산별 권장
 

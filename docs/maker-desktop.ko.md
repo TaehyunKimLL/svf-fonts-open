@@ -3,7 +3,7 @@
 # SVF maker 데스크톱 구현과 패키징
 
 SVF maker는 Electron 셸, Python HTTP 서버(사이드카), 서버가 제공하는 웹 페이지로 구성된다.
-Linux x86_64 AppImage를 빌드한다. 설치와 사용법은 [데스크톱 앱](desktop-app.ko.md),
+로컬에서 Linux x86_64 AppImage를, GitHub Actions에서 Windows x64 설치 프로그램·포터블 실행 파일을 패키징한다(6.5절). 설치와 사용법은 [데스크톱 앱](desktop-app.ko.md),
 서버 실행과 HTTP API는 [maker 안내](../maker/README.ko.md), 변환 기능은 [기능 점검](maker-audit.ko.md)을 참고한다.
 [설계](superpowers/specs/2026-11-05-maker-desktop-design.md)와
 [구현 계획](superpowers/plans/2026-11-05-maker-desktop.md)도 있다.
@@ -211,7 +211,7 @@ xvfb-run -a -s "-screen 0 1280x1024x24" desktop/node_modules/.bin/electron --no-
 
 ## 6. 지원 범위와 남은 검증
 
-현재 체크아웃의 패키징은 Linux x86_64를 대상으로 한다. Windows의 별도 브랜치 상태는 6.5절을 참고한다.
+이 체크아웃은 로컬에서 Linux x86_64 AppImage를, GitHub Actions에서 Windows x64 설치 프로그램과 포터블 실행 파일을 빌드한다(6.5절).
 
 ### 6.1. glibc 하한
 

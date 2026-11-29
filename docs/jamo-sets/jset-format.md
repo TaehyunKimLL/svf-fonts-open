@@ -186,7 +186,7 @@ flowchart TD
 ```
 
 In the C renderer, `svf_jamo_pieces(&face, 0xD55C, pieces)` returns 3 with 113, 215 and 239 in `pieces`, and `svf_glyph`
-returns the composed cell ([C renderer guide](../c-renderer-guide.md) chapter 10).
+returns the composed cell ([C renderer guide, section 10](../c-renderer-guide/hangul-and-memory.md#10-hangul-jamo-faces-and-syllable-composition)).
 
 ### 4.4 Is it the same as the precomposed face?
 

@@ -31,7 +31,7 @@ import에서 실패할 때.*
 | --- | --- |
 | "이 TTF를 자모 세트로 바꿔 줘." | `tools/jamoset.py --from-ttf`를 고르고 [도구](tools.ko.md)의 해당 절을 읽어 실행한 뒤 [페이스 점검](recipes.ko.md#페이스-점검)을 돈다 |
 | "`mkfont.py`가 `ModuleNotFoundError: PIL`로 실패해." | 의존성 표로 인터프리터와 패키지를 맞추고 `-P`나 문서가 밝힌 환경을 쓴다. 도구는 고치지 않는다 |
-| "Galmuri11로 2 bpp 페이스를 만들려면 어떤 도구?" | `jamoset.py --bpp 2`를 말하고 [아웃라인 폰트](recipes/outline-fonts.ko.md)의 2 bpp 절로 보낸다 |
+| "Galmuri11로 2 bpp 페이스를 만들려면 어떤 도구?" | `jamoset.py --bpp 2`를 말하고 아웃라인 레시피의 [2 bpp 절](recipes/outline-fonts.ko.md#truetypeopentype-폰트에서-2-bpp-안티에일리어싱-페이스-만들기)로 보낸다 |
 
 **다루지 않는 것.** 도구의 옵션([도구](tools.ko.md)와 `--help`), 입력 종류별 절차([레시피](recipes.ko.md)), 파일
 형식([명세](../spec/SVF.ko.md)).

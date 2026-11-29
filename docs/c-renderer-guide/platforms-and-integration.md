@@ -26,7 +26,7 @@ arduino-cli compile -b arduino:avr:uno c/ports/arduino \
     --build-property "compiler.c.extra_flags=$F" --build-property "compiler.cpp.extra_flags=$F"
 ```
 
-Put generated `face.c` beside the `.ino` and declare its symbols with C linkage as in section 5.3.
+Put generated `face.c` beside the `.ino` and declare its symbols with C linkage as in [section 5.3](getting-started.md#53-c-and-arduino-keep-facec-a-c-file).
 Pass the same flags through `compiler.c.extra_flags` and `compiler.cpp.extra_flags`. Avoid `build.extra_flags` for
 `-include avr/pgmspace.h`: it also reaches assembler sources. AVR `PROGMEM` reads require the `SVF_RD8` override.[2]
 Keep text in RAM or copy it with a function such as `strncpy_P` before drawing.
@@ -77,7 +77,7 @@ Open with `fopen(path, "rb")`, or `O_RDONLY | O_BINARY` for the low-level file A
 
 `svfdemo.c` streams PAPLG16 and PAPLG18 with 16 and 64 cache slots respectively, using 1 KiB blocks.
 Its 320 x 200 GRAY8 screen is 64,000 bytes, copied to VGA mode 13h with a grey palette.
-`svfvesa.c` supports 8, 15, 16, 24 and 32 bpp VBE targets. Use section 4.2 for large streamed faces.
+`svfvesa.c` supports 8, 15, 16, 24 and 32 bpp VBE targets. Use [section 4.2](getting-started.md#42-streamed-the-file-stays-on-disk-an-sd-card-or-the-network) for large streamed faces.
 See the [DOS port](../../c/ports/dos/README.md) for execution details.
 
 ### 13.4 ESP32 (ESP-IDF)
@@ -105,7 +105,7 @@ target_compile_definitions(${COMPONENT_LIB} PUBLIC SVF_NO_SCALE SVF_TARGETS=0x08
 Open flash `const` arrays with `svf_open_mapped`. For a data partition, use `esp_partition_find_first`, then
 `esp_partition_mmap(..., ESP_PARTITION_MMAP_DATA, &ptr, &handle)` and open with the actual file length.
 Call `esp_partition_munmap(handle)` after the face is no longer used. Mount SPIFFS with `esp_vfs_spiffs_register`
-and stream through the stdio callback in section 4.2. Declare `esp_partition` and `spiffs` dependencies when the
+and stream through the stdio callback in [section 4.2](getting-started.md#42-streamed-the-file-stays-on-disk-an-sd-card-or-the-network). Declare `esp_partition` and `spiffs` dependencies when the
 custom component uses those APIs.[5]
 
 The colour profile sends 320 x 24 RGB565 bands (15,360 bytes) to an ILI9341 through `spi_device_polling_transmit`.
@@ -218,8 +218,8 @@ routine. The renderer maps onto both:
 | Open the font at start-up | `svf_open_mapped` (face loaded into memory) or `svf_open_stream` (large faces, low RAM) |
 | Width and height of a string | `svf_measure_utf8` (`width` is the pen's travel, not the ink; height = `ascent + descent`, or the face's `cell_h`) |
 | Draw a string | `svf_draw_utf8` into a target |
-| Draw into the application's own surface | `SVF_T_COVERAGE_CB` with the surface in `ctx` (section 8.2), or the target kind that matches its pixel format |
-| Same string drawn every frame | the syllable cache (section 10.2), and cache your own rendered string bitmap |
+| Draw into the application's own surface | `SVF_T_COVERAGE_CB` with the surface in `ctx` ([section 8.2](drawing-and-targets.md#82-the-callback-target-the-universal-adapter)), or the target kind that matches its pixel format |
+| Same string drawn every frame | the syllable cache ([section 10.2](hangul-and-memory.md#102-the-composed-syllable-cache)), and cache your own rendered string bitmap |
 | Per-glyph advance for your own layout | `svf_metrics_of`, or `svf_measure_utf8` on a single character |
 
 Points that routinely cause trouble:
@@ -241,7 +241,7 @@ Points that routinely cause trouble:
    outside it and does not read glyphs for cells wholly outside.
 8. **Validate user-supplied faces.** `svf_open_*` is built to reject hostile files (it is fuzz-tested), but never build
    with `-DSVF_JSET_TRUSTED=1` for faces that do not come from your own build.
-9. **Same switches everywhere** (section 2).
+9. **Same switches everywhere** ([section 2](getting-started.md#2-getting-the-library-into-your-build)).
 
 A wrapper can hold the face, chain, scratch and syllable cache, with `width(str)`
 and `draw(str, x, y_top)` methods calling `svf_measure_utf8` and `svf_draw_utf8`.
@@ -252,7 +252,7 @@ and `draw(str, x, y_top)` methods calling `svf_measure_utf8` and `svf_draw_utf8`
   [tools/test_c_renderer.py](../../tools/test_c_renderer.py) shows how to drive and compare both renderers.
 - **The gate.** `make -C c check` runs the unit programs under sanitizers, verifies that no object references `malloc`,
   `calloc`, `realloc` or `free`, and runs the Python comparison.
-- **Your own checks.** A tiny program that draws a known string into a `SVF_T_GRAY8` buffer and prints it (section 3) is
+- **Your own checks.** A tiny program that draws a known string into a `SVF_T_GRAY8` buffer and prints it ([section 3](getting-started.md#3-a-complete-first-program)) is
   the fastest way to see a layout problem. Compile your tests with `-fsanitize=address,undefined`.
 - **Faces.** To see what a face file holds, run `c/build/svfdump FACE info` (header values, layout units, and the status
   bits `jset_bad`, `jset_unread`, `jmap_bad`, `jmap_unread`; `svfdump FACE has U+AC00 U+D55C` says whether each code
@@ -267,7 +267,7 @@ and `draw(str, x, y_top)` methods calling `svf_measure_utf8` and `svf_draw_utf8`
 | `svf_open_mapped` returns `SVF_E_MAGIC` | not an SVFN file, or the file was read in text mode or truncated | open in binary mode; compare the length |
 | `SVF_E_VERSION` | a version 2 file | convert with `tools/svf2to3.py` |
 | `SVF_E_LAYOUT` | the build was compiled with `-DSVF_LAYOUTS=...` and the face uses another layout | write the face with the profile the build reads, or widen `SVF_LAYOUTS` |
-| Hangul draws nothing but Latin works | the face is plain: check `svf_status` for `SVF_FACE_JSET_BAD`, `JSET_UNREAD`, `JMAP_BAD`, `JMAP_UNREAD` | build with the readers the face needs (section 10.1) or rewrite the face |
+| Hangul draws nothing but Latin works | the face is plain: check `svf_status` for `SVF_FACE_JSET_BAD`, `JSET_UNREAD`, `JMAP_BAD`, `JMAP_UNREAD` | build with the readers the face needs ([section 10.1](hangul-and-memory.md#101-what-your-build-reads)) or rewrite the face |
 | Hangul draws as missing-glyph spacing | no face in the chain has the code point | `svf_has(face, cp)`; add a face, set `missing_advance` |
 | `svf_draw_utf8` returns `SVF_E_NOMEM` | scratch smaller than `svf_chain_scratch_bytes` (recompute after changing scale or faces) | enlarge scratch |
 | `SVF_E_ARG` from `svf_target_init` | kind not in `SVF_TARGETS`, `buf_len < rows * stride`, stride too small, or w/h 0 | check each; for GRAY set `gray_bits` after init |
@@ -275,11 +275,11 @@ and `draw(str, x, y_top)` methods calling `svf_measure_utf8` and `svf_draw_utf8`
 | Text is missing on an `INDEXED8` target | the background index is not below the ink ramp (max rule) | renumber the palette |
 | Colour text has a halo | `bg565`/`bg888` is not the real background | set the true background, or use the callback target |
 | Glyphs one row too high or low | passed the top row instead of the baseline | `y_baseline = top + ascent` |
-| `svf_open_mapped` returns `SVF_E_MAGIC` on an AVR build, the face being a `PROGMEM` array | the library was built without `-DSVF_RD8(p)=pgm_read_byte(p)`, so it reads flash addresses as RAM | build every library source with `-include avr/pgmspace.h '-DSVF_RD8(p)=pgm_read_byte(p)'` (section 5.1) |
-| The face array eats RAM, or the link overflows RAM | the array was made with `xxd -i` (not `const`, so `.data`) | generate it with `c/bench/mkface.py` (section 5); check `size` shows the face under text, not data |
-| Hangul draws nothing after adding `-DSVF_SMALL` | `SVF_SMALL` turns the defaults of `SVF_JMAP`, `SVF_JMAP_LIST`, `SVF_JMAP_RECOG` and `SVF_JSET_BIG` off: a version 3 or BIG face opens plain (`JSET_BAD`; `JMAP_UNREAD` only with `-DSVF_JMAP_RECOG=1`) | add `-DSVF_JMAP=1 -DSVF_JSET_BIG=1`, or write the face in a form the build reads (section 10.1, section 12) |
-| Only some Hangul syllables draw, the rest are missing | the face's JMAP is SPARSE or LIST with no fallback block: it composes only the syllables it lists | `svf_has(face, cp)` per syllable; rebuild the face with a fallback or a dense table (section 10) |
-| Text ends cut off at the right of the buffer | the buffer was sized from `e.width`, the pen's travel, but the last glyph's ink reaches past it | `e.width + svf_cell_w(face)` (section 3) |
+| `svf_open_mapped` returns `SVF_E_MAGIC` on an AVR build, the face being a `PROGMEM` array | the library was built without `-DSVF_RD8(p)=pgm_read_byte(p)`, so it reads flash addresses as RAM | build every library source with `-include avr/pgmspace.h '-DSVF_RD8(p)=pgm_read_byte(p)'` ([section 5.1](getting-started.md#51-where-the-array-goes-per-platform)) |
+| The face array eats RAM, or the link overflows RAM | the array was made with `xxd -i` (not `const`, so `.data`) | generate it with `c/bench/mkface.py` ([section 5](getting-started.md#5-embedding-a-face)); check `size` shows the face under text, not data |
+| Hangul draws nothing after adding `-DSVF_SMALL` | `SVF_SMALL` turns the defaults of `SVF_JMAP`, `SVF_JMAP_LIST`, `SVF_JMAP_RECOG` and `SVF_JSET_BIG` off: a version 3 or BIG face opens plain (`JSET_BAD`; `JMAP_UNREAD` only with `-DSVF_JMAP_RECOG=1`) | add `-DSVF_JMAP=1 -DSVF_JSET_BIG=1`, or write the face in a form the build reads ([section 10.1](hangul-and-memory.md#101-what-your-build-reads), [section 12](hangul-and-memory.md#12-compile-time-switches-three-recipes)) |
+| Only some Hangul syllables draw, the rest are missing | the face's JMAP is SPARSE or LIST with no fallback block: it composes only the syllables it lists | `svf_has(face, cp)` per syllable; rebuild the face with a fallback or a dense table ([section 10](hangul-and-memory.md#10-hangul-jamo-faces-and-syllable-composition)) |
+| Text ends cut off at the right of the buffer | the buffer was sized from `e.width`, the pen's travel, but the last glyph's ink reaches past it | `e.width + svf_cell_w(face)` ([section 3](getting-started.md#3-a-complete-first-program)) |
 | Crashes or garbage after upgrading | translation units built with different `-D` switches (`SVF_JMAP` changes `svf_face`) | rebuild everything with one flag set |
 | `SVF_E_IO` on a streamed face | the read callback returned a short or negative count | return exactly `len` bytes or a negative value; check the file position logic |
 

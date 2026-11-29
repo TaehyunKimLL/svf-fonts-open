@@ -161,7 +161,7 @@ KS X 1001 음절 2,350자를 파일 자신의 완성형 음절과 같은 24x24 �
 *같은 `$KMYZN24.FNT`의 완성형 음절 2,350자(같은 영문과 기호), 2배: 위 자모 세트와 비교*
 
 그림은 `tools/doc_figures_hbios.py --disk "$HB"`가 위의 명령으로 페이스를 만들어 그린다(`--check`로 저장소의 그림과 바이트 단위 비교,
-[도구 설명서](../tools.ko.md)).
+[도구 설명서](../tools/extraction.ko.md#toolsdoc_figures_hbiospy)).
 
 <a id="hwp-1x와-2x-폰트"></a>
 

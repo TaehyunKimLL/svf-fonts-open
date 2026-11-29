@@ -12,7 +12,7 @@ maker의 경로(데스크톱 앱과 서버): maker가 어떤 종류의 파일에
 
 ## 데스크톱 앱과 maker 경로
 
-UI 작업 순서는 [maker 데스크톱](../maker-desktop.ko.md), 렌더 미리보기는 [데스크톱 앱](../desktop-app.ko.md)을 참고한다.
+UI 작업 순서와 렌더 미리보기는 [데스크톱 앱 사용법](../desktop-app/using-the-app.ko.md), 패키징과 내부 구조는 [maker 데스크톱](../maker-desktop.ko.md)을 참고한다.
 
 maker(`maker/`, [desktop-app.md](../desktop-app.ko.md)의 데스크톱 앱, [maker/README.md](../../maker/README.ko.md)의 서버)는 각 파일의 종류를
 감지하고(`maker/detect.py`) 그 종류에 `maker/routes.py`의 경로를 제공한다. 모든 경로는 레시피 문서의 도구들로 이루어진 명령줄이다. 실행하면 출력

@@ -420,7 +420,7 @@ Per-syllable IoU on the non-KS sample `똠 뷁 쀍 햏 펲 꺆 놔둬`:
 
 ## 7. Related documents
 
-- [Jamo splitting](jamo-split.md): fitting methods, identity gates, v2 evaluation and weaknesses (section 7.8).
+- [Jamo splitting](jamo-split.md): fitting methods, identity gates, v2 evaluation and weaknesses ([section 7.8](jamo-split/learned-split.md#78-availability)).
 - [Jamo sets](jamo-sets.md): johab encoding, set systems, JSET v1/v2/BIG/JMAP/LIST.
 - [Choosing the number of sets](recipes/sets.md): byte/IoU curves and size-vs-accuracy trade-offs.
-- [Tools](tools.md): full reference for `jamohybrid.py`, `jamoset.py`, `mkfont.py`, `svfline.py` and `doc_figures_jamoguide.py`.
+- [Tools](tools.md): full reference for [`jamohybrid.py`](tools/jamo-hybrid-and-patch.md#toolsjamohybridpy), [`jamoset.py`](tools/jamo-builders.md#toolsjamosetpy), [`mkfont.py`](tools/face-builders.md#toolsmkfontpy), [`svfline.py`](tools/inspection-and-build.md#toolssvflinepy) and [`doc_figures_jamoguide.py`](tools/inspection-and-build.md#toolsdoc_figures_jamoguidepy).

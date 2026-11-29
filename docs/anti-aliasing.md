@@ -279,8 +279,8 @@ default hinting) and its 8-bit coverage quantised by the formula above (Figure 1
 `--fit-cell` and `--clip-cell` (see [tools](tools/face-builders.md#toolsmkfontpy)). `--bpp 8` stores coverage as is; 1 bpp cuts coverage at 128, or
 with `--mono-hint` uses FreeType's monochrome renderer and the font's hinting.
 
-**Jamo sets: `jamoset.py --from-ttf --bpp 2`.** [jamoaa.py](../tools/jamoaa.py) reads the outlines with fontTools and
-flattens curves into line segments and
+**Jamo sets: `jamoset.py --from-ttf --bpp 2`.** [jamoaa.py](../tools/jamoaa.py) reads the outlines with fontTools,
+flattens curves into line segments, and
 rasterises their signed areas without hinting. Coverage is an approximation to the original curved outlines;
 it can also differ from the geometric union where contours overlap (`render_coverage` in `jamoaa.py`). The regions of a 1 bpp fit assign each contour to
 the initial, medial or final; each piece's levels are the per-pixel median over the syllables that use it, then refined
@@ -389,7 +389,7 @@ comparing the 2 bpp face with a 1 bpp `--mono-hint` face of a hinted font on the
 ## 6. Related documents
 
 - [SVF format specification](../spec/SVF.md): bpp and cell layout, the maximum rule of jamo sets.
-- [C renderer guide](c-renderer-guide.md): targets (section 8), scaling (9), Hangul composition (10), memory (11).
+- [C renderer guide](c-renderer-guide.md): [targets](c-renderer-guide/drawing-and-targets.md#8-targets-where-the-pixels-go), [scaling](c-renderer-guide/drawing-and-targets.md#9-scaling), [Hangul composition](c-renderer-guide/hangul-and-memory.md#10-hangul-jamo-faces-and-syllable-composition), [memory](c-renderer-guide/hangul-and-memory.md#11-memory-budget).
 - [Web renderer guide](web-renderer-guide.md): colours and RGB565 output.
 - [Johab and jamo sets](jamo-sets.md): pieces, sets, JSET.
 - [Recipes](recipes.md): [2 bpp anti-aliased faces](recipes/outline-fonts.md#2-bpp-anti-aliased-faces-from-a-truetypeopentype-font),
@@ -397,7 +397,6 @@ comparing the 2 bpp face with a 1 bpp `--mono-hint` face of a hinted font on the
 - [Tools](tools.md): [mkfont.py](tools/face-builders.md#toolsmkfontpy), [jamoaa.py](tools/jamo-builders.md#toolsjamoaapy),
   [svfscale.py](tools/face-transforms.md#toolssvfscalepy), [svfline.py](tools/inspection-and-build.md#toolssvflinepy),
   [doc_figures_aa.py](tools/inspection-and-build.md#toolsdoc_figures_aapy).
-
 - [Renderer design](../spec/renderer-design.md): layout and scaling model.
 - [Desktop app](desktop-app.md), [maker desktop](maker-desktop.md): create faces and compare previews.
 - [README](../README.md): document and application entry points.

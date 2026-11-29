@@ -30,18 +30,18 @@ faces: array bytes use `mcu-strict` output; stream tables use the original file 
 | `NGOTB15` | 16x16, 2 | precomposed (2,446 glyphs) | 178,352 | 64 | 39,148 | no | yes | yes | yes |
 | `GBATB47` | 46x54, 2 | precomposed (2,446 glyphs) | 1,162,764 | 648 | 39,148 | no | no | yes | needs a bigger partition |
 
-- **Hangul.** The jamo-set faces in the table compose pieces; coverage depends on the composition block (section 10).
+- **Hangul.** The jamo-set faces in the table compose pieces; coverage depends on the composition block ([section 10](hangul-and-memory.md#10-hangul-jamo-faces-and-syllable-composition)).
   A precomposed face stores a glyph per supported syllable. The arrays above make NEODG16 about 8.24 times the size
   of NEODG16A. For a small device, choose a jamo face that supports the required syllables.
 - **Uno.** The ATmega328P provides 2 KiB SRAM.[3] The table assumes faces embedded in flash. Check final code,
-  face, globals and stack together; use the AVR flash reads and build switches in section 13.1.
+  face, globals and stack together; use the AVR flash reads and build switches in [section 13.1](platforms-and-integration.md#131-arduino-uno-and-other-arduino-cores).
 - **CH582.** The port's `link.ld` allocates 448 KiB flash and 32 KiB RAM. Include code and data copied from flash as well as the face.
 - **Pico.** The Pico board has 2 MiB flash and Pico 2 has 4 MiB.[6] These face sizes fit that capacity, but check the entire image.
 - **ESP32.** Embedded capacity depends on the partition table. The table assumes a 1 MiB app partition;
-  GBATB47 alone exceeds it. Use a larger app partition or a separate data partition (section 13.4).[5]
+  GBATB47 alone exceeds it. Use a larger app partition or a separate data partition ([section 13.4](platforms-and-integration.md#134-esp32-esp-idf)).[5]
 - **Streaming** (a file on SD, SPIFFS or disk) needs RAM for the tables (the column above, for the shipped file) plus
   an optional block cache; the Uno cannot (`NEODG16G` alone needs 5,129 bytes of tables, and the Uno build leaves the reader out).
-- **RAM** for drawing is small: scratch is one cell for an unscaled mapped face (`Cell bytes`, section 11) plus your frame buffer; scaling and streaming can need more scratch (sections 9 and 11).
+- **RAM** for drawing is small: scratch is one cell for an unscaled mapped face (`Cell bytes`, [section 11](hangul-and-memory.md#11-memory-budget)) plus your frame buffer; scaling and streaming can need more scratch (sections 9 and 11).
 
 ## 7. Lines of text: chains, metrics, measuring
 
@@ -135,7 +135,7 @@ Run the complete chain example as `./chain svf/dos/NEODG16A.SVF svf/dos/PAPLG16.
 `svf_measure_utf8(&chain, s, len, &e)` gives `e.width`, `e.ascent`, `e.descent` using exactly the layout rules of the
 draw, without reading any glyph (so it is cheap, and a streamed face does no I/O). Use it for centring, right-aligning,
 word wrap and for sizing the buffer you draw into. `e.width` is the pen's **travel**, not the extent of the ink: the
-last cell can reach past it (up to a cell width), so add `svf_cell_w(face)` when you size a buffer (section 3). Words and lines are yours: the library draws one line at a time and
+last cell can reach past it (up to a cell width), so add `svf_cell_w(face)` when you size a buffer ([section 3](getting-started.md#3-a-complete-first-program)). Words and lines are yours: the library draws one line at a time and
 knows nothing about wrapping.
 
 ## 8. Targets: where the pixels go

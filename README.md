@@ -56,18 +56,19 @@ Mac) to SVF, by input kind.
 
 | Path | What |
 | --- | --- |
-| `spec/SVF.md` | the SVFN v3 format (header, layout bytes, tables, glyph records, profiles, jamo sets JSET v1/v2, BIG, JMAP and LIST, per-glyph dy; v1 and v2 retired) |
-| `docs/STATUS.md` | development status: components, implementation history, features, sizes, speeds, limitations and checks |
-| `docs/tools.md` | every tool: its purpose, inputs, outputs and options, and the gaps that remain; the recipes are in `docs/recipes.md` and `docs/recipes/` |
-| `docs/desktop-app.md` | the SVF maker desktop app: Quick start (build from a checkout, first conversion), how to use it, messages, recovery and uninstall, privacy and security, limits |
-| `docs/c-renderer-guide.md` | integration guide for the C renderer: build, open faces, draw lines, targets, scaling, Hangul, memory, troubleshooting |
+| [spec/SVF.md](spec/SVF.md) | the SVFN v3 format (header, layout bytes, tables, glyph records, profiles, jamo sets JSET v1/v2, BIG, JMAP and LIST, per-glyph dy; v1 and v2 retired) |
+| [docs/STATUS.md](docs/STATUS.md) | development status: components, implementation history, features, sizes, speeds, limitations and checks |
+| [docs/tools.md](docs/tools.md), `docs/tools/` | command reference index plus seven per-topic pages (`face-builders`, `face-transforms`, `jamo-builders`, `jamo-hybrid-and-patch`, `inspection-and-build`, `extraction`, `legacy-readers`), and tool limits; conversion recipes are in `docs/recipes.md` and `docs/recipes/` |
+| [docs/desktop-app.md](docs/desktop-app.md), `docs/desktop-app/` | SVF maker desktop app user guide index plus three parts (`quick-start`, `using-the-app`, `operations-and-troubleshooting`) |
+| [docs/maker-desktop.md](docs/maker-desktop.md) | desktop maker implementation, packaging, third-party notices, automated checks and platform status |
+| [docs/maker-audit.md](docs/maker-audit.md), `docs/maker-audit/` | maker capability audit index (current summary) plus two historical record pages (`capability-records`, `closing-evidence`) |
+| [docs/c-renderer-guide.md](docs/c-renderer-guide.md), `docs/c-renderer-guide/` | C renderer integration guide index plus four parts (`getting-started`, `drawing-and-targets`, `hangul-and-memory`, `platforms-and-integration`) |
 | [docs/web-renderer-guide.md](docs/web-renderer-guide.md) | web renderer guide: emsdk build, WASM loading, canvas and Node examples, colours, measurement, memory, picker API |
-| `docs/jamo-sets.md` | johab (조합형) explained: the character set, the font technique and its set systems (8x4x4 and others), SVF's JSET v1/v2/BIG/JMAP/LIST with a worked example, and the constraints on MCUs |
-| `docs/jamo-split.md` | jamo splitting (자모 분리): fitting a jamo set to a precomposed font (layouts, the 1 bpp and 2 bpp fits, vector fit, Mac residual transfer, LIST), results by kind of source, known weaknesses with numbers, the history of attempts, and a decision flow (figures from `tools/doc_figures_split.py`) |
-| `docs/jamo-split-guide.md` | hands-on guide to jamo splitting: three OFL font walkthroughs (Neo Dunggeunmo 16, NanumGothic 12/16 px, Galmuri11 12 px) with copy-pasteable commands, measured tables, sample images and piece breakdowns (figures from `tools/doc_figures_jamoguide.py`) |
-| `docs/anti-aliasing.md` | anti-aliasing: coverage, gamma, no subpixel rendering; 1/2/8 bpp and the 2 bpp levels; level-to-colour rules of each target; maximum (not OR) in 2 bpp jamo sets; making AA faces from outlines and by downscaling; memory, speed and choice of bpp (figures from `tools/doc_figures_aa.py`) |
-| `docs/recipes.md` | the recipes index: a quick start by input kind (outline, bitmap, DOS raw, ROMs, classic Mac, existing SVF), checking a face, the KS X 1001 and encoding reference, and the list of the recipe documents |
-| `docs/recipes/` | one recipe document per kind of source (outline fonts, bitmap fonts, DOS-era fonts, fonts inside programs, 86Box / MSX / MAME ROMs, OS/2, classic Mac, existing SVF and SVF to TTF), each recipe re-run with its numbers; choosing the number of sets; the maker's route table (route to command line); how each face of `svf/` is made |
+| [docs/jamo-sets.md](docs/jamo-sets.md), `docs/jamo-sets/` | johab (조합형) index plus five parts (`character-set`, `sets-and-systems`, `jset-format`, `jmap-and-list`, `mcu-and-choosing`) |
+| [docs/jamo-split.md](docs/jamo-split.md), `docs/jamo-split/` | jamo splitting (자모 분리) index plus four parts (`fitting`, `sets-and-cases`, `limits-and-lessons`, `learned-split`; figures from `tools/doc_figures_split.py`) |
+| [docs/jamo-split-guide.md](docs/jamo-split-guide.md) | hands-on guide to jamo splitting: three OFL font walkthroughs (Neo Dunggeunmo 16, NanumGothic 12/16 px, Galmuri11 12 px) with copy-pasteable commands, measured tables, sample images and piece breakdowns (figures from `tools/doc_figures_jamoguide.py`) |
+| [docs/anti-aliasing.md](docs/anti-aliasing.md) | anti-aliasing: coverage, gamma, no subpixel rendering; 1/2/8 bpp and the 2 bpp levels; level-to-colour rules of each target; maximum (not OR) in 2 bpp jamo sets; making AA faces from outlines and by downscaling; memory, speed and choice of bpp (figures from `tools/doc_figures_aa.py`) |
+| [docs/recipes.md](docs/recipes.md), `docs/recipes/` | recipes index (quick start by input kind, face checks, KS X 1001 and encoding reference) plus per-source recipe documents, choosing set counts, maker routes and how each face of `svf/` is made |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | design documents and implementation plans for each feature |
 | `svf/dos/` | precomposed and jamo-set faces (first made for the ScummVM Korean maps), with their licence `.TXT` files |
 | `svf/jamo-extra/` | extra jamo-set faces from composite-glyph fonts (`FACES.TSV`) |

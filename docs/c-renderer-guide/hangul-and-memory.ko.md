@@ -165,21 +165,21 @@ for (unsigned k = 0; k < 3; ++k) {
 |---|---|
 | `svf_face` | `sizeof(svf_face)`: `SVF_JMAP`이 켜진 64비트 호스트에서 96바이트(끄면 80바이트, MCU에서는 더 작음. 실제 크기는 ABI별로 `sizeof`로 확인) |
 | `svf_chain`, `svf_target` | 각각 수십 바이트 |
-| 스크래치 | `svf_chain_scratch_bytes(&chain)`: 셀 하나(`svf_cell_bytes`), 블록 캐시 없는 스트리밍 페이스는 두 배. 스케일링 시에는 **셀의 두 배 + 스케일된 셀**(9절) |
+| 스크래치 | `svf_chain_scratch_bytes(&chain)`: 셀 하나(`svf_cell_bytes`), 블록 캐시 없는 스트리밍 페이스는 두 배. 스케일링 시에는 **셀의 두 배 + 스케일된 셀**([9절](drawing-and-targets.ko.md#9-스케일링)) |
 | 스트리밍 페이스 | 테이블용 `svf_stream_tables_size(...)`, 선택적 블록 캐시용 `slots * (block_size + 8)` |
 | 음절 캐시 | `slots * (8 + 가장 큰 셀 바이트 수)` |
 | 타깃 버퍼 | `rows * stride`(콜백 타깃은 0) |
-| 매핑된 페이스 | 파일 자체, RAM 또는 플래시(플래시에 배치한 `const` 배열이나 PROGMEM 페이스는 RAM 사본 없음, 5절) |
+| 매핑된 페이스 | 파일 자체, RAM 또는 플래시(플래시에 배치한 `const` 배열이나 PROGMEM 페이스는 RAM 사본 없음, [5절](getting-started.ko.md#5-페이스-내장하기)) |
 | 스택 | 스케일러 자체 프레임: 기본 빠른 스케일러 기준 AVR 약 610바이트, Cortex-M0+ 약 680바이트 |
 
 참고로 16x16 1 bpp 셀은 32바이트, 24x24 2 bpp 셀은 144바이트다.
 
 ## 12. 컴파일 타임 스위치: 세 가지 레시피
 
-스위치는 **모든** 소스 파일에 동일하게 주는 `-D` 플래그다(2절). 데스크톱 환경에서는 거의 지정할 일이 없다. 대표적인 구성 레시피 세 가지는 다음과 같다.
+스위치는 **모든** 소스 파일에 동일하게 주는 `-D` 플래그다([2절](getting-started.ko.md#2-라이브러리를-빌드에-넣기)). 데스크톱 환경에서는 거의 지정할 일이 없다. 대표적인 구성 레시피 세 가지는 다음과 같다.
 
 - **데스크톱, DOS, WASM, SDL, ScummVM급 애플리케이션: 스위치 없음.** 모든 기능이 기본으로 켜져 있다.
-- **디스플레이 하나인 소형 MCU:** `-DSVF_NO_SCALE -DSVF_NO_STREAM -DSVF_TARGETS=<타깃 비트 하나> -DSVF_JSET_V2=0 -DSVF_LAYOUTS=SVF_LAYOUT_MCU_STRICT`를 지정하고, 이에 맞는 프로파일로 페이스를 준비한다(`tools/jamoset.py`의 `mcu-strict`. 배포된 페이스는 이미 이 레이아웃을 쓰며 `c/bench/mkface.py --profile mcu-strict`로 오프셋을 줄일 수 있다, 5절). Arduino Uno 포트가 바로 이 구성을 사용한다([c/ports/arduino/README.ko.md](../../c/ports/arduino/README.ko.md) 참고).
+- **디스플레이 하나인 소형 MCU:** `-DSVF_NO_SCALE -DSVF_NO_STREAM -DSVF_TARGETS=<타깃 비트 하나> -DSVF_JSET_V2=0 -DSVF_LAYOUTS=SVF_LAYOUT_MCU_STRICT`를 지정하고, 이에 맞는 프로파일로 페이스를 준비한다(`tools/jamoset.py`의 `mcu-strict`. 배포된 페이스는 이미 이 레이아웃을 쓰며 `c/bench/mkface.py --profile mcu-strict`로 오프셋을 줄일 수 있다, [5절](getting-started.ko.md#5-페이스-내장하기)). Arduino Uno 포트가 바로 이 구성을 사용한다([c/ports/arduino/README.ko.md](../../c/ports/arduino/README.ko.md) 참고).
 - **모든 CPU에서 최소 코드 크기:** `-DSVF_SMALL`을 정의하면 속도 최적화 경로(워드 병합, GRAY8 룩업 테이블, 빠른 스케일러, 니블 popcount 테이블)가 꺼진다. 픽셀 출력은 같고 실행 속도만 느려진다. **단, 지원하는 자모 블록 범위도 함께 바뀐다.** `SVF_JMAP`, `SVF_JMAP_LIST`, `SVF_JMAP_RECOG`, `SVF_JSET_BIG`의 *기본값*이 0으로 바뀌기 때문이다(기본 데스크톱·DOS·WASM 빌드에서는 1). 따라서 데스크톱·DOS·WASM에서도 `SVF_SMALL`로 빌드하면 버전 3(JMAP, LIST) 자모 블록과 BIG 확장 한도를 읽지 못한다. 이 기능이 필요한 페이스는 `SVF_FACE_JSET_BAD`가 켜진(`SVF_FACE_JMAP_UNREAD`는 `-DSVF_JMAP_RECOG=1`일 때만) **일반 페이스**로 열려 한글을 그리지 않는다. 필요하다면 `-DSVF_JMAP=1 -DSVF_JSET_BIG=1`을 함께 지정한다(`SVF_JMAP_LIST`는 `SVF_JMAP`을 따른다).
 
 툴체인별 기본값이 정리된 전체 스위치 표는 [c/README.ko.md](../../c/README.ko.md)의 "컴파일 시점 스위치"에, 구성별 바이너리 크기는 `c/cross/SIZES.md`에 있다.

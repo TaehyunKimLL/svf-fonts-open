@@ -130,7 +130,7 @@ coverage·bpp별 출력과 비용은 [안티앨리어싱](anti-aliasing.ko.md)�
 
 ### 4.3. 데스크톱 앱
 
-- Windows NSIS·portable 빌드는 `windows-build` 브랜치에서 Actions를 통과했으나 main에는 아직 병합되지 않았다. macOS는 빌드하지 않았다. [플랫폼 상태](maker-desktop.ko.md#65-windows와-macos-2026-11-27-상태)를 참고한다. Linux glibc 2.39보다 오래된 환경은 미검증이다.
+- Windows x64 NSIS·portable 빌드(`.github/workflows/windows.yml`, `maker/oscompat.py`)는 병합되어 GitHub Actions `windows-latest`를 통과했으나 실제 데스크톱에서는 실행하지 않았다. macOS는 빌드하지 않았다. [플랫폼 상태](maker-desktop.ko.md#65-windows와-macos-2026-11-27-상태)를 참고한다. Linux glibc 2.39보다 오래된 환경은 미검증이다.
 - Ubuntu 24.04.5에서 FUSE 마운트와 Xvfb 창 실행 기록은 있다. 실제 창 관리자·GPU·네이티브 대화상자·파일 관리자·샌드박스는 별도 검증이 필요하다.
 - 자동 테스트는 대화상자를 스텁으로 바꾸고 GPU를 끈다. 실제 입력 파일 테스트는 사용자 사본을 가리키는 환경 변수가 필요하다.
 - AppImage는 비트 단위 재현성을 보장하지 않고 자동 업데이트도 없다. LGPL 대응 소스 보관은 공개 릴리스 점검 조건이다.

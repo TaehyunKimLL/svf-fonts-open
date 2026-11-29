@@ -26,7 +26,7 @@ Run `SVFDEMO.EXE` in a directory holding `svf/dos/PAPLG16.SVF` and `svf/dos/PAPL
 
 Streamed or mapped: this program streams its faces so a large face does not need its size in RAM. A program with RAM to spare can
 instead read the face file whole (`open` with `O_BINARY`, `lseek`, `malloc`, `read`) and call `svf_open_mapped` on the buffer, which it
-must keep; [docs/c-renderer-guide.md](../../../docs/c-renderer-guide.md) section 13.3 has that code.
+must keep; [C renderer guide section 13.3](../../../docs/c-renderer-guide/platforms-and-integration.md#133-dos-djgpp) has that code.
 
 `c/cross/build-all.sh --ports` builds it (whole program, nothing stubbed). `screenshot.png` is the screen of a run in
 DOSBox-X 2026.08.31 (headless, xvfb-run), made by

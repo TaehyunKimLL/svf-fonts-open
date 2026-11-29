@@ -30,8 +30,8 @@ never a silent conversion).
 
 ## In your own program
 
-The smallest use is a surface, a mapped face and one call; [docs/c-renderer-guide.md](../../../docs/c-renderer-guide.md) section
-13.6 has a complete SDL3 sample (`SDL_LoadFile`, `SDL_CreateSurface(..., SDL_PIXELFORMAT_XRGB8888)`, `SDL_LockSurface`,
+The smallest use is a surface, a mapped face and one call; [C renderer guide section 13.6](../../../docs/c-renderer-guide/platforms-and-integration.md#136-sdl2-and-sdl3)
+has a complete SDL3 sample (`SDL_LoadFile`, `SDL_CreateSurface(..., SDL_PIXELFORMAT_XRGB8888)`, `SDL_LockSurface`,
 `svf_target_init(&t, SVF_T_XRGB8888, surf->pixels, (size_t)surf->pitch * surf->h, w, h, (uint16_t)surf->pitch)`,
 `svf_draw_utf8`), built and run here against SDL 3.5.0-dev. Compile it with `c/src/*.c`, `-I c/include` and
 `$(pkg-config --cflags --libs sdl3)`; no `-D` switches (the host defaults are the full set). The 32-bit kind is memory order B, G,

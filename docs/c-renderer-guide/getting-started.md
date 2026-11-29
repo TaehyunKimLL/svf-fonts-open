@@ -34,7 +34,7 @@ build (`__EMSCRIPTEN__`) you need no switches: the defaults are the full feature
 scaling, every jamo block version). You set switches there only to *remove* things. **Any other target gets the
 small-device defaults**: an MCU, bare metal, or a compiler that defines none of those macros reads no version 3 (JMAP,
 LIST) jamo block and no BIG limits, so a face that needs them opens plain; set what you need explicitly (`-DSVF_JMAP=1`
-and the others of section 12). `-DSVF_SMALL` has the same effect on a desktop (section 12).
+and the others of [section 12](hangul-and-memory.md#12-compile-time-switches-three-recipes)). `-DSVF_SMALL` has the same effect on a desktop ([section 12](hangul-and-memory.md#12-compile-time-switches-three-recipes)).
 
 ### 2.1 Setting options in CMake and Makefiles
 
@@ -58,7 +58,7 @@ cmake --build /tmp/svf-cmake
 make -C c O=/tmp/svf-make lib CFLAGS='-O2 -DSVF_JMAP=1 -DSVF_JMAP_LIST=1'
 ```
 
-In a custom Makefile, apply the same `CPPFLAGS` to the application and all five C sources. The supplied `c/Makefile` accepts definitions through `CFLAGS`. For Arduino use the port build script or global extra flags; for ESP-IDF set definitions on `${COMPONENT_LIB}`. With the Pico SDK, use `target_compile_definitions` on the application target separately from SDK initialization; do not overwrite `CMAKE_C_FLAGS`. Section 13 gives each port’s commands.
+In a custom Makefile, apply the same `CPPFLAGS` to the application and all five C sources. The supplied `c/Makefile` accepts definitions through `CFLAGS`. For Arduino use the port build script or global extra flags; for ESP-IDF set definitions on `${COMPONENT_LIB}`. With the Pico SDK, use `target_compile_definitions` on the application target separately from SDK initialization; do not overwrite `CMAKE_C_FLAGS`. [Section 13](platforms-and-integration.md#13-platforms) gives each port’s commands.
 
 ## 3. A complete first program
 
@@ -281,7 +281,7 @@ vertical offset of a glyph.
 `svf_status(f)` is easy to miss and important: a face can open successfully and still carry **status bits** saying what
 was dropped, for example `SVF_FACE_JSET_BAD` (the jamo block failed validation: the face is plain and will not compose
 Hangul) or `SVF_FACE_JSET_UNREAD` (a version 1 or 2 header is valid but its reader is absent). A Hangul face whose
-status is non-zero is the first thing to check when syllables do not appear (section 16).
+status is non-zero is the first thing to check when syllables do not appear ([section 16](platforms-and-integration.md#16-troubleshooting)).
 
 An open can return `SVF_OK` with these status bits. Stored glyphs can still be drawn, so check `svf_has` for
 characters the application needs and log both the error code and status for diagnostics.
@@ -329,15 +329,15 @@ On AVR the array has `PROGMEM`; its alignment follows the selected layout.
 |---|---|---|
 | AVR (Arduino Uno) | `PROGMEM` flash | build the library with `-include avr/pgmspace.h '-DSVF_RD8(p)=pgm_read_byte(p)'`. Without `SVF_RD8` the library reads flash addresses as RAM and `svf_open_mapped` returns `SVF_E_MAGIC`. The text passed to `svf_draw_utf8` is read with plain loads: keep it in RAM (copy a `PROGMEM` string with `strncpy_P` first) |
 | Other Arduino cores (ARM, ESP32, RP2040) | `const` array in flash | flash is memory-mapped, so no `SVF_RD8` override and no `PROGMEM` (`mkface` adds it on `__AVR__` only) |
-| ESP32 (ESP-IDF) | `const` array (`.rodata` in flash), **or** a data partition mapped with `esp_partition_mmap`, **or** a file on SPIFFS streamed | the partition keeps the face out of the app image and its size; SPIFFS + `svf_open_stream` keeps it out of the address space too (section 13.4) |
-| Raspberry Pi Pico / Pico 2 | `const` array in flash, executed in place (XIP) | the faces are read through the XIP cache: a first touch of a block is a flash read (section 13.5) |
+| ESP32 (ESP-IDF) | `const` array (`.rodata` in flash), **or** a data partition mapped with `esp_partition_mmap`, **or** a file on SPIFFS streamed | the partition keeps the face out of the app image and its size; SPIFFS + `svf_open_stream` keeps it out of the address space too ([section 13.4](platforms-and-integration.md#134-esp32-esp-idf)) |
+| Raspberry Pi Pico / Pico 2 | `const` array in flash, executed in place (XIP) | the faces are read through the XIP cache: a first touch of a block is a flash read ([section 13.5](platforms-and-integration.md#135-raspberry-pi-pico-and-pico-2-pico-sdk)) |
 | CH582 | `const` array in CodeFlash | the linker places `.rodata` in flash; no RAM copy |
 | DOS, SDL, desktop, WASM | a file read into memory (`fread`, `SDL_LoadFile`, a JavaScript `Uint8Array` copied into the module), or `mmap`ed | or streamed from the file (section 4.2); the buffer must outlive the face |
 
 ### 5.2 After opening: check the face
 
 `svf_open_mapped` tells you the file is valid, not that this build can compose its Hangul. Check both, once, at start-up
-(this is `text_cb.c`; it compiles on the host, for Cortex-M0+ and, with the Uno flags of section 13.1 but `-DSVF_TARGETS=0x10` (this example draws through the callback kind; `0x02` would make `text_init` return -3), for AVR):
+(this is `text_cb.c`; it compiles on the host, for Cortex-M0+ and, with the Uno flags of [section 13.1](platforms-and-integration.md#131-arduino-uno-and-other-arduino-cores) but `-DSVF_TARGETS=0x10` (this example draws through the callback kind; `0x02` would make `text_init` return -3), for AVR):
 
 ```c
 /* text_cb.c - draw UTF-8 with a face embedded by c/bench/mkface.py through your own pixel routine. */

@@ -101,7 +101,7 @@ A directly launched server forwards `SOURCE_DATE_EPOCH` to tools; the desktop sh
 - Command-line mask-fit runs are recorded in [recipes/outline-fonts.md](recipes/outline-fonts.md#jamo-sets-from-truetype-and-opentype-fonts) (way 2) and [recipes/desktop-routes.md](recipes/desktop-routes.md#desktop-app-and-maker-routes); these do not establish an end-to-end maker `mask fit` run.
 - A real piece-recognition model is unverified; integration tests use a stub.
 - Desktop automation stubs dialogs and disables the GPU. Real dialogs, file-manager integration, a window manager, GPU and sandbox need separate checks.
-- Windows NSIS/portable builds passed Actions on `windows-build`, which is not merged into main. macOS and older glibc remain unverified; see [platform status](maker-desktop.md#65-windows-and-macos-status-on-2026-11-27). No server-deployment systemd unit is supplied.
+- Windows x64 NSIS/portable builds are merged (`.github/workflows/windows.yml`, `maker/oscompat.py`) and passed GitHub Actions `windows-latest`, but have not been run on a human desktop. macOS and older glibc remain unverified; see [platform status](maker-desktop.md#65-windows-and-macos-status-on-2026-11-27). No server-deployment systemd unit is supplied.
 
 See [packaging](maker-desktop.md#5-automated-checks-and-recorded-runs) for tests and package verification,
 the [C guide](c-renderer-guide.md) for integration, the [renderer design](../spec/renderer-design.md) for architecture,

@@ -24,7 +24,7 @@
 
 스트리밍인가 매핑인가: 이 프로그램은 큰 페이스가 자기 크기만큼의 RAM을 요구하지 않도록 페이스를 스트리밍한다. RAM에 여유가 있는 프로그램은 대신 페이스 파일을 통째로
 읽고(`O_BINARY`로 `open`, `lseek`, `malloc`, `read`) 그 버퍼에 `svf_open_mapped`를 호출할 수 있다. 버퍼는 계속 보관해야 한다.
-그 코드는 [docs/c-renderer-guide.ko.md](../../../docs/c-renderer-guide.ko.md) 13.3절에 있다.
+그 코드는 [C 렌더러 가이드 13.3절](../../../docs/c-renderer-guide/platforms-and-integration.ko.md#133-dosdjgpp)에 있다.
 
 `c/cross/build-all.sh --ports`가 이를 빌드한다(프로그램 전체, 스텁 없음). `screenshot.png`는 DOSBox-X 2026.08.31(헤드리스,
 xvfb-run)에서 실행한 화면이며, 다음으로 만든다.

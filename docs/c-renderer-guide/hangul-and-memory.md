@@ -176,25 +176,25 @@ All memory is yours. Add up:
 |---|---|
 | `svf_face` | `sizeof(svf_face)`: 96 bytes on a 64-bit host with `SVF_JMAP` (80 without; smaller on MCUs; use `sizeof` for the actual ABI) |
 | `svf_chain`, `svf_target` | a few tens of bytes each |
-| Scratch | `svf_chain_scratch_bytes(&chain)`: one cell (`svf_cell_bytes`), twice that for a streamed face without a block cache; when scaling, **twice the cell plus the scaled cell** (section 9) |
+| Scratch | `svf_chain_scratch_bytes(&chain)`: one cell (`svf_cell_bytes`), twice that for a streamed face without a block cache; when scaling, **twice the cell plus the scaled cell** ([section 9](drawing-and-targets.md#9-scaling)) |
 | Streamed face | `svf_stream_tables_size(...)` for the tables, plus `slots * (block_size + 8)` for the optional cache |
 | Syllable cache | `slots * (8 + largest cell bytes)` |
 | Target buffer | `rows * stride` (or none for the callback kind) |
-| Mapped face | the file itself, in RAM or flash (a flash-resident `const` array or PROGMEM face needs no RAM copy, section 5) |
+| Mapped face | the file itself, in RAM or flash (a flash-resident `const` array or PROGMEM face needs no RAM copy, [section 5](getting-started.md#5-embedding-a-face)) |
 | Stack | the scaler's own frame: about 610 bytes on AVR, 680 on Cortex-M0+ with the default fast scaler |
 
 A 16x16 1 bpp cell is 32 bytes; a 24x24 2 bpp cell is 144 bytes.
 
 ## 12. Compile-time switches: three recipes
 
-Switches are `-D` flags given to **every** source (section 2). You almost never need them on a desktop. The ones that
+Switches are `-D` flags given to **every** source ([section 2](getting-started.md#2-getting-the-library-into-your-build)). You almost never need them on a desktop. The ones that
 matter for choosing a recipe:
 
 - **Desktop, DOS, WASM, SDL, ScummVM-class applications: no switches.** Everything is on.
 - **A small MCU with one display:** `-DSVF_NO_SCALE -DSVF_NO_STREAM -DSVF_TARGETS=<one kind's bit> -DSVF_JSET_V2=0
   -DSVF_LAYOUTS=SVF_LAYOUT_MCU_STRICT`, and write faces with the matching profile (`tools/jamoset.py`
   `mcu-strict`; the shipped faces already have that layout, `c/bench/mkface.py --profile mcu-strict` shrinks their
-  offsets, section 5). The Arduino Uno build uses exactly this: see [c/ports/arduino/README.md](../../c/ports/arduino/README.md).
+  offsets, [section 5](getting-started.md#5-embedding-a-face)). The Arduino Uno build uses exactly this: see [c/ports/arduino/README.md](../../c/ports/arduino/README.md).
 - **Smallest code on any CPU:** `-DSVF_SMALL` turns off the speed-oriented fast paths (word merge, the GRAY8 table, the
   fast scaler, the nibble popcount table); pixels are identical, only speed is lost. **It also changes what the build
   reads**: it flips the *defaults* of `SVF_JMAP`, `SVF_JMAP_LIST`, `SVF_JMAP_RECOG` and `SVF_JSET_BIG` to 0 (they are 1 in
