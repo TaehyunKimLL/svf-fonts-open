@@ -960,6 +960,8 @@ class TestProvenance(unittest.TestCase):
     def test_v2_still_selectable(self):
         """The v2 weights load in the same format, are not the shipped default, and are not the same file."""
         import jamonet
+        if np is None:
+            self.skipTest("numpy not installed")
         if not os.path.exists(MODEL_V2):
             self.skipTest("no v2 weights")
         m = jamonet.Model(MODEL_V2)
