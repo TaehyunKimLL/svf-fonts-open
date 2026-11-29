@@ -20,6 +20,8 @@
 8. [PC 밖의 한글: 클래식 Mac, X Window·유닉스, OS/2](#8-pc-밖의-한글-클래식-mac-x-window유닉스-os2)
 9. [참고 문헌](#9-참고-문헌)
 
+이어지는 문서: [아웃라인 폰트와 한글](hangul-encodings/outline-fonts.ko.md) (PostScript Type 1·OCF·CID, HWP `.HFT`, TrueType 내장 비트맵·합성 글리프, OpenType 한글 셰이핑).
+
 ---
 
 ## 1. SBCS와 DBCS
@@ -360,4 +362,4 @@ Apple은 클래식 매킨토시에서 **HangulTalk**(1988년 System 4.1용 Hangu
 
 ---
 
-다음: [조합형과 자모 세트](jamo-sets.ko.md) · [레시피 색인](recipes.ko.md) · [프로젝트 안내](../README.ko.md)
+다음: [아웃라인 폰트와 한글](hangul-encodings/outline-fonts.ko.md) · [조합형과 자모 세트](jamo-sets.ko.md) · [레시피 색인](recipes.ko.md) · [프로젝트 안내](../README.ko.md)

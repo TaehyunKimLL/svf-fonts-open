@@ -20,6 +20,8 @@ and why Korean fonts split historically into precomposed tables (완성형) and 
 8. [Beyond the PC: Classic Mac, X Window / Unix and OS/2](#8-beyond-the-pc-classic-mac-x-window--unix-and-os2)
 9. [References](#9-references)
 
+Companion page: [Outline fonts and Hangul](hangul-encodings/outline-fonts.md) (PostScript Type 1 / OCF / CID, HWP `.HFT`, TrueType embedded bitmaps & composites, OpenType Hangul shaping).
+
 ---
 
 ## 1. SBCS and DBCS
@@ -388,4 +390,4 @@ Unicode / UTF-8 with client-side FreeType rendering [30][31]:
 
 ---
 
-Next: [Johab and jamo sets](jamo-sets.md) · [Recipes index](recipes.md) · [Project overview](../README.md)
+Next: [Outline fonts and Hangul](hangul-encodings/outline-fonts.md) · [Johab and jamo sets](jamo-sets.md) · [Recipes index](recipes.md) · [Project overview](../README.md)
