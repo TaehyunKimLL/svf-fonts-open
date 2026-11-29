@@ -35,7 +35,7 @@ Mac) to SVF, by input kind.
 
 - [Tools](docs/tools.md) — command reference for font conversion and inspection.
 - [Recipes](docs/recipes.md) — conversion workflows for outlines, bitmaps, DOS, ROM/MAME, OS/2, HWP, TTF jamo and existing SVF faces.
-- [Agent skills](skills/) — procedures for agents: Hangul and SVF basics, using the tools, choosing the recipe for a source, writing the docs.
+- [Agent skills](docs/skills.md) — the instruction files in `skills/`: what each covers with example prompts, how to load them in Claude Code and other agents, and the checks that keep them current.
 
 ### 2.4. C renderer and applications
 
@@ -76,6 +76,7 @@ Mac) to SVF, by input kind.
 | `maker/` | the SVF maker: an HTTP server that runs the tools to convert uploaded or locally selected fonts into faces (`maker/server.py`) |
 | `desktop/` | the SVF maker desktop app: an Electron shell around the maker and the build of its Linux AppImage (`docs/desktop-app.md`, `docs/maker-desktop.md`) |
 | `web/` | the WASM font picker page, its face index and tests ([web/README.md](web/README.md)) |
+| `skills/` | agent skills for coding agents: the four `SKILL.md` files, their [README](skills/README.md) and [docs/skills.md](docs/skills.md) |
 | `tools/` | font tools and their tests (`python3 -m unittest discover -s tools -p 'test_*.py'`); the SVF maker's tests: `python3 -m unittest discover -s maker/test -p 'test_*.py'`; `facecheck.py` checks faces against a manifest and maps; `macfbit3.py`, `macfbit_svf.py` and `macsfnt.py` convert classic Mac fonts the user supplies (no such font is distributed) |
 | `tools/build/` | `build_faces.py` and its recipe table `faces.tsv`: rebuild the faces of `svf/` from the fonts in `ttf/` and compare |
 | `manifest/` | the sha256 baseline of every face (`facecheck.py verify`) |
