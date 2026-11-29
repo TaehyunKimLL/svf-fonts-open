@@ -103,6 +103,7 @@ per vowel for the medial and per tail class for the final
 
 ## Where to go next
 
+- Start with SBCS/DBCS, KS X 1001, CP949, Johab and platform history: [`docs/hangul-encodings.md`](../../docs/hangul-encodings.md).
 - A hands-on walkthrough with three OFL fonts: [`docs/jamo-split-guide.md`](../../docs/jamo-split-guide.md).
 - The fit case by case and what fits poorly: [`docs/jamo-split.md`](../../docs/jamo-split.md).
 - The character set and the set systems in full: [`docs/jamo-sets.md`](../../docs/jamo-sets.md).

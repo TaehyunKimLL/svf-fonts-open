@@ -2,7 +2,7 @@
 
 # Recipes: OS/2 Korean fonts (완성형)
 
-The OS/2 Korean System DBCS fonts (`$korZN16.FNT`, `$korZN24.FNT`; 완성형): decoding the 94 x 94 table, a precomposed face, and a jamo set fitted to it.
+The OS/2 Korean System DBCS fonts (`$korZN16.FNT`, `$korZN24.FNT`; 완성형): decoding the 94 x 94 table, a precomposed face, and a jamo set fitted to it. For how DBCS and KS X 1001's 94 × 94 grid work, read [Hangul encodings](../hangul-encodings.md) first.
 
 **Before you start.** Commands run from the project root with `$OUT` set as in the [index](../recipes.md); every face ends with the checks of [Checking a face](../recipes.md#checking-a-face). The fonts are proprietary and supplied separately. `$OUT/ks.txt` is written as in [Fonts inside programs and drivers](programs-and-drivers.md#the-prompt).
 

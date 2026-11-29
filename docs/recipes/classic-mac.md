@@ -6,7 +6,7 @@ Convert HangulTalk 1.0 `fbit`, HangulTalk 7.1.x type-3 `fbit`, and System 7.5.3�
 
 **Before you start.** Run commands from the project root with `$OUT` set as in the [index](../recipes.md). Source fonts are proprietary and supplied separately. Every face ends with the checks of [Checking a face](../recipes.md#checking-a-face): `measure`, `line`, `fontmetrics.py`, `svf2to3.py --check` and `facecheck.py`. The check lines below use its sample line `안녕하세요 ABC 123`.
 
-Up: [Recipes index](../recipes.md) · Related: [Outline fonts](outline-fonts.md), [Choosing the number of sets (벌 수)](sets.md), [Jamo sets](../jamo-sets.md).
+Up: [Recipes index](../recipes.md) · Related: [Hangul encodings (Classic Mac)](../hangul-encodings.md#81-classic-mac-os-hangultalk-worldscript-and-mackorean), [Outline fonts](outline-fonts.md), [Choosing the number of sets (벌 수)](sets.md), [Jamo sets](../jamo-sets.md).
 
 <a id="classic-mac-font-inventory"></a>
 

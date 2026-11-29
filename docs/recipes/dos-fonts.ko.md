@@ -2,7 +2,7 @@
 
 # 레시피: DOS 시대 원시 폰트
 
-DOS 시대 한글 프로그램의 원시 폰트 파일: 자모 조각 폰트(8x4x4 `HANGUL.FNT`, san, 도깨비, Kyrandia 등), HWP 1.x/2.x와 HWP 3.0 폰트, KS X 1001 원시 덤프(코드 순서의 음절 2,350자나 94 x 94 표).
+DOS 시대 한글 프로그램의 원시 폰트 파일: 자모 조각 폰트(8x4x4 `HANGUL.FNT`, san, 도깨비, Kyrandia 등), HWP 1.x/2.x와 HWP 3.0 폰트, KS X 1001 원시 덤프(코드 순서의 음절 2,350자나 94 x 94 표). 이 배치의 바탕이 되는 DBCS·KS X 1001·조합형 배경은 [한글 인코딩 입문](../hangul-encodings.ko.md)을 먼저 읽는다.
 
 **시작 전에.** 명령은 [색인](../recipes.ko.md)에서처럼 `$OUT`을 정하고 프로젝트 루트에서 실행한다. 모든 페이스는 [페이스 점검](../recipes.ko.md#페이스-점검)의 점검으로 끝난다. 독점 폰트의 원본 파일은 따로 마련한다. 자기 파일이 아니라 프로그램 안에 든 폰트는 [프로그램과 드라이버 안의 폰트](programs-and-drivers.ko.md)에 있다.
 
@@ -77,6 +77,8 @@ GOTHIC16.FNT(레이블 "844, 844-ihnm". 두 레이아웃의 크기가 같다)는
 <a id="ibm-pc-dos-한글-hbios-v30"></a>
 
 ### IBM PC DOS 한글 (HBIOS V3.0)
+
+SBCS·DBCS, KS X 1001 격자와 8x4x4 자모 조각 저장의 배경은 [한글 인코딩 입문](../hangul-encodings.ko.md#5-옛-폰트가-글리프를-저장하는-방식)에 있다.
 
 한국IBM의 HBIOS V3.0 디스크(1994년판, 파일 날짜 1998)는 한글 BIOS(`HBIOS.EXE`)와 폰트 파일을 따로 둔다. 폰트 파일에는 헤더가
 없고, 드라이버가 설정 파일 `DOSK.INI`의 키(`SBCS0816`, `SBCS1224`, `DBCS1616`, `DBCS2424`, `SPHJ1616`, `SPHJ2424`, `FONTPATH`)로

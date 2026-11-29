@@ -6,7 +6,7 @@ The Korean bitmap fonts of X Window and Unix (1987-2004) to SVF faces: the Daewo
 
 **Before you start.** Commands run from the project root with `$OUT` set as in the [index](../recipes.md); every face ends with the checks of [Checking a face](../recipes.md#checking-a-face). `$SRC` is the folder where the archives below were unpacked, each in its own folder; the files are data, read with `python3 -I` and never run. The generic KS C 5601 BDF/PCF route (one font, then a fitted jamo set) is in [KS C 5601 BDF and PCF](bitmap-fonts.md#ks-c-5601-bdf-and-pcf).
 
-Up: [Recipes index](../recipes.md) · Related: [Bitmap fonts](bitmap-fonts.md), [DOS-era raw fonts](dos-fonts.md), [Jamo sets](../jamo-sets.md), [Tool reference](../tools.md).
+Up: [Recipes index](../recipes.md) · Related: [Hangul encodings (X Window and Unix)](../hangul-encodings.md#82-x-window-and-unix), [Bitmap fonts](bitmap-fonts.md), [DOS-era raw fonts](dos-fonts.md), [Jamo sets](../jamo-sets.md), [Tool reference](../tools.md).
 
 <a id="korean-fonts-from-x-window-and-unix"></a>
 

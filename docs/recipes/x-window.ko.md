@@ -6,7 +6,7 @@ X 윈도와 유닉스의 한글 비트맵 폰트(1987-2004)에서 SVF 페이스�
 
 **시작 전에.** 명령은 [색인](../recipes.ko.md)에서처럼 `$OUT`을 정하고 프로젝트 루트에서 실행한다. 모든 페이스는 [페이스 점검](../recipes.ko.md#페이스-점검)의 점검으로 끝난다. `$SRC`는 아래 압축 파일을 저마다 다른 폴더에 푼 곳이다. 파일은 데이터로만 `python3 -I`로 읽고 실행하지 않는다. KS C 5601 BDF/PCF의 일반 경로(폰트 하나, 그다음 맞춘 자모 세트)는 [KS C 5601 BDF와 PCF](bitmap-fonts.ko.md#ks-c-5601-bdf와-pcf)에 있다.
 
-위로: [레시피 색인](../recipes.ko.md) · 관련 문서: [비트맵 폰트](bitmap-fonts.ko.md), [DOS 시대 원시 폰트](dos-fonts.ko.md), [자모 세트](../jamo-sets.ko.md), [도구 설명서](../tools.ko.md).
+위로: [레시피 색인](../recipes.ko.md) · 관련 문서: [한글 인코딩 입문 (X Window와 유닉스)](../hangul-encodings.ko.md#82-x-window와-유닉스), [비트맵 폰트](bitmap-fonts.ko.md), [DOS 시대 원시 폰트](dos-fonts.ko.md), [자모 세트](../jamo-sets.ko.md), [도구 설명서](../tools.ko.md).
 
 <a id="x-윈도와-유닉스의-한글-폰트"></a>
 

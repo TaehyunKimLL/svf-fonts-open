@@ -2,7 +2,7 @@
 
 # 레시피: OS/2 한글 폰트(완성형)
 
-OS/2 한글 System DBCS 폰트(`$korZN16.FNT`, `$korZN24.FNT`; 완성형): 94 x 94 표의 해독, 완성형 페이스, 그리고 거기에 맞춘 자모 세트.
+OS/2 한글 System DBCS 폰트(`$korZN16.FNT`, `$korZN24.FNT`; 완성형): 94 x 94 표의 해독, 완성형 페이스, 그리고 거기에 맞춘 자모 세트. DBCS와 KS X 1001 94 × 94 격자의 원리는 [한글 인코딩 입문](../hangul-encodings.ko.md)을 먼저 읽는다.
 
 **시작 전에.** 명령은 [색인](../recipes.ko.md)에서처럼 `$OUT`을 정하고 프로젝트 루트에서 실행한다. 모든 페이스는 [페이스 점검](../recipes.ko.md#페이스-점검)의 점검으로 끝난다. 폰트는 독점 파일이라 따로 마련한다. `$OUT/ks.txt`는 [프로그램과 드라이버 안의 폰트](programs-and-drivers.ko.md#프롬프트)에서처럼 쓴다.
 

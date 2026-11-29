@@ -2,6 +2,10 @@
 
 # Johab: the character set, the font technique, and SVF's jamo sets
 
+**Read first:** [Hangul encodings](hangul-encodings.md) introduces SBCS vs DBCS, the KS X 1001 94 × 94 grid, CP949,
+Johab bit fields, legacy font storage, and the pre-standard history. This guide picks up from there and focuses on
+johab as a character set and as SVF's jamo-set format.
+
 "Johab" (조합형, "composed form") has two related meanings. As a **character set (encoding)**, a syllable code packs the
 numbers of its initial, medial and final. As a **font technique**, a font stores positional jamo pieces in a few sets
 (벌) and overlays the chosen pieces to draw each syllable. The two are independent: Korean MS-DOS 6.22's font file holds
@@ -31,6 +35,7 @@ On this page: [Reference files](#9-reference-files) · [References](#references)
 
 | File | What |
 |---|---|
+| [docs/hangul-encodings.md](hangul-encodings.md) | read-first primer: SBCS/DBCS, KS X 1001 grid, CP949, Johab bit fields, legacy font storage and history |
 | [spec/SVF.md](../spec/SVF.md) "Jamo-set fonts", "JSET block version 2", "Version 3" | the format itself |
 | [c/include/svf.h](../c/include/svf.h), [c/src/svf_jamo.c](../c/src/svf_jamo.c) | the C readers, switches, status bits |
 | [c/README.md](../c/README.md) "Jamo sets: what each build reads" | the build matrix |

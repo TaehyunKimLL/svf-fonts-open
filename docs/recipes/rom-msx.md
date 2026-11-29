@@ -2,7 +2,7 @@
 
 # Recipes: Korean MSX fonts (MSX2 and MSX1)
 
-The Hangul fonts of Korean MSX machines (Daewoo, Goldstar): the MSX2 Daewoo jamo-set font in the SUB-ROM (exact), the CPC-400S 256 KB precomposed font ROM, and the MSX1 BIOS jamo cells laid out as the machine does, found with the openMSX harvest; coding-agent prompts first, then the commands by hand.
+The Hangul fonts of Korean MSX machines (Daewoo, Goldstar): the MSX2 Daewoo jamo-set font in the SUB-ROM (exact), the CPC-400S 256 KB precomposed font ROM, and the MSX1 BIOS jamo cells laid out as the machine does, found with the openMSX harvest; coding-agent prompts first, then the commands by hand. For DBCS, Johab and Korean MSX encoding history, read [Hangul encodings](../hangul-encodings.md#73-korean-msx-machines-daewoo-iqcpc-goldstar-fc-samsung-spc-800) first.
 
 **Before you start.** Commands run from the project root with `$OUT` set as in the [index](../recipes.md); every face ends with the checks of [Checking a face](../recipes.md#checking-a-face). The ROMs are proprietary and supplied separately; the MSX1 harvest needs openMSX. The method is the one of [Fonts inside programs and drivers](programs-and-drivers.md), which also writes `$OUT/ks.txt`.
 

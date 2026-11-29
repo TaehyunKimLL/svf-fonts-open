@@ -26,6 +26,7 @@ Mac) to SVF, by input kind.
 
 ### 2.2. Fonts and formats
 
+- [Hangul encodings](docs/hangul-encodings.md) — **read first**: SBCS vs DBCS, KS X 1001's 94 × 94 grid, CP949, Johab bit fields, how legacy fonts store glyphs, East Asian DBCS comparison, and pre-standard / non-PC history.
 - [Johab and jamo sets](docs/jamo-sets.md) — Hangul encodings, jamo-set rules and SVF JSET worked examples.
 - [Jamo splitting](docs/jamo-split.md) — making a jamo set from a precomposed font: the fit, case by case, what fits poorly, what earlier attempts taught.
 - [Hands-on guide to jamo splitting](docs/jamo-split-guide.md) — step-by-step walkthrough with three OFL fonts, commands, measured outputs and piece sheets.
@@ -64,6 +65,7 @@ Mac) to SVF, by input kind.
 | [docs/maker-audit.md](docs/maker-audit.md), `docs/maker-audit/` | maker capability audit index (current summary) plus two historical record pages (`capability-records`, `closing-evidence`) |
 | [docs/c-renderer-guide.md](docs/c-renderer-guide.md), `docs/c-renderer-guide/` | C renderer integration guide index plus four parts (`getting-started`, `drawing-and-targets`, `hangul-and-memory`, `platforms-and-integration`) |
 | [docs/web-renderer-guide.md](docs/web-renderer-guide.md) | web renderer guide: emsdk build, WASM loading, canvas and Node examples, colours, measurement, memory, picker API |
+| [docs/hangul-encodings.md](docs/hangul-encodings.md) | Hangul encodings primer (**read first**): SBCS vs DBCS, KS X 1001 94 × 94 grid, CP949, Johab bit fields, legacy font storage, East Asian DBCS comparison, 8-bit/PC/Mac/X11/OS/2 history |
 | [docs/jamo-sets.md](docs/jamo-sets.md), `docs/jamo-sets/` | johab (조합형) index plus five parts (`character-set`, `sets-and-systems`, `jset-format`, `jmap-and-list`, `mcu-and-choosing`) |
 | [docs/jamo-split.md](docs/jamo-split.md), `docs/jamo-split/` | jamo splitting (자모 분리) index plus four parts (`fitting`, `sets-and-cases`, `limits-and-lessons`, `learned-split`; figures from `tools/doc_figures_split.py`) |
 | [docs/jamo-split-guide.md](docs/jamo-split-guide.md) | hands-on guide to jamo splitting: three OFL font walkthroughs (Neo Dunggeunmo 16, NanumGothic 12/16 px, Galmuri11 12 px) with copy-pasteable commands, measured tables, sample images and piece breakdowns (figures from `tools/doc_figures_jamoguide.py`) |

@@ -2,7 +2,7 @@
 
 # Recipes: DOS-era raw fonts
 
-Raw font files of DOS-era Korean programs: jamo-piece fonts (8x4x4 `HANGUL.FNT`, san, Dokkaebi, Kyrandia and others), the HWP 1.x/2.x and HWP 3.0 fonts, and KS X 1001 raw dumps (2,350 syllables in code order, or a 94 x 94 table).
+Raw font files of DOS-era Korean programs: jamo-piece fonts (8x4x4 `HANGUL.FNT`, san, Dokkaebi, Kyrandia and others), the HWP 1.x/2.x and HWP 3.0 fonts, and KS X 1001 raw dumps (2,350 syllables in code order, or a 94 x 94 table). For the DBCS, KS X 1001 and Johab background behind these layouts, read [Hangul encodings](../hangul-encodings.md) first.
 
 **Before you start.** Commands run from the project root with `$OUT` set as in the [index](../recipes.md); every face ends with the checks of [Checking a face](../recipes.md#checking-a-face). Source files of proprietary fonts are supplied separately. A font kept inside a program rather than in a file of its own is in [Fonts inside programs and drivers](programs-and-drivers.md).
 
@@ -79,6 +79,8 @@ the desktop app pairs a 40 or 48 px face with the English font of its own height
 <a id="ibm-pc-dos-한글-hbios-v30"></a>
 
 ### IBM PC DOS 한글 (HBIOS V3.0)
+
+Background on SBCS vs DBCS, KS X 1001 grids and 8x4x4 jamo piece storage is in [Hangul encodings](../hangul-encodings.md#5-how-old-fonts-store-glyphs).
 
 The IBM Korea HBIOS V3.0 disk (1994 release, files dated 1998) keeps the Hangul BIOS (`HBIOS.EXE`) and its fonts in
 separate files. The font files have no header; the driver reads their paths from the keys of its configuration file

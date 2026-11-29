@@ -176,6 +176,8 @@ KS X 1001 (formerly KS C 5601) has 2,350 precomposed Hangul syllables (rows 0xB0
 
 ### Encodings
 
+For the full background on SBCS/DBCS, KS X 1001's 94 × 94 grid, CP949 and Johab bit fields, read [Hangul encodings](hangul-encodings.md) first.
+
 EUC-KR / wansung byte pair = GL code + 0x8080 (`가` = B0A1 = GL 3021); Python: `bytes((0xB0,0xA1)).decode("euc_kr")`.
 Johab (Python `johab` codec): a 16-bit code `1 iiiii mmmmm fffff` with fill values (initial 2 = ㄱ, medial 3 =
 ㅏ, final 1 = none), `가` = 8861; `bytes((0x88,0x61)).decode("johab")`. Unicode syllable = 0xAC00 + (initial x 21 + medial)

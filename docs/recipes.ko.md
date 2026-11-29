@@ -171,6 +171,8 @@ U+3131..U+3163), 기호, 한자가 있다. 도구:
 
 ### 인코딩
 
+SBCS·DBCS, KS X 1001의 94 × 94 격자, CP949와 조합형 비트 필드의 전체 배경은 [한글 인코딩 입문](hangul-encodings.ko.md)을 먼저 읽는다.
+
 EUC-KR / 완성형 바이트 쌍 = GL 코드 + 0x8080 (`가` = B0A1 = GL 3021). Python: `bytes((0xB0,0xA1)).decode("euc_kr")`. 조합형(Python `johab` 코덱): 16비트 코드 `1 iiiii mmmmm fffff`에 채움 값(초성 2 = ㄱ, 중성 3 = ㅏ, 종성 1 = 없음)이 있고 `가` = 8861;
 `bytes((0x88,0x61)).decode("johab")`. 유니코드 음절 = 0xAC00 + (초성 x 21 + 중성) x 28 + 종성 (자모 인덱스는 0부터). [한글 조합과 인코딩](#ref-encoding)을 참고한다. `tools/test_recipes.py`가 이 예시를 점검한다.
 

@@ -25,6 +25,7 @@ Mac)를 SVF로 변환하는 방법을 입력 종류별 레시피 장으로 설�
 
 ### 2.2. 폰트와 형식
 
+- [한글 인코딩 입문](docs/hangul-encodings.ko.md) — **먼저 읽기**: SBCS·DBCS, KS X 1001 94 × 94 격자, CP949, 조합형 비트 필드, 옛 폰트 저장 구조, 동아시아 DBCS 비교, 표준 이전·비PC 한글 역사.
 - [조합형과 자모 세트](docs/jamo-sets.ko.md) — 한글 인코딩, 세트 선택 규칙과 SVF JSET 예.
 - [자모 분리](docs/jamo-split.ko.md) — 완성형 글꼴에서 자모 세트 만들기: 맞춤, 경우별 처리, 잘 맞지 않는 것, 앞선 시도에서 배운 점.
 - [자모 분리 실습 가이드](docs/jamo-split-guide.ko.md) — OFL 폰트 3종으로 따라 하는 자모 분리 명령, 측정 결과와 조각 비교.
@@ -63,6 +64,7 @@ Mac)를 SVF로 변환하는 방법을 입력 종류별 레시피 장으로 설�
 | [docs/maker-audit.ko.md](docs/maker-audit.ko.md), `docs/maker-audit/` | maker 기능 점검 색인(현재 요약)과 시점별 기록 2개 문서(`capability-records`, `closing-evidence`) |
 | [docs/c-renderer-guide.ko.md](docs/c-renderer-guide.ko.md), `docs/c-renderer-guide/` | C 렌더러 통합 가이드 색인과 4개 문서(`getting-started`, `drawing-and-targets`, `hangul-and-memory`, `platforms-and-integration`) |
 | [docs/web-renderer-guide.ko.md](docs/web-renderer-guide.ko.md) | 웹 렌더러 사용법: emsdk 빌드, WASM 로딩, 캔버스·Node 예제, 색상, 측정, 메모리, picker API |
+| [docs/hangul-encodings.ko.md](docs/hangul-encodings.ko.md) | 한글 인코딩 입문(**먼저 읽기**): SBCS·DBCS, KS X 1001 94 × 94 격자, CP949, 조합형 비트 필드, 옛 폰트 저장 구조, 동아시아 DBCS 비교, 8비트·PC·Mac·X11·OS/2 역사 |
 | [docs/jamo-sets.ko.md](docs/jamo-sets.ko.md), `docs/jamo-sets/` | 조합형과 자모 세트 색인과 5개 문서(`character-set`, `sets-and-systems`, `jset-format`, `jmap-and-list`, `mcu-and-choosing`) |
 | [docs/jamo-split.ko.md](docs/jamo-split.ko.md), `docs/jamo-split/` | 자모 분리 색인과 4개 문서(`fitting`, `sets-and-cases`, `limits-and-lessons`, `learned-split`. 그림은 `tools/doc_figures_split.py`) |
 | [docs/jamo-split-guide.ko.md](docs/jamo-split-guide.ko.md) | 자모 분리 실습 가이드: OFL 폰트 3종(Neo둥근모 16, 나눔고딕 12/16 px, Galmuri11 12 px)으로 따라 하는 명령, 측정 표, 샘플 그림과 조각 분해(그림은 `tools/doc_figures_jamoguide.py`) |

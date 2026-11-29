@@ -6,7 +6,7 @@ HangulTalk 1.0 `fbit`, HangulTalk 7.1.x type-3 `fbit`, System 7.5.3–Mac OS 8.5
 
 **시작 전에.** 프로젝트 루트에서 `$OUT`을 정하고 실행한다([레시피 색인](../recipes.ko.md)). 원본 폰트는 독점 파일이므로 직접 준비한다. 모든 페이스는 [페이스 점검](../recipes.ko.md#페이스-점검)의 점검(`measure`, `line`, `fontmetrics.py`, `svf2to3.py --check`, `facecheck.py`)으로 끝난다. 아래 점검 줄은 그 샘플 줄 `안녕하세요 ABC 123`을 쓴다.
 
-위로: [레시피 색인](../recipes.ko.md) · 관련 문서: [아웃라인 폰트](outline-fonts.ko.md), [벌 수 정하기](sets.ko.md), [자모 세트](../jamo-sets.ko.md).
+위로: [레시피 색인](../recipes.ko.md) · 관련 문서: [한글 인코딩 입문 (클래식 Mac)](../hangul-encodings.ko.md#81-클래식-mac-os-hangultalk-worldscript-mackorean), [아웃라인 폰트](outline-fonts.ko.md), [벌 수 정하기](sets.ko.md), [자모 세트](../jamo-sets.ko.md).
 
 <a id="폰트-목록"></a>
 

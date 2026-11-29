@@ -2,22 +2,23 @@
 
 # Johab as a character set
 
-Up: [Johab and jamo sets index](../jamo-sets.md) · Next: [Sets and historical systems](sets-and-systems.md)
+Up: [Johab and jamo sets index](../jamo-sets.md) · Read first: [Hangul encodings](../hangul-encodings.md) · Next: [Sets and historical systems](sets-and-systems.md)
 
 Numbered citations (`[1]`–`[18]`) are listed in [References](../jamo-sets.md#references).
 
-The EUC-KR count of 2,350 here means syllables with **two-byte precomposed assignments**. Python's `euc_kr`
-codec can also encode other modern syllables as an eight-byte sequence of a filler and compatibility jamo
-(for example, `"쀍".encode("euc_kr").hex(" ")` gives `a4 d4 a4 b3 a4 ce a4 aa`), which does not give 쀍 its own
-two-byte code [18].
+[Hangul encodings](../hangul-encodings.md) introduces SBCS vs DBCS, KS X 1001's 94 × 94 grid, CP949's extension bytes,
+and Johab's 16-bit layout. This chapter builds on that primer to compare the four Korean syllable encodings side by side,
+walk through the exact bit-field and Unicode conversion arithmetic used by SVF's tools, and trace why precomposed codes
+persisted alongside jamo-set fonts.
 
 ## 1. Johab as a character set
 
 ### 1.1 Two ways: 2,350 and 11,172 syllables
 
-Modern Hangul has 19 initials, 21 medials and 28 finals (including no final): 19 x 21 x 28 = **11,172 syllables**. The
-precomposed set of KS X 1001 (formerly KS C 5601) assigns codes to only **2,350** of them, 94 per row in the 25 rows
-0xB0-0xC8 ([docs/recipes.md](../recipes.md#ks-x-1001)). The remaining syllables have no two-byte code in it.
+Modern Hangul has 19 initials × 21 medials × 28 finals (including no final) = **11,172 syllables**. As shown in
+[Hangul encodings](../hangul-encodings.md#2-ks-x-1001-and-euc-kr-the-94-x-94-grid), the KS X 1001 (EUC-KR) precomposed
+grid gives two-byte codes to only **2,350** of them (rows `0xB0–0xC8`, 94 per row; Python's `euc_kr` codec encodes the
+other syllables only as 8-byte filler sequences such as `a4 d4 a4 b3 a4 ce a4 aa` for `쀍` [18]).
 
 A johab code packs one syllable into a single 16-bit word whose three bit fields hold the initial, medial and final
 numbers, so all 11,172 syllables are representable. This document calls it "KS X 1001 annex 3" (the Python `johab`

@@ -2,7 +2,7 @@
 
 # 레시피: 한국 MSX 폰트 (MSX2와 MSX1)
 
-한국 MSX 기종(대우, 금성)의 한글 폰트: SUB-ROM 속 MSX2 대우 자모 세트 폰트(정확), CPC-400S의 256 KB 완성형 폰트 ROM, 그리고 openMSX 수집으로 찾은, 기계처럼 배치한 MSX1 BIOS 자모 셀. 코딩 에이전트 프롬프트가 먼저, 손으로 하는 명령이 그 뒤에 온다.
+한국 MSX 기종(대우, 금성)의 한글 폰트: SUB-ROM 속 MSX2 대우 자모 세트 폰트(정확), CPC-400S의 256 KB 완성형 폰트 ROM, 그리고 openMSX 수집으로 찾은, 기계처럼 배치한 MSX1 BIOS 자모 셀. 코딩 에이전트 프롬프트가 먼저, 손으로 하는 명령이 그 뒤에 온다. DBCS·조합형과 한국 MSX 한글 ROM 배경은 [한글 인코딩 입문](../hangul-encodings.ko.md#73-한국-msx-기종-대우-iqcpc-금성-fc-삼성-spc-800)을 먼저 읽는다.
 
 **시작 전에.** 명령은 [색인](../recipes.ko.md)에서처럼 `$OUT`을 정하고 프로젝트 루트에서 실행한다. 모든 페이스는 [페이스 점검](../recipes.ko.md#페이스-점검)의 점검으로 끝난다. ROM은 독점 파일이라 따로 마련한다. MSX1 수집에는 openMSX가 필요하다. 방법은 [프로그램과 드라이버 안의 폰트](programs-and-drivers.ko.md)와 같고, `$OUT/ks.txt`도 거기서 쓴다.
 
