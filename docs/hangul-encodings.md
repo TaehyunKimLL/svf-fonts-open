@@ -338,6 +338,50 @@ expensive colour adapters. Because HGC had no Hangul character generator, users 
 cards** — either Johab boards such as TriGem's **CHP card** or KS administrative-network Wansung cards from Samsung,
 Goldstar, Hyundai and dozens of smaller makers [17][25].
 
+#### Korean Hercules cards and their character ROMs
+
+The IBM Monochrome Display Adapter (MDA) draws text from a fixed character ROM: 80 × 25 cells of 9 × 14 pixels (720 × 350)
+and 256 glyphs of code page 437, driven by a 6845 CRT controller at an 18.432 kHz line rate [41]. The Hercules Graphics Card
+keeps that text mode and adds a 720 × 348 graphics mode in which software can draw anything [42]. A Korean **Hangul card**
+was a Hercules-class card with a Hangul (and often Hanja) **character ROM** added: a store of finished glyphs that the card
+puts on the text screen, instead of the CPU drawing them [43]. In outline, the program writes a two-byte code into two
+neighbouring text cells, and the card draws the left half of a 16 × 16 glyph in the first cell and the right half in the
+second, from its font ROM; whether this is exactly what a given card did is known only where its ROMs were read (below).
+
+What the sources say about the market:
+
+- **Software graphic Hangul** (TSRs and programs drawing in graphics mode, such as NKP below) needed no extra hardware but
+  ran at about 15 % of a card's speed by one account [43]; that is why cards sold.
+- **7-bit 완성형 cards** carried a 완성형 font addressed by 7-bit codes, so English business software ran unchanged; their
+  main drawback was a repertoire of only about 1,350 syllables [44]. Whether these are the cards §7.1 calls Cheonggyecheon
+  7-bit cards is *unverified*.
+- **Sambo's cards** ("한글 모노 카드", "모노 한글 Enhancement 카드") were 조합형 (Johab) cards,
+  built into Sambo's machines and sold separately; the Hanja ROM came with 3,640 or 4,888 Hanja, and the "삼보 트라이젬
+  한글" code with 125 graphic characters [44]. A 조합형 card stores no syllables: it ORs an initial-and-vowel cell and a final,
+  both addressed by the bit fields of the Johab code.
+- **KS 완성형 cards** for the government administrative computer network (행정전산망) held the 2,350 syllables and 4,888
+  Hanja of KS C 5601 [44].
+- By the late 1980s more than twenty makers sold Hangul cards, Sambo's among them under the name "엘리트보드" [43]
+  (Economy21's article was not re-read for this page: its site certificate had expired; the figures follow the
+  summary in the Sambo ELITE recipe).
+- **Font cards behind a TSR.** Some products were a font card plus a software BIOS: the OMNI BLACKBOX Plus (Daou Tech, 1992)
+  kept every glyph in the ROM of its card and drew through the VGA or Hercules adapter already in the machine, its
+  `BBPVGA` and `BBPHER` drivers reading the glyphs from the card; an etnews column names 옴니테크's 「블랙박스」 among the
+  popular Hangul cards of the early 1990s beside 마이한글, 한메한글 and 태백한글 [45] (see the OMNI BLACKBOX recipe).
+
+**A worked example: the TriGem "ELITE" card.** The owner's board (REV D, "SSE-7" on the solder side) is an 8-bit ISA card.
+*Seen on the board:* a UM6845 CRT controller; four TriGem gate arrays TA2001–TA2004; a 16.257 MHz crystal; 64 KB of video
+DRAM (two 64K × 4 chips); a 40-pin mask ROM labelled TA4001 (4 Mbit, 512 KB if the part number reads as usual; **not
+dumped**); seven EPROMs labelled "ELITE" U18, U19 and U21–U25. *Inferred, not verified:* 16.257 MHz is the MDA/Hercules dot
+clock and, with the 6845 and 64 KB of video memory, marks a monochrome Hercules-class card with a Hangul character
+generator; "ELITE" matches the name "삼보컴퓨터(엘리트보드)" in a 2000 history of Hangul cards, and the 125 graphic glyphs
+and 4,888 Hanja in the EPROMs match the 1989 description of Sambo's code, but the card's model name is not printed on
+it. *Read from the EPROM dumps:* U18 and U19 hold a 조합형 font of initial-and-vowel cells and finals addressed by the
+Johab code's own bits, with the Hangul-mode English font and a 14-row code page 437 font; U21–U25 hold the KS C 5601
+symbols and all 4,888 Hanja addressed by their Johab codes. *Not known:* how the TA200x ASICs latch the code pair, what
+the TA4001 holds (perhaps a second Hanja set or a 완성형 font), and what the JM1 jumper (marked S / W / J) selects. The
+full ROM map and conversion commands are in the recipe (see the Sambo ELITE recipe).
+
 By 1988–1989, memory-resident software drivers (**TSRs**) drawing jamo pieces directly into HGC graphics memory replaced
 most hardware cards:
 
@@ -460,6 +504,11 @@ Unicode / UTF-8 with client-side FreeType rendering [30][31]:
 [38] iolo's public Apple II Hangul font dumps (`*_HAN.fnt` named after programs, and the bit-reversed `han_*.fnt`), as downloaded from his repositories (`samples/` of `iolo/fed`; the exact path is unverified). His README gives the originals' provenance only as "MCM and the Naver Apple II cafe" (cafe.naver.com/appleii); no licence is stated for the font data.  
 [39] [MAME source: `src/mame/samsung/spc1000.cpp`](https://github.com/mamedev/mame/blob/master/src/mame/samsung/spc1000.cpp)  
 [40] [MAME source: `src/mame/msx/msx1.cpp` (`ROM_START(spc800)`, "Samsung SPC-800 (MSX1, Korea)")](https://github.com/mamedev/mame/blob/master/src/mame/msx/msx1.cpp)  
+[41] [Wikipedia: IBM Monochrome Display Adapter](https://en.wikipedia.org/wiki/IBM_Monochrome_Display_Adapter) (9 × 14 cells, 18.432 kHz, a 6845)  
+[42] [Wikipedia: Hercules Graphics Card](https://en.wikipedia.org/wiki/Hercules_Graphics_Card) (720 × 348 graphics, MDA-compatible text)  
+[43] Economy21, "[IT타임머신] 컴퓨터에서 한글을 쓰자니 고생이군", 2000-08-02 (the Hercules card as the root of Korean Hangul cards, the character ROM, "삼보컴퓨터(엘리트보드)", software Hangul at 15 % of a card's speed) [article](http://www.economy21.co.kr/news/articleView.html?idxno=1247)  
+[44] 김충회, "국어 자료 처리를 위한 개인용 컴퓨터의 시스템 설치에 대하여", 국어생활 1989 봄 (삼보 한글 모노 카드, Hanja ROMs of 3,640 or 4,888, 125 graphic characters, 7-bit 완성형 cards with about 1,350 syllables, KS 완성형 2,350 + 4,888) [article](https://www.korean.go.kr/nkview/nklife/1989_1/16_2.html)  
+[45] etnews, "[용어로 보는 컴퓨터 역사 31] 한글 바이오스", 1996-11-23 [article](https://m.etnews.com/199611230037)  
 
 ---
 
