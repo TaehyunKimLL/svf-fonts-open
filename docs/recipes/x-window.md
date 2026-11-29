@@ -397,6 +397,6 @@ this recipe; it needs the folders, not a copy of the fonts in the repository:
         --hanterm $SRC/hanterm-font --hanyang $SRC/hanyang-font-pcf --newmj $SRC/kaist-newmj16.bdf \
         --iyagi $SRC/ks_iyagi16.bdf --philgi $SRC/ks_philgi16.bdf [--check]
 
-Thirteen images, 36,494 bytes in all; `--check` compares them byte for byte ([tool reference](../tools.md#toolsdoc_figures_x11py)).
+Thirteen images, 36,494 bytes in all; `--check` compares them byte for byte ([tool reference](../tools/inspection-and-build.md#toolsdoc_figures_x11py)).
 
 [Recipes index](../recipes.md) · [Tool reference](../tools.md)

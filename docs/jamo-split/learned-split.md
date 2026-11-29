@@ -189,7 +189,7 @@ standard limits, fixed / derived groups: Seoul 10 써 20 / 24 and 호 12 / 25, A
 
 ### 7.8 Availability
 
-The builder ships as `tools/jamohybrid.py` ([tools](../tools.md#toolsjamohybridpy)) and needs only NumPy, not PyTorch.
+The builder ships as `tools/jamohybrid.py` ([tools](../tools/jamo-hybrid-and-patch.md#toolsjamohybridpy)) and needs only NumPy, not PyTorch.
 For worked examples on three OFL fonts, see the [Hands-on guide to jamo splitting](../jamo-split-guide.md).
 
 - **Models:** `tools/models/jamohybrid-v1.npz` (default, 0.9 MB, MIT) is trained on Apple/Gulim ground truth,
@@ -210,7 +210,7 @@ For worked examples on three OFL fonts, see the [Hands-on guide to jamo splittin
 - **Training:** `tools/train_jamohybrid.py` (PyTorch) trains new weights from a source manifest.
 
 **Builder v2 (2026-11-28).** Grouping now runs bottom-up inside the exact JSET structure
-([tools](../tools.md#toolsjamohybridpy), Method): contexts merge per lead class, vowel and tail class under identity
+([tools](../tools/jamo-hybrid-and-patch.md#toolsjamohybridpy), Method): contexts merge per lead class, vowel and tail class under identity
 gates while adding at most a per-syllable pixel tolerance, testing five class caps and keeping the smallest face within
 0.005 IoU of the best. Measured with identical weights for v1 and v2 on all syllables of four open TrueType fonts plus a
 non-redistributable Windows Gulim outline (12 / 16 / 24 px mono and grey; font means; NanumGothic over its 8,822;

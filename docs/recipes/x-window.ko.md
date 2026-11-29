@@ -377,6 +377,6 @@ advance에 11 px 점을 찍는다. 폰트에서 U+2026을 가져오지 않는 �
         --hanterm $SRC/hanterm-font --hanyang $SRC/hanyang-font-pcf --newmj $SRC/kaist-newmj16.bdf \
         --iyagi $SRC/ks_iyagi16.bdf --philgi $SRC/ks_philgi16.bdf [--check]
 
-그림 13개, 모두 36,494바이트. `--check`는 바이트 단위로 비교한다([도구 설명서](../tools.ko.md#toolsdoc_figures_x11py)).
+그림 13개, 모두 36,494바이트. `--check`는 바이트 단위로 비교한다([도구 설명서](../tools/inspection-and-build.ko.md#toolsdoc_figures_x11py)).
 
 [레시피 색인](../recipes.ko.md) · [도구 설명서](../tools.ko.md)

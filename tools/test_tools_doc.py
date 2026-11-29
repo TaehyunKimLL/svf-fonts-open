@@ -17,6 +17,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "docs", "tools.md")
+DOCS_DIR = os.path.join(ROOT, "docs", "tools")
 README = os.path.join(ROOT, "README.md")
 
 PATTERNS = (
@@ -29,6 +30,25 @@ PATTERNS = (
 
 HEADING = re.compile(r"^### `([^`]+)`\s*$")
 FENCE = re.compile(r"^\s*```")
+
+
+def doc_files(doc=DOC, docs_dir=DOCS_DIR, ko=False):
+    """The tool-reference Markdown files (index plus part pages in docs/tools/)."""
+    files = []
+    if ko:
+        idx = doc[:-3] + ".ko.md"
+        if os.path.isfile(idx):
+            files.append(idx)
+        if os.path.isdir(docs_dir):
+            files.extend(sorted(glob.glob(os.path.join(docs_dir, "*.ko.md"))))
+    else:
+        if os.path.isfile(doc):
+            files.append(doc)
+        if os.path.isdir(docs_dir):
+            files.extend(
+                sorted(p for p in glob.glob(os.path.join(docs_dir, "*.md")) if not p.endswith(".ko.md"))
+            )
+    return files
 
 
 def tool_files(root=ROOT):
@@ -48,21 +68,22 @@ def tool_files(root=ROOT):
     return sorted(out)
 
 
-def documented_paths(doc=DOC):
-    """The path of every `### `path`` heading in the document, in order, ignoring fenced code blocks."""
+def documented_paths(doc=DOC, ko=False):
+    """The path of every `### `path`` heading across the tool docs, in order, ignoring fenced code blocks."""
     out = []
-    in_fence = False
-    with open(doc, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.rstrip("\n")
-            if FENCE.match(line):
-                in_fence = not in_fence
-                continue
-            if in_fence:
-                continue
-            m = HEADING.match(line)
-            if m:
-                out.append(m.group(1))
+    for path in doc_files(doc=doc, ko=ko):
+        in_fence = False
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.rstrip("\n")
+                if FENCE.match(line):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                m = HEADING.match(line)
+                if m:
+                    out.append(m.group(1))
     return out
 
 
@@ -84,6 +105,9 @@ class ToolsDocCensus(unittest.TestCase):
         paths = documented_paths()
         dupes = sorted({p for p in paths if paths.count(p) > 1})
         self.assertEqual(dupes, [], "\n".join("duplicate heading: " + p for p in dupes))
+
+    def test_ko_matches_en_headings(self):
+        self.assertEqual(documented_paths(ko=True), documented_paths(ko=False))
 
     def test_readme_points_to_the_doc(self):
         with open(README, encoding="utf-8") as fh:

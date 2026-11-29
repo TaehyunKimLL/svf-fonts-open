@@ -18,7 +18,7 @@ overlaid; how anti-aliased faces are made; and what to choose on a small machine
 6. [Related documents](#6-related-documents)
 7. [References](#references)
 
-**Figures.** Every figure is made by `python3 -I tools/doc_figures_aa.py` ([tools.md](tools.md#toolsdoc_figures_aapy)).
+**Figures.** Every figure is made by `python3 -I tools/doc_figures_aa.py` ([tools.md](tools/inspection-and-build.md#toolsdoc_figures_aapy)).
 Glyph pixels go through the project's own code: faces are read by [svfline.py](../tools/svfline.py) with the C
 library's rules (jamo syllables composed by `jamoset.compose`), lines are laid out by `svfline.placements`, and target
 conversion is `svfline.Target` (the same rules as C's `svf_target`). The outline figures draw the glyph with
@@ -276,7 +276,7 @@ The reader turns a level back into level x 85, so the error is at most 42 on the
 
 **Precomposed: `mkfont.py --bpp 2`.** Each glyph is drawn by FreeType's anti-aliased renderer through Pillow (FreeType's
 default hinting) and its 8-bit coverage quantised by the formula above (Figure 1). Size is set with `--size`; placement and cell fitting also use `--cell`, `--width`, `--ascent`,
-`--fit-cell` and `--clip-cell` (see [tools](tools.md#toolsmkfontpy)). `--bpp 8` stores coverage as is; 1 bpp cuts coverage at 128, or
+`--fit-cell` and `--clip-cell` (see [tools](tools/face-builders.md#toolsmkfontpy)). `--bpp 8` stores coverage as is; 1 bpp cuts coverage at 128, or
 with `--mono-hint` uses FreeType's monochrome renderer and the font's hinting.
 
 **Jamo sets: `jamoset.py --from-ttf --bpp 2`.** [jamoaa.py](../tools/jamoaa.py) reads the outlines with fontTools and
@@ -394,9 +394,9 @@ comparing the 2 bpp face with a 1 bpp `--mono-hint` face of a hinted font on the
 - [Johab and jamo sets](jamo-sets.md): pieces, sets, JSET.
 - [Recipes](recipes.md): [2 bpp anti-aliased faces](recipes/outline-fonts.md#2-bpp-anti-aliased-faces-from-a-truetypeopentype-font),
   [a low-resolution face from a high-resolution bitmap](recipes/bitmap-fonts.md#a-low-resolution-face-from-a-high-resolution-bitmap-font).
-- [Tools](tools.md): [mkfont.py](tools.md#toolsmkfontpy), [jamoaa.py](tools.md#toolsjamoaapy),
-  [svfscale.py](tools.md#toolssvfscalepy), [svfline.py](tools.md#toolssvflinepy),
-  [doc_figures_aa.py](tools.md#toolsdoc_figures_aapy).
+- [Tools](tools.md): [mkfont.py](tools/face-builders.md#toolsmkfontpy), [jamoaa.py](tools/jamo-builders.md#toolsjamoaapy),
+  [svfscale.py](tools/face-transforms.md#toolssvfscalepy), [svfline.py](tools/inspection-and-build.md#toolssvflinepy),
+  [doc_figures_aa.py](tools/inspection-and-build.md#toolsdoc_figures_aapy).
 
 - [Renderer design](../spec/renderer-design.md): layout and scaling model.
 - [Desktop app](desktop-app.md), [maker desktop](maker-desktop.md): create faces and compare previews.

@@ -172,7 +172,7 @@ BIG(64 / 48 / 32, 19 x 28) 혼합 방식을 비슷한 크기·기본값 `adaptiv
 
 ### 7.8 쓸 수 있는 도구
 
-빌더는 `tools/jamohybrid.py`로 배포되며([도구](../tools.ko.md#toolsjamohybridpy)) PyTorch 없이 NumPy만 필요하다. OFL
+빌더는 `tools/jamohybrid.py`로 배포되며([도구](../tools/jamo-hybrid-and-patch.ko.md#toolsjamohybridpy)) PyTorch 없이 NumPy만 필요하다. OFL
 폰트 3종 실습 예제는 [자모 분리 실습 가이드](../jamo-split-guide.ko.md)에 있다.
 
 - **모델:** `tools/models/jamohybrid-v1.npz`(기본, 0.9 MB, MIT)는 애플·굴림 정답, HangulTalk 1.0, `svf/` 열린 자모 세트
@@ -191,7 +191,7 @@ BIG(64 / 48 / 32, 19 x 28) 혼합 방식을 비슷한 크기·기본값 `adaptiv
   약 2분, 최대 메모리 1.4 GB(v1: 약 1분, 1.6 GB).
 - **학습:** `tools/train_jamohybrid.py`(PyTorch)로 원본 매니페스트에서 새 가중치 학습.
 
-**빌더 v2(2026-11-28).** 정확한 JSET 구조 안에서 아래에서 위로 합친다([도구](../tools.ko.md#toolsjamohybridpy), 방법):
+**빌더 v2(2026-11-28).** 정확한 JSET 구조 안에서 아래에서 위로 합친다([도구](../tools/jamo-hybrid-and-patch.ko.md#toolsjamohybridpy), 방법):
 초성 갈래·모음·종성 갈래마다 정체 관문 아래 음절당 허용 픽셀 안에서 합치며, 갈래 상한 5개를 시험해 최고 IoU와 0.005 이내인
 가장 작은 페이스를 남긴다. 같은 가중치로 열린 트루타입 4종과 윈도 굴림 윤곽선(비재배포)의 전체 음절(나눔고딕은 8,822자)
 12 / 16 / 24 px 흑백·회색조 페이스를 비교한 글꼴 평균(Gothic A1, Single Day, 윈도 95 굴림 스트라이크는 학습에 포함되었으나

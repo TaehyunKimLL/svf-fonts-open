@@ -361,7 +361,7 @@ python3 -I tools/doc_figures_mac.py --ht10 "$SRC/HT10/System Folder" --ht712 "$S
     --kh85 "$SRC/KH85/한글 시스템/자형 폴더" [--check]
 ```
 
-`--check` compares against the committed PNGs byte for byte and fails if any face is skipped ([tool reference](../tools.md#toolsdoc_figures_macpy)).
+`--check` compares against the committed PNGs byte for byte and fails if any face is skipped ([tool reference](../tools/inspection-and-build.md#toolsdoc_figures_macpy)).
 
 ## Notes
 

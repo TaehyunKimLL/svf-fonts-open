@@ -361,7 +361,7 @@ python3 -I tools/doc_figures_mac.py --ht10 "$SRC/HT10/System Folder" --ht712 "$S
     --kh85 "$SRC/KH85/한글 시스템/자형 폴더" [--check]
 ```
 
-`--check`는 기존 PNG와 바이트 단위로 비교하며, 건너뛴 페이스가 있으면 실패한다([도구 설명서](../tools.ko.md#toolsdoc_figures_macpy)).
+`--check`는 기존 PNG와 바이트 단위로 비교하며, 건너뛴 페이스가 있으면 실패한다([도구 설명서](../tools/inspection-and-build.ko.md#toolsdoc_figures_macpy)).
 
 ## 참고
 

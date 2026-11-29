@@ -17,7 +17,7 @@
 6. [관련 문서](#6-관련-문서)
 7. [참고 문헌 / References](#참고-문헌--references)
 
-**그림.** 그림은 모두 `python3 -I tools/doc_figures_aa.py`가 만든다([tools.ko.md](tools.ko.md#toolsdoc_figures_aapy)).
+**그림.** 그림은 모두 `python3 -I tools/doc_figures_aa.py`가 만든다([tools.ko.md](tools/inspection-and-build.ko.md#toolsdoc_figures_aapy)).
 글리프의 픽셀은 프로젝트 자신의 코드를 거친다. 페이스는 [svfline.py](../tools/svfline.py)가 C 라이브러리의 규칙대로 읽고(자모
 음절은 `jamoset.compose`로 조합), 줄은 `svfline.placements`로 배치하고, 타깃 변환은 `svfline.Target`(C의 `svf_target`과 같은
 규칙)으로 한다. 윤곽에서 만든 그림은 [mkfont.py](../tools/mkfont.py)의 `render()`로 그려 메모리 안의 SVF로 묶은 뒤 다시 읽는다.
@@ -249,7 +249,7 @@ flowchart TD
 
 **완성형: `mkfont.py --bpp 2`.** 글리프마다 Pillow를 통해 FreeType의 안티앨리어싱 렌더러로 그리고(FreeType의 기본 힌팅), 8비트
 coverage를 위 식으로 양자화한다(그림 1). 크기는 `--size`로 정하며, 배치와 셀 맞춤에는 `--cell`, `--width`, `--ascent`,
-`--fit-cell`, `--clip-cell`도 쓴다([도구](tools.ko.md#toolsmkfontpy)). `--bpp 8`은 coverage를 그대로
+`--fit-cell`, `--clip-cell`도 쓴다([도구](tools/face-builders.ko.md#toolsmkfontpy)). `--bpp 8`은 coverage를 그대로
 저장한다. 1 bpp는 coverage를 128에서 자르거나, `--mono-hint`로 FreeType의 단색 렌더러와 글꼴의 힌팅을 쓴다.
 
 **자모 세트: `jamoset.py --from-ttf --bpp 2`.** [jamoaa.py](../tools/jamoaa.py)가 fontTools로 윤곽을 읽고 곡선을 선분으로 근사한 뒤
@@ -355,9 +355,9 @@ GRAY8, MONO_PAGE, MONO_ROW, RGB565만 노출하며, 24/32비트 캔버스 색은
 - [조합형과 자모 세트](jamo-sets.ko.md): 조각과 벌, JSET.
 - [레시피](recipes.ko.md): [2 bpp 안티에일리어싱 페이스](recipes/outline-fonts.ko.md#truetypeopentype-폰트에서-2-bpp-안티에일리어싱-페이스-만들기),
   [고해상도 비트맵에서 저해상도 페이스](recipes/bitmap-fonts.ko.md#고해상도-비트맵-폰트에서-저해상도-페이스-만들기).
-- [도구](tools.ko.md): [mkfont.py](tools.ko.md#toolsmkfontpy), [jamoaa.py](tools.ko.md#toolsjamoaapy),
-  [svfscale.py](tools.ko.md#toolssvfscalepy), [svfline.py](tools.ko.md#toolssvflinepy),
-  [doc_figures_aa.py](tools.ko.md#toolsdoc_figures_aapy).
+- [도구](tools.ko.md): [mkfont.py](tools/face-builders.ko.md#toolsmkfontpy), [jamoaa.py](tools/jamo-builders.ko.md#toolsjamoaapy),
+  [svfscale.py](tools/face-transforms.ko.md#toolssvfscalepy), [svfline.py](tools/inspection-and-build.ko.md#toolssvflinepy),
+  [doc_figures_aa.py](tools/inspection-and-build.ko.md#toolsdoc_figures_aapy).
 
 - [렌더러 설계](../spec/renderer-design.ko.md): 배치와 스케일링의 동작 모델.
 - [데스크톱 앱](desktop-app.ko.md), [maker 데스크톱](maker-desktop.ko.md): 페이스 생성과 미리보기 비교.
