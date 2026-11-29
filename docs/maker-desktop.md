@@ -43,7 +43,7 @@ the next start reaps identifiable leftovers. The shell allows 45 seconds for shu
 
 ## 2. Linux build
 
-Follow the Quick start's [prerequisites and installation commands](desktop-app.md#0-quick-start) first.
+Follow the Quick start's [prerequisites and installation commands](desktop-app/quick-start.md#0-quick-start) first.
 The requirements are a git checkout, Python 3.12 with pip, Pillow and fontTools for the system Python,
 Node.js 22.12 or newer with npm, emsdk, `xvfb-run` and `flock`.
 The pinned wheels target Linux x86_64 CPython 3.12. emsdk defaults to `~/opt/emsdk`, overridden by `$EMSDK`.

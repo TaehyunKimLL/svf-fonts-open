@@ -43,7 +43,7 @@ Linux 기본 경로는 `~/.config/svf-maker/`이며, `--user-data-dir`로 바꿀
 
 ## 2. Linux 빌드
 
-빠른 시작의 [필수 도구와 설치 명령](desktop-app.ko.md#0-빠른-시작)을 먼저 따른다.
+빠른 시작의 [필수 도구와 설치 명령](desktop-app/quick-start.ko.md#0-빠른-시작)을 먼저 따른다.
 필수 조건은 git 체크아웃, pip가 있는 Python 3.12, 시스템 Python용 Pillow·fontTools,
 Node.js 22.12 이상과 npm, emsdk, `xvfb-run`, `flock`이다.
 고정 wheel은 Linux x86_64 CPython 3.12용이다. emsdk 기본 경로는 `~/opt/emsdk`이며 `$EMSDK`로 바꾼다.
