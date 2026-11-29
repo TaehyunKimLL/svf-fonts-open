@@ -214,7 +214,7 @@ class TestChecks(unittest.TestCase):
             tt = np.zeros((h, 2 * w + 1), np.uint8)
             tt[:, :w] = self._digeut(h, w)
             tt[:, w + 1:] = self._digeut(h, w)
-            self.assertEqual([JH.bars(kk), JH.bars(tt)], [2, 4], side)
+            self.assertEqual([JH.bars(kk, True), JH.bars(tt, True)], [2, 4], side)
             self.assertTrue(JH.check("ㄲ", 0, kk, 0)["bars"])
             self.assertTrue(JH.check("ㄸ", 0, tt, 0)["bars"])
             # one half's bar gone: ㄲ reads as a broken ㄱ, ㄸ as a broken ㄷ
@@ -223,6 +223,49 @@ class TestChecks(unittest.TestCase):
             tt[0, :w] = 0
             self.assertFalse(JH.check("ㄲ", 0, kk, 0)["bars"])
             self.assertFalse(JH.check("ㄸ", 0, tt, 0)["bars"])
+
+    def test_bars_halves_touching(self):
+        """The two halves' bars touch (no gap): the double jamo counts the full-width bar as two, and a piece
+        missing one half's bar is one bar short."""
+        JH = self.JH
+        for side in (16, 24):
+            h, hw = side, max(4, side // 2)
+            kk = np.zeros((h, 2 * hw), np.uint8)
+            kk[:, :hw] = self._giyeok(h, hw)
+            kk[:, hw:] = self._giyeok(h, hw)
+            tt = np.zeros((h, 2 * hw), np.uint8)
+            tt[:, :hw] = self._digeut(h, hw)
+            tt[:, hw:] = self._digeut(h, hw)
+            self.assertEqual([JH.bars(kk, True), JH.bars(tt, True)], [2, 4], side)
+            self.assertTrue(JH.check("ㄲ", 0, kk, 0)["bars"])
+            self.assertTrue(JH.check("ㄸ", 0, tt, 0)["bars"])
+            kk[0, hw:] = 0                            # the right half's top bar gone
+            tt[-1, hw:] = 0                           # the right half's bottom bar gone
+            self.assertFalse(JH.check("ㄲ", 0, kk, 0)["bars"])
+            self.assertFalse(JH.check("ㄸ", 0, tt, 0)["bars"])
+
+    def test_bars_thick_and_grey(self):
+        """A 2 px thick bar at 24 px is one bar, and grey (2 bpp-like / anti-aliased) pieces read as ink."""
+        JH = self.JH
+        h, w, t = 24, 12, 2
+        g = np.zeros((h, w), np.uint8)
+        g[:t, :] = 1
+        g[:, w - t:] = 1
+        k = g.copy()
+        k[h // 2:h // 2 + t, :] = 1
+        d = np.zeros((h, w), np.uint8)
+        d[:t, :] = d[h - t:, :] = 1
+        d[:, :t] = 1
+        th = d.copy()
+        th[h // 2:h // 2 + t, :] = 1
+        self.assertEqual([JH.bars(g), JH.bars(k), JH.bars(d), JH.bars(th)], [1, 2, 2, 3])
+        self.assertFalse(JH.check("ㅋ", 0, g, 0)["bars"])
+        self.assertTrue(JH.check("ㅋ", 0, k, 0)["bars"])
+        for val in (2, 128, 255):
+            grey = np.where(k > 0, val, 0).astype(np.uint8)
+            self.assertEqual(JH.bars(grey), JH.bars(k))
+            self.assertTrue(JH.check("ㅋ", 0, grey, 0)["bars"])
+            self.assertFalse(JH.check("ㅋ", 0, np.where(g > 0, val, 0).astype(np.uint8), 0)["bars"])
 
     def test_tick_pair_9_to_24(self):
         """ㅕ/ㅑ with two ticks pass; the same piece with the two ticks touching (merged into one stroke) fails."""
@@ -248,23 +291,83 @@ class TestChecks(unittest.TestCase):
                 self.assertFalse(JH.check(name, 1, merged, 0)["ticks"], (name, side))
 
     def test_bars_calibrated_per_face(self):
-        """Gates takes the bar count its own proposals reach, and a piece one bar short fails."""
+        """Gates takes the bar count its own proposals reach; with a partner one bar lower the gate is on and a
+        piece one bar short fails."""
         JH = self.JH
         h, w = 16, 8
         two = self._giyeok(h, w).copy()
         two[h // 2, :] = 1
         one = self._giyeok(h, w)
-        prop = np.zeros((11, 3, h, w), np.uint8)
-        jamo = np.zeros((11, 3), np.int64)
+        prop = np.zeros((24, 3, h, w), np.uint8)
+        jamo = np.zeros((24, 3), np.int64)
         k = JH.TAILS.index("ㅋ")
-        jamo[:, 2] = k
-        prop[:10, 2] = two
-        prop[10, 2] = one
+        gi = JH.TAILS.index("ㄱ")
+        jamo[:3, 2] = gi
+        jamo[3:, 2] = k
+        prop[:3, 2] = one
+        prop[3:23, 2] = two
+        prop[23, 2] = one
         g = JH.Gates(jamo, prop)
-        self.assertEqual(g.barmin[(2, "ㅋ")], 2)          # 10/11 pass at two bars
+        self.assertEqual(g.barmin[(2, "ㅋ")], 2)          # 20/21 ㅋ proposals pass at two bars (95 %)
+        self.assertEqual(g.barmin[(2, "ㄱ")], 1)
         self.assertIn("bars", g.on[(2, "ㅋ")])
         self.assertTrue(g.ok(2, "ㅋ", two))
         self.assertFalse(g.ok(2, "ㅋ", one))
+
+    def test_bars_gate_needs_separation(self):
+        """A face whose ㅋ reaches only the count of its ㄱ cannot tell a bar-less ㅋ from a ㄱ: the check is off and
+        listed in Gates.off like the other gates."""
+        JH = self.JH
+        h, w = 16, 8
+        two = self._giyeok(h, w).copy()
+        two[h // 2, :] = 1
+        gtwo = self._giyeok(h, w).copy()
+        gtwo[h - 1, :] = 1                   # a ㄱ whose foot serif reads as a second bar
+        prop = np.zeros((12, 3, h, w), np.uint8)
+        jamo = np.zeros((12, 3), np.int64)
+        k = JH.TAILS.index("ㅋ")
+        gi = JH.TAILS.index("ㄱ")
+        jamo[:2, 2] = gi
+        jamo[2:, 2] = k
+        prop[:2, 2] = gtwo
+        prop[2:, 2] = two
+        g = JH.Gates(jamo, prop)
+        self.assertEqual([g.barmin[(2, "ㄱ")], g.barmin[(2, "ㅋ")]], [2, 2])
+        self.assertNotIn("bars", g.on[(2, "ㅋ")])
+        self.assertTrue(any("ㅋ bars" in s and "off" in s for s in g.off), g.off)
+        one = self._giyeok(h, w)
+        self.assertTrue(g.ok(2, "ㅋ", one))  # no bar gate on this face
+
+    def test_bars_double_needs_separation(self):
+        """ㄲ's gate compares its count with ㄱ's: a face where a half reads the same as a ㄱ keeps it off."""
+        JH = self.JH
+        h, w = 16, 8
+        kk = np.zeros((h, 2 * w + 1), np.uint8)
+        kk[:, :w] = self._giyeok(h, w)
+        kk[:, w + 1:] = self._giyeok(h, w)
+        short = kk.copy()
+        short[0, w + 1:] = 0                    # the right half's top bar gone; extent and mass are kept
+        one = self._giyeok(h, w)
+        gtwo = self._giyeok(h, w).copy()
+        gtwo[h - 1, :] = 1                      # a ㄱ whose foot serif reads as a second bar
+
+        def gates(proposals):
+            prop = np.zeros((12, 3, h, 2 * w + 1), np.uint8)
+            jamo = np.zeros((12, 3), np.int64)
+            jamo[:2, 2] = JH.TAILS.index("ㄱ")
+            jamo[2:, 2] = JH.TAILS.index("ㄲ")
+            prop[:2, 2, :, :w] = proposals
+            prop[2:, 2] = kk
+            return JH.Gates(jamo, prop)
+        g = gates(one)
+        self.assertEqual([g.barmin[(2, "ㄱ")], g.barmin[(2, "ㄲ")]], [1, 2])
+        self.assertIn("bars", g.on[(2, "ㄲ")])
+        self.assertTrue(g.ok(2, "ㄲ", kk))
+        self.assertFalse(g.ok(2, "ㄲ", short))      # full extent and mass; the bars check fails it
+        g2 = gates(gtwo)
+        self.assertEqual([g2.barmin[(2, "ㄱ")], g2.barmin[(2, "ㄲ")]], [2, 2])
+        self.assertNotIn("bars", g2.on[(2, "ㄲ")])
+        self.assertTrue(any("ㄲ bars" in s and "off" in s for s in g2.off), g2.off)
 
 
 @unittest.skipIf(np is None, "numpy not available")
