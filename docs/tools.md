@@ -890,7 +890,8 @@ KS and non-KS; `sizes=`, `sel=`, `modes=` and `cap=` in the note choose the rend
 
 **Options.** `--holdout GROUP ...` (leave groups out), `--eval GROUP ...` (measure on them), `--base` (channels, 16
 or 32), `--epochs`, `--seed`, `--cache DIR` (keep every render as npz, with the font's sha256, so a machine without the
-fonts trains from labels alone), `--out DIR`.
+fonts trains from labels alone), `--mix-faces N` (build every batch from N faces of the same canvas side and scale,
+`batch // N` rows each; the default 1 is one face per batch, the sampler of the shipped weights), `--out DIR`.
 
 **Outputs.** `DIR/jamohybrid.npz` (fp16 weights), `DIR/provenance.json` (every source with sha256 and licence, seed,
 epochs, the largest numpy-vs-torch probability difference), `DIR/eval.json`.

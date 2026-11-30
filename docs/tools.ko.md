@@ -827,7 +827,7 @@ import하지 않는다.
 
 **옵션.** `--holdout GROUP ...`(묶음을 뺀다), `--eval GROUP ...`(그 묶음에서 잰다), `--base`(채널 수, 16 또는 32),
 `--epochs`, `--seed`, `--cache DIR`(렌더마다 글꼴의 sha256과 함께 npz로 남겨, 글꼴이 없는 기계도 정답만으로 학습한다),
-`--out DIR`.
+`--mix-faces N`(배치마다 같은 캔버스 변과 배율의 페이스 N개에서 `batch // N`행씩 뽑는다. 기본값 1은 배치당 한 페이스이며 배포 가중치의 표집이다), `--out DIR`.
 
 **출력.** `DIR/jamohybrid.npz`(fp16 가중치), `DIR/provenance.json`(원본마다 sha256과 라이선스, 시드, 에포크, numpy와 torch의
 확률 차이 최댓값), `DIR/eval.json`.

@@ -546,6 +546,10 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sizes", default="", help="pixel sizes for sources that render (passed to the loaders)")
     ap.add_argument("--cache", default="", help="DIR of rendered label npz, so retraining needs no fonts")
+    ap.add_argument("--mix-faces", type=int, default=1,
+                    help="faces per batch: the batch is built from this many faces of the same canvas side and scale "
+                         "(batch // N rows each; 1 = one face per batch, the v1 sampler). One face per batch with "
+                         "BatchNorm under-fits sparse pixel faces (research/e1 report 5)")
     ap.add_argument("--lineage-frac", type=float, default=1.0,
                     help="keep this fraction of the whole groups (lineages), seeded; the learning curve")
     a = ap.parse_args()
@@ -606,17 +610,34 @@ def main():
     if dev == "cuda":
         torch.cuda.reset_peak_memory_stats()
     losses = []
+    mixed_batches = 0                            # batches that held more than one face
     for ep in range(a.epochs):
         model.train()
         tot = 0.0
         for _ in range(per_epoch):
             g = groups[np.random.choice(len(groups), p=probs)]
-            idx = torch.randint(0, len(g["x"]), (a.batch,))
-            xb, yb = g["x"][idx].float(), g["y"][idx].float()
+            gs = [g]
+            if a.mix_faces > 1:
+                # more faces of the same canvas side and scale, drawn like the first (by rows x weight); a face that
+                # is alone on its canvas keeps a one-face batch. Up to 8 tries per extra slot.
+                for _ in range(8 * (a.mix_faces - 1)):
+                    if len(gs) >= a.mix_faces:
+                        break
+                    g2 = groups[np.random.choice(len(groups), p=probs)]
+                    if g2["x"].shape[2:] == g["x"].shape[2:] and g2["k"] == g["k"]:
+                        gs.append(g2)
+            mixed_batches += len(gs) > 1
+            per = a.batch // len(gs)
+            sel = [(h, torch.randint(0, len(h["x"]), (per if i < len(gs) - 1 else a.batch - per * (len(gs) - 1),)))
+                   for i, h in enumerate(gs)]
+            xb = torch.cat([h["x"][ix] for h, ix in sel]).float()
+            yb = torch.cat([h["y"][ix] for h, ix in sel]).float()
             dy, dx = (np.random.randint(-1, 2, 2) * g["k"]).tolist()
             xb, yb = torch.roll(xb, (dy, dx), (2, 3)), torch.roll(yb, (dy, dx), (2, 3))
-            xb, yb, lv = xb.to(dev), yb.to(dev), g["lvt"][idx].to(dev)
-            logit = model(xb, lv, g["ppem"][idx].to(dev))
+            xb, yb = xb.to(dev), yb.to(dev)
+            lv = torch.cat([h["lvt"][ix] for h, ix in sel]).to(dev)
+            pp = torch.cat([h["ppem"][ix] for h, ix in sel]).to(dev)
+            logit = model(xb, lv, pp)
             m = (xb > 0).expand_as(logit).float()
             loss = (F.binary_cross_entropy_with_logits(logit, yb, reduction="none") * m).sum() / m.sum()
             opt.zero_grad()
@@ -679,7 +700,8 @@ def main():
         print(gname, rows, flush=True)
     info = dict(sources=prov, holdout=a.holdout, seed=a.seed, epochs=a.epochs, base=a.base, cdim=a.cdim,
                 cond=not a.no_cond, stages=a.stages, ppem=bool(a.ppem), coord=bool(a.coord),
-                lineage_frac=a.lineage_frac, params=int(sum(p.numel() for p in model.parameters())), train_seconds=round(train_s, 1),
+                lineage_frac=a.lineage_frac, mix_faces=a.mix_faces,
+                mixed_batch_share=round(mixed_batches / (a.epochs * per_epoch), 4), params=int(sum(p.numel() for p in model.parameters())), train_seconds=round(train_s, 1),
                 device=torch.cuda.get_device_name(0) if dev == "cuda" else "cpu",
                 gpu_peak_mib=round(torch.cuda.max_memory_allocated() / 2 ** 20) if dev == "cuda" else None,
                 loss=losses, numpy_check=dict(training_sample=parity, eval_max_abs_prob_diff=worst),

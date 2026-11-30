@@ -157,6 +157,44 @@ class TestForward(unittest.TestCase):
                 self.assertEqual(t.shape, n.shape, side)
                 self.assertLess(float(np.abs(t - n).max()), 1e-4, side)
 
+    def test_mix_faces_batches(self):
+        """--mix-faces N builds a batch from N faces of one canvas; 1 (the default) is the one-face sampler."""
+        try:
+            import torch  # noqa: F401
+            import train_jamohybrid as T
+        except ImportError:
+            self.skipTest("torch not available")
+        rng = np.random.default_rng(3)
+        with tempfile.TemporaryDirectory() as d:
+            rows = []
+            for name, hw in (("a", 12), ("b", 12), ("c", 16)):
+                pre = (rng.random((40, hw, hw)) > 0.6).astype(np.uint8)
+                planes = np.zeros((40, 3, hw, hw), np.uint8)
+                planes[:, 0] = pre
+                jamo = np.stack([rng.integers(0, 19, 40), rng.integers(0, 21, 40), rng.integers(0, 28, 40)], 1)
+                np.savez(os.path.join(d, name + ".npz"), cps=np.arange(40), jamo=jamo, pre=pre, planes=planes)
+                rows.append("\t".join((name, "npz", os.path.join(d, name + ".npz"), name, "1", "test", "")))
+            man = os.path.join(d, "m.tsv")
+            with open(man, "w") as fh:
+                fh.write("\n".join(rows) + "\n")
+            shares = {}
+            for n in (1, 3):
+                out = os.path.join(d, f"out{n}")
+                argv = ["train_jamohybrid.py", "--manifest", man, "--out", out, "--base", "4", "--cdim", "3",
+                        "--epochs", "2", "--batch", "12", "--mix-faces", str(n)]
+                old, sys.argv = sys.argv, argv
+                try:
+                    T.main()
+                finally:
+                    sys.argv = old
+                with open(os.path.join(out, "provenance.json")) as fh:
+                    info = json.load(fh)
+                shares[n] = info["mixed_batch_share"]
+                self.assertEqual(info["mix_faces"], n)
+                self.assertTrue(os.path.exists(os.path.join(out, "jamohybrid.npz")))
+            self.assertEqual(shares[1], 0.0)
+            self.assertGreater(shares[3], 0.0)
+
     def test_weights_validated(self):
         import jamonet
         with tempfile.TemporaryDirectory() as d:
