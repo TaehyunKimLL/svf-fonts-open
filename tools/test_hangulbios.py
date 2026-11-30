@@ -67,6 +67,7 @@ def hecon_image():
     record table) at 0x200, and the 24-dot set tables after it."""
     d = bytearray(0x5000)
     d[0:2] = b"MZ"
+    struct.pack_into("<H", d, 8, 0x200 // 16)                            # header paragraphs: the image from 0x200
     m = 0x200
     struct.pack_into("<HH3BHH", d, m, hangulbios.HECON_MODULE_SIZE, 0x10, 1, 0, 0, 0x98, 0x19d2)
     d[m + 0x10:m + 0x10 + len(hangulbios.HECON_BANNER)] = hangulbios.HECON_BANNER
@@ -190,6 +191,24 @@ class HangulBiosTest(unittest.TestCase):
         self.assertIn("EH24.SYS", self.assert_refused(hangulbios.hecon24_spec, good, hangulbios.EH24_SIZE - 72))
         twice = good[:0x4000] + good[0x4f00:0x4f00 + 52] + good[0x4000 + 52:]
         self.assertIn("once", self.assert_refused(hangulbios.hecon24_spec, twice, hangulbios.EH24_SIZE))
+        # the re-review's construction: a 1,000-byte MZ file with the banner, the bases and valid selector bytes, but
+        # no valid 16 px generator module around the banner
+        fake = bytearray(1000)
+        fake[0:2] = b"MZ"
+        fake[0x100:0x100 + len(hangulbios.HECON_BANNER)] = hangulbios.HECON_BANNER
+        fake[0x300:0x334] = good[0x4f00:0x4f00 + 52]
+        self.assertIn("not Daewoo HECON.EXE", self.assert_refused(hangulbios.hecon24_spec, bytes(fake),
+                                                                  hangulbios.EH24_SIZE))
+        # the same with a valid module: the tables inside the module or in the MZ header are not the program's
+        inmod = bytearray(good)
+        inmod[0x4f00:0x4f00 + 52] = bytes(52)
+        inmod[0x200 + 0x1a00:0x200 + 0x1a00 + 52] = good[0x4f00:0x4f00 + 52]
+        self.assertIn("not in the program", self.assert_refused(hangulbios.hecon24_spec, bytes(inmod),
+                                                                hangulbios.EH24_SIZE))
+        inhead = bytearray(good)
+        inhead[0x4f00:0x4f00 + 52] = bytes(52)
+        inhead[0x40:0x40 + 52] = good[0x4f00:0x4f00 + 52]
+        self.assert_refused(hangulbios.hecon24_spec, bytes(inhead), hangulbios.EH24_SIZE)
         bad = bytearray(good)
         bad[0x4f00 + 10:0x4f00 + 31] = bytes([7] * 21)                    # a final set the file does not have
         self.assert_refused(hangulbios.hecon24_spec, bytes(bad), hangulbios.EH24_SIZE)

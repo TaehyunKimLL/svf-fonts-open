@@ -1532,7 +1532,7 @@ its size is read). `ksrows` takes no file. Nothing is trusted from a signature a
 against the 8x2x4 rule and that the 316-glyph font lies inside the file; `hecon16` checks the module header (u16 size
 inside the file, u16 0x10, entry 0x98, the row A4 table), that the selector tables use 5 initial and 4 final sets, and
 that the 18 piece sets have rows inside the 16-row cell, follow one another and end exactly at the record table;
-`hecon24` needs an MZ program holding the generator module and the set bases exactly once.
+`hecon24` needs an MZ program that passes the whole `hecon16` check, and the set bases exactly once, in the load image and outside the generator module.
 
 **Outputs.** A JSON spec (offsets and rules only, no glyph), or a map ("GLYPH U+XXXX" lines). `eugene-hanja`: 64 rows of
 96 slots, rows CA..FD then A1..AC, slot s = trail A0 + s. `hj24`: glyph 1.. the KS C 5601-1987 symbols of rows A1..AC

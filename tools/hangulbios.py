@@ -152,13 +152,23 @@ def hecon24_spec(d, eh24_size):
     """The compose spec of EH24.SYS (@p eh24_size: its length, which must be the 51,240 bytes of the layout) from the
     24-dot set tables in Daewoo HECON.EXE: an MZ program that also holds the 16 px font generator module, with the
     set bases followed by the two vowel tables exactly once."""
-    if d[:2] != b"MZ" or d.find(HECON_BANNER) < 0:
+    if d[:2] != b"MZ" or len(d) < 0x1c:
         raise SpecError("not Daewoo HECON.EXE (an MZ program with the HECON font generator module)")
+    try:
+        hecon16_spec(d)             # the whole 16 px module check: header, selector tables, piece-set records
+    except SpecError as e:
+        raise SpecError(f"not Daewoo HECON.EXE: {e}") from None
+    m = d.find(HECON_BANNER) - 0x10
+    module_end = m + struct.unpack_from("<H", d, m)[0]
+    image = struct.unpack_from("<H", d, 8)[0] * 16       # MZ header paragraphs: the load image starts here
     if eh24_size != EH24_SIZE:
         raise SpecError(f"EH24.SYS is {eh24_size} bytes, not the {EH24_SIZE} of its layout")
     t = d.find(HECON24_BASES)
     if t < 0 or d.find(HECON24_BASES, t + 1) >= 0:
         raise SpecError("the 24-dot set tables were not found once in the file")
+    if t < image or m <= t < module_end or t + 52 > len(d):
+        raise SpecError(f"the 24-dot set tables at file 0x{t:x} are not in the program's code (load image from "
+                        f"0x{image:x}, outside the generator module 0x{m:x}..0x{module_end:x})")
     finsel, inisel = list(d[t + 10:t + 31]), list(d[t + 31:t + 52])
     if set(finsel) != set(range(4)) or set(inisel) != set(range(6)):
         raise SpecError("the 24-dot vowel tables are not 4 final / 6 initial sets")
