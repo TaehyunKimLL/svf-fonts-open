@@ -12,10 +12,11 @@ with `python3 -I` on untrusted downloads.
       above the glyph), glyphs past the file's end are blank. --first: the code of the glyph at the offset (0),
       --count: how many glyphs (default: through code 255; the other codes stay blank);
       --width 16: 16-wide glyphs (2 bytes a row) as the 8,192-byte 16x16 file `jamoset.py --eng` reads.
-  rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4] [--swap] -o OUT
-  rawcarve.py region --group FILE [FILE...] [--group FILE [FILE...] ...] [--unit 1|2|4] [--swap] -o OUT
+  rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4|8|16|32] [--swap] -o OUT
+  rawcarve.py region --group FILE [FILE...] [--group FILE [FILE...] ...] [--unit 1|2|4|8|16|32] [--swap] -o OUT
       a ROM region as a MAME driver loads it: the files of a group interleaved --unit bytes at a time (1:
-      ROM_LOAD16_BYTE / ROM_LOAD32_BYTE, 2: ROM_LOAD32_WORD / ROM_LOAD64_WORD), the groups one after the other
+      ROM_LOAD16_BYTE / ROM_LOAD32_BYTE, 2: ROM_LOAD32_WORD / ROM_LOAD64_WORD; 8..32: glyph halves, such as an
+      8-pixel strip of 16 rows in each half of a chip, cut apart with `cut`), the groups one after the other
       (a single file is a group of one); --swap swaps the bytes of each 16-bit word (ROM_LOAD16_WORD_SWAP).
       --group names one group's files as separate arguments (no comma splitting: a path with a comma in it), once
       per group; it is not mixed with the positional FILE,FILE groups.
@@ -23,16 +24,19 @@ with `python3 -I` on untrusted downloads.
       glyphs (1 bpp in any order, inverted, or multi-bit tiles reduced by the pen rule) as plain 1 bpp row-major glyphs
       one after another (ceil(W/8) x H bytes each), for binscan.py sets / runs, rawcarve.py bdf / eng / cut and
       jamoset.py --layout 844.
-  rawcarve.py bdf FILE --offset O --glyph WxH --chars ascii|ks-hangul|ks-nonhanja|ks-all [--dense | --grid L0,T0,PITCH]
-                  -o OUT.bdf
+  rawcarve.py bdf FILE --offset O --glyph WxH --chars ascii|ks-hangul|ks-nonhanja|ks-nonhangul|ks-all
+                  [--dense | --grid L0,T0,PITCH [--code euc|johab]] -o OUT.bdf
   rawcarve.py bdf FILE --offset O --glyph WxH --chars map --map MAP.txt -o OUT.bdf
       glyphs at an offset as a Unicode BDF (CHARSET_REGISTRY "ISO10646"), for `bdfface.py --hangul / --ascii` and
       `mkfont.py`. ascii: glyph i is code `--first` + i (default 0). ks-*: the KS X 1001 code of each glyph is found by
       `--dense` (glyph i is the i-th code of the set in KS order, the 2,350-syllable dumps) or `--grid L0,T0,PITCH`
       (glyph index = (lead - L0) * PITCH + (trail - T0): 0xA1,0xA1,94 for a full 94 x 94 table, 0x80,0x80,128 for
-      the Korean VGA font ROMs that 86Box reads). map: MAP.txt lines "GLYPH U+XXXX" (a glyph index and the code point
-      it draws; # starts a comment), for a font in a machine's own order (`msxfont.py kfn-map` writes one). Blank
-      glyphs are left out.
+      the Korean VGA font ROMs that 86Box reads); ks-nonhangul: the symbols, jamo and Hanja without the syllable rows.
+      --code johab: the grid indexes each symbol's or Hanja's Johab code (KS X 1001 annex 3: rows 1-12 at
+      D9-DE, the Hanja at E0-F9, two rows a lead, trails 31-7E and 91-FE) instead of its EUC-KR bytes, e.g.
+      --grid 0xD8,0x00,256 for a ROM addressed by those codes; the syllable rows have no such code. map: MAP.txt
+      lines "GLYPH U+XXXX" (a glyph index and the code point it draws; # starts a comment), for a font in a
+      machine's own order (`msxfont.py kfn-map` writes one). Blank glyphs are left out.
   rawcarve.py compose FILE --spec SPEC.json [--syllables ks|all] [--eng FILE2 --eng-offset O] -o OUT.bdf
       a jamo-piece font with its own set rules (read from the driver's code) composed into syllables, as a Unicode BDF:
       the KS X 1001 2,350 (ks, the default) or all 11,172 (all). See "Compose spec" below.
@@ -61,7 +65,9 @@ Compose spec (JSON). Jamo are numbered as Unicode numbers them: L 0..18 (ã„±..ã…
 A syllable is the OR of its pieces, as the drivers draw it. `--spec spc1500` (the name always means it; a file of that
 name is ./spc1500) is the built-in spec of the Samsung
 SPC-1500 Hangul ROMs (spc1500_spec), for the 32 KB region `rawcarve.py region ss150fnt.bin ss151fnt.bin ss152fnt.bin
-ss153fnt.bin` writes. `jamoset.py --layout spec --spec SPEC` turns the same spec into an exact jamo set.
+ss153fnt.bin` writes. `--spec sambo-elite` is the built-in spec of the TriGem (Sambo) ELITE Hangul card's EPROMs
+(sambo_elite_spec): initial-and-vowel cells in U18 and finals in U19, for the 80 KB region `rawcarve.py region U18 U19`
+writes. `jamoset.py --layout spec --spec SPEC` turns the same spec into an exact jamo set.
 """
 
 import argparse
@@ -104,6 +110,8 @@ def ks_codes(which):
             continue
         if which == "ks-nonhanja" and lead >= 0xCA:
             continue
+        if which == "ks-nonhangul" and 0xB0 <= lead <= 0xC8:
+            continue
         for trail in range(0xA1, 0xFF):
             try:
                 ch = bytes((lead, trail)).decode("euc_kr")
@@ -111,6 +119,24 @@ def ks_codes(which):
                 continue
             out.append((lead, trail, ord(ch)))
     return out
+
+
+def johab_symbol(lead, trail):
+    """The Johab code (KS X 1001 annex 3) of a KS X 1001 symbol, jamo or Hanja given by its EUC-KR bytes, by its place
+    in the table: rows 1-15 from lead D9, Hanja rows (lead CA-FD) from E0, two rows a lead, the first row on trails
+    31-7E and 91-A0, the second on A1-FE. Row 4's jamo keep their table place (DAA1..), as the ROMs store them
+    (Python's johab codec moves the 51 modern ones to the syllable area); None for the syllable rows (16-41), which
+    Johab codes by their jamo."""
+    r, c = lead - 0xA0, trail - 0xA0
+    if r <= 15:
+        k, base = r - 1, 0xD9
+    elif r >= 42:
+        k, base = r - 42, 0xE0
+    else:
+        return None
+    if k % 2 == 0:
+        return base + k // 2, c + 0x30 if c <= 78 else c + 0x42
+    return base + k // 2, c + 0xA0
 
 
 def bdf_text(glyphs, w, h, ascent, name, advance=None):
@@ -243,11 +269,19 @@ def cmd_bdf(a):
     else:
         if not a.dense and not a.grid:
             raise CarveError("ks-* needs --dense or --grid L0,T0,PITCH")
+        if a.code == "johab" and not a.grid:
+            raise CarveError("--code johab needs --grid L0,T0,PITCH")
         places = []
         for i, (lead, trail, cp) in enumerate(ks_codes(a.chars)):
             if a.dense:
                 idx = i
             else:
+                if a.code == "johab":
+                    jc = johab_symbol(lead, trail)
+                    if jc is None:
+                        raise CarveError(f"--code johab: {lead:02X}{trail:02X} is a syllable, which has no symbol code "
+                                         f"(use --chars ks-nonhangul)")
+                    lead, trail = jc
                 l0, t0, pitch = a.grid
                 if lead < l0 or not t0 <= trail < t0 + pitch:
                     raise CarveError(f"--grid {l0:#x},{t0:#x},{pitch}: code {lead:02X}{trail:02X} is outside the grid "
@@ -372,7 +406,32 @@ def spc1500_spec():
             "final": {"by_vowel": [f"F{SPC1500_JONG[JUNG_FIELD[v]] - 1}" for v in range(21)]}}
 
 
-BUILTIN_SPECS = {"spc1500": spc1500_spec}
+# TriGem (Sambo) "ELITE" Hangul display card: the EPROM U18 holds an initial-and-vowel cell for every Johab initial
+# code i (0..31) and vowel code v (0..31), without and with a final: 16x16 in 8-pixel strips at (i * 64 + v * 2 +
+# (final != fill)) * 32, inverted; U19 holds the finals at their Johab final code f * 32 (four identical copies of 32
+# from 0). A syllable is the OR of the two cells, the Johab code's fields used as the address. Region: U18 then U19.
+ELITE_FINAL_CODE = tuple(range(2, 18)) + tuple(range(19, 30))  # Unicode T 1..27 -> the Johab final code
+
+
+def sambo_elite_spec():
+    """The compose spec of the ELITE card's Hangul EPROMs, for the 80 KB region `rawcarve.py region U18 U19` writes
+    (U18 at 0, U19 at 0x10000). The initial sets are the precomposed initial-and-vowel cells (one set per vowel,
+    without and with a final, plus the vowel-less column for a lone initial); the medial is a blank piece."""
+    sets = {"IV": {"offset": (2 * 64 + 2 * 2) * 32, "stride": 64 * 32, "order": "strips"},
+            "M": {"offset": 0, "stride": 32, "order": "strips"},
+            "F": {"offset": 0x10000, "stride": 32, "order": "strips", "slots": list(ELITE_FINAL_CODE)}}
+    for v in range(21):
+        for f in (0, 1):
+            sets[f"CV{JUNG_FIELD[v]}{'F' if f else ''}"] = {"offset": (2 * 64 + JUNG_FIELD[v] * 2 + f) * 32,
+                                                           "stride": 64 * 32, "order": "strips"}
+    return {"cell": [16, 16], "invert": True, "sets": sets,
+            "initial": {"nofinal": [f"CV{JUNG_FIELD[v]}" for v in range(21)],
+                        "final": [f"CV{JUNG_FIELD[v]}F" for v in range(21)], "novowel": "IV"},
+            "medial": {"nofinal": [["M", 0]] * 21, "final": [["M", 0]] * 21},
+            "final": {"set": "F"}}
+
+
+BUILTIN_SPECS = {"spc1500": spc1500_spec, "sambo-elite": sambo_elite_spec}
 
 
 def load_spec(path):
@@ -537,13 +596,16 @@ def main(argv=None):
     p.add_argument("file")
     p.add_argument("--offset", type=binscan.nonneg, default=0)
     geometry(p)
-    p.add_argument("--chars", choices=("ascii", "ks-hangul", "ks-nonhanja", "ks-all", "map"), required=True)
+    p.add_argument("--chars", choices=("ascii", "ks-hangul", "ks-nonhanja", "ks-nonhangul", "ks-all", "map"),
+                   required=True)
     p.add_argument("--map", default=None, help="--chars map: lines GLYPH U+XXXX")
     p.add_argument("--first", type=binscan.nonneg, default=0, help="ascii: the code of the glyph at the offset (0)")
     p.add_argument("--count", type=binscan.positive, default=None, help="ascii: glyphs to read (256)")
     p.add_argument("--dense", action="store_true")
     p.add_argument("--grid", type=lambda s: tuple(int(x, 0) for x in s.split(",")), default=None,
                    metavar="L0,T0,PITCH")
+    p.add_argument("--code", choices=("euc", "johab"), default="euc",
+                   help="--grid: index the codes' EUC-KR bytes (euc) or their Johab symbol and Hanja codes (johab)")
     p.add_argument("--ascent", type=int, default=None)
     p.add_argument("--name", default="carved")
     p.add_argument("-o", "--output", required=True)
@@ -561,16 +623,16 @@ def main(argv=None):
     p.add_argument("groups", nargs="*", metavar="FILE[,FILE...]")
     p.add_argument("--group", action="append", nargs="+", metavar="FILE",
                    help="one group's files, each a whole path (commas are not split); repeat for the next group")
-    p.add_argument("--unit", type=int, choices=(1, 2, 4), default=1,
+    p.add_argument("--unit", type=int, choices=(1, 2, 4, 8, 16, 32), default=1,
                    help="bytes taken from each file of a group in turn (1: ROM_LOAD16_BYTE / ROM_LOAD32_BYTE, "
-                   "2: ROM_LOAD32_WORD / ROM_LOAD64_WORD)")
+                   "2: ROM_LOAD32_WORD / ROM_LOAD64_WORD, 8..32: glyph halves)")
     p.add_argument("--swap", action="store_true", help="swap the bytes of every 16-bit word (ROM_LOAD16_WORD_SWAP)")
     p.add_argument("-o", "--output", required=True)
     p.set_defaults(fn=cmd_region)
 
     p = sub.add_parser("compose")
     p.add_argument("file")
-    p.add_argument("--spec", required=True, help="a JSON compose spec, or a built-in one: spc1500")
+    p.add_argument("--spec", required=True, help="a JSON compose spec, or a built-in one: spc1500, sambo-elite")
     p.add_argument("--invert", action="store_true",
                    help="ink is the 0 bits, in the --eng font and every set that does not say \"invert\": false")
     p.add_argument("--syllables", choices=("ks", "all"), default="ks")

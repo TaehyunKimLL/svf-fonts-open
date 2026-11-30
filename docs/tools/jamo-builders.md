@@ -29,7 +29,7 @@ HangulTalk, HWP 1.x) but is not tied to one game.
 - an HWP 1.x `HANGUL.SFT` / `HANGUL1/2/3.PFT` (`hwp1`, `--face 0..2`): the JSET tables are HWP.EXE's own rule for the
   face, read through `hwpfont.py`; an HWP 3.0 `HAN16_*.FNT` (`844-hwp3`: the 360-glyph 8x4x4 set after its 2,350
   syllables);
-- any font a `rawcarve.py` compose spec describes (`spec`, with `--spec SPEC.json` or the built-in `spc1500`): the
+- any font a `rawcarve.py` compose spec describes (`spec`, with `--spec SPEC.json` or the built-in `spc1500` or `sambo-elite`): the
   positional file is the bytes the spec's offsets point into, and the JSET is the spec's own rule, exact;
 - `--eng` a raw 8x16 DOS English font (2048 or 4096 bytes), a 16x16 one (8192 bytes: 256 glyphs of 16 rows of 2 bytes, as
   `rawcarve.py eng --width 16` writes; it steps by the right edge of the ink of 0-9, A-Z and a-z plus their smallest left
@@ -61,7 +61,7 @@ HangulTalk `fbit` resource fork, a mode of its own: it takes no `--from-*`, `--e
 | `--layout` (required) | all | a set system: `1044-san`, `621`, `844`, `844-hbios24`, `844-hwp3`, `844-ihnm`, `dkb-printer-12x4x4`, `dkb-printer-7x2x2`, `hanterm-844`, `hanterm-johab`, `hwp1`, `kyra-lok`, `mac-fbit-45sets`, `spec`, `adaptive[:NI,NM,NF]`. `adaptive` needs `--from-ttf` or `--from-svf`; `mac-fbit-45sets` and `hwp1` are modes of their own (the positional file is the `fbit` resource fork, the HWP 1.x Hangul file) |
 | `--face N` (0) | `source`, `hwp1` | typeface of a Dokkaebi printer font (0 or 1), of an HWP 1.x Hangul file (0, 1, 2) |
 | `--eng FILE` (none) | `source`, `hwp1`, `--from-ttf`, `--from-svf` | raw 8x16 English font for ASCII (2048 or 4096 bytes; the 12x24, 20x40 and 24x48 faces and the HWP English fonts above also read); refused with `--bpp 2` and with `mac-fbit-45sets` |
-| `--spec SPEC.json\|spc1500` (none) | `spec` | the `rawcarve.py` compose spec of the positional file (a JSON file, or the built-in `spc1500`: that name always means the built-in, a file of that name is given as `./spc1500`); a JSET initial set per initial piece set the spec names (its `novowel` set first), a medial set per medial table (`nofinal`, `final`, and the `*_kk` tables, which make two lead classes), a final set per final piece set, two tail classes; refused with another layout |
+| `--spec SPEC.json\|spc1500\|sambo-elite` (none) | `spec` | the `rawcarve.py` compose spec of the positional file (a JSON file, or the built-in `spc1500` or `sambo-elite`: that name always means the built-in, a file of that name is given as `./spc1500`); a JSET initial set per initial piece set the spec names (its `novowel` set first), a medial set per medial table (`nofinal`, `final`, and the `*_kk` tables, which make two lead classes), a final set per final piece set, two tail classes; refused with another layout |
 | `--eng-advance N` (none) | where `--eng` is | the step of the `--eng` glyphs of a 16x16, 12x24, 20x40 or 24x48 English font (1..255; refused for an 8x16 one, which steps by 8) |
 | `--eng-face N` (0) | where `--eng` is | the face of an HWP 1.x `ASCII.SFT` / `ASCII.PFT` given as `--eng` (0..5: Myeongjo, Gothic, superscript, subscript, italic, script by HWP's menu) |
 | `--base FILE` (none) | `source`, `hwp1`, `--from-ttf` | SVFN v3 whose non-syllable glyphs are kept (same cell, 1 bpp); ignored by `--from-svf` (the input face is the base); refused with `--bpp 2` and with `mac-fbit-45sets` |

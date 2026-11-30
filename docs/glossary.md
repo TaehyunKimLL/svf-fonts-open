@@ -71,7 +71,7 @@ using lead bytes `0x81–0xC6` and ASCII-overlapping trail bytes. See [CP949 (UH
 ### Johab (조합형, CP1361)
 A 16-bit Korean encoding (KS C 5601-1992 Annex 3, CP1361) packing initial, medial and final jamo into `1 + 5 + 5 + 5`
 bits so all 11,172 syllables fit directly (for example, `한` = `0xD065`). The word also refers to jamo-combining fonts.
-See [Johab (CP1361)](hangul-encodings.md#4-johab-cp1361-a-16-bit-bit-field-not-a-grid) and [Johab and jamo sets](jamo-sets.md).
+See [Johab (CP1361)](hangul-encodings.md#4-johab-cp1361-a-16-bit-bit-field-not-a-grid) and [Johab and jamo sets](jamo-sets.md); a Hangul display card that keeps a Johab font in ROM is read in [TriGem (Sambo) ELITE](recipes/sambo-elite.md#trigem-sambo-elite-hangul-display-card).
 
 ### Unicode (유니코드)
 The universal coded character set (`U+0000..U+10FFFF`), jointly maintained with ISO/IEC 10646. It defines both all 11,172
@@ -362,11 +362,11 @@ Decomposing a precomposed Korean font into a jamo set of reusable initial, media
 
 ### Jamo set (자모 세트)
 An SVF face with flags bit 1 set that stores jamo pieces plus a `JSET` block and composes all 11,172 modern Hangul
-syllables on the fly (typically ~1/6 the size of a 2,350-syllable precomposed face). See [Johab and jamo sets](jamo-sets.md).
+syllables on the fly (typically ~1/6 the size of a 2,350-syllable precomposed face). See [Johab and jamo sets](jamo-sets.md); DOS Hangul BIOS drivers that hold one are in [DOS Hangul BIOS drivers](recipes/hangul-drivers.md#hangul-drivers-summary).
 
 ### Recipe (레시피)
 A documented, tested command sequence in `docs/recipes/` turning one kind of source font (outline, BDF, DOS raw, ROM,
-OS/2, Windows, Classic Mac) into an SVF face with measured outputs. See [Recipes index](recipes.md).
+OS/2, Windows, Classic Mac) into an SVF face with measured outputs; a font card's ROM is the case of [OMNI BLACKBOX Plus](recipes/omni-blackbox.md). See [Recipes index](recipes.md).
 
 ### Maker (`SVF maker`)
 The local HTTP server (`maker/server.py`) and Electron desktop app (`desktop/`) that detect input font formats, run the

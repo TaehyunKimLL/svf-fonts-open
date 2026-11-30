@@ -9,7 +9,7 @@
 ## 7. 파일 안의 폰트를 찾아 잘라 내기
 
 실행 예는 [recipes/programs-and-drivers.ko.md](../recipes/programs-and-drivers.ko.md#claude와-함께-프로그램이나-데이터-파일-안의-폰트-찾기)(DOS TSR, DOS 드라이버),
-[recipes/rom-86box.ko.md](../recipes/rom-86box.ko.md#한글-vga-폰트-rom-86box)(한글 VGA 폰트 ROM)와 [recipes/os2.ko.md](../recipes/os2.ko.md#os2-한글-폰트완성형에서-완성형-페이스와-자모-세트-만들기)(OS/2)에 있다. 이 도구들은 바이트만 읽고
+[recipes/rom-86box.ko.md](../recipes/rom-86box.ko.md#한글-vga-폰트-rom-86box)(한글 VGA 폰트 ROM), [recipes/hangul-drivers.ko.md](../recipes/hangul-drivers.ko.md#hangul-drivers-summary)(DOS 한글 BIOS 드라이버)와 [recipes/os2.ko.md](../recipes/os2.ko.md#os2-한글-폰트완성형에서-완성형-페이스와-자모-세트-만들기)(OS/2)에 있다. 이 도구들은 바이트만 읽고
 파일의 코드를 실행하지 않는다. 내려받은 파일에는 `python3 -I`로 실행하라.
 
 ### `tools/binscan.py`
@@ -125,6 +125,38 @@
 **내부 모듈.** 없음. **서드파티.** 없음. **테스트.** `tools/test_extract.py`(명령어 패턴과 표를 가진 합성 .COM. 명세의
 기하와 조합한 음절).
 
+### `tools/hangulbios.py`
+
+**목적.** DOS 한글 BIOS 드라이버 세 가지의 `rawcarve.py compose` 명세와 `rawcarve.py bdf --chars map` 글리프 맵을 드라이버
+자신의 표에서 쓴다([recipes/hangul-drivers.ko.md](../recipes/hangul-drivers.ko.md#hangul-drivers-summary)): 유진 "Graphic Hangul BIOS for VGA" 3.10a(`HANGUL.COM`, 8x2x4 자모 세트와
+`HANJA.FNT`), 대우 HECON 4.00(`HECON.EXE`의 16 px 폰트 생성기 모듈, 행 잘림 10x4x4; `EH24.SYS`의 24도트 12x2x4 세트;
+`HJ24.SYS`).
+
+**상태.** 특수 목적(드라이버 계열 둘). `nkpspec.py`와 같은 종류다.
+
+**입력.** `eugene`: .COM 이미지. 표 주소는 두 한글 루틴의 명령어 바이트에서 얻는다. `hecon16`: `HECON.EXE`. 모듈은 배너
+"HanGeul font generator module for DAEWOO HECON"으로 찾는다(세그먼트는 그 0x10 바이트 앞에서 시작한다). `hecon24`:
+`HECON.EXE`. 21 바이트 중성 표 둘이 벌 기준값 `00 1B 36 51 00 13 26 39 4C 5F` 뒤에 있다. `EH24.SYS`도 받으며, 배치대로
+51,240 바이트여야 한다. `eugene-hanja`: `HANJA.FNT`(196,608 바이트, 빠진 글자 상자가 든 슬롯은 뺀다). `hj24`: `HJ24.SYS`
+(416,232 바이트, 크기만 읽는다). `ksrows`는 파일을 받지 않는다. 서명 하나만 믿지 않는다: `eugene`은 표의 값을 모두 8x2x4
+규칙과 맞춰 보고 316 글리프 폰트가 파일 안에 있는지 본다. `hecon16`은 모듈 헤더(파일 안에 드는 u16 크기, u16 0x10, 진입점
+0x98, A4행 표), 선택 표가 초성 5 / 종성 4 벌을 쓰는지, 조각 벌 18개의 행이 16행 셀 안에 들고 서로 이어지며 레코드 표에서
+정확히 끝나는지 본다. `hecon24`는 `hecon16` 검사를 모두 통과하는 MZ 프로그램과, 로드 이미지 안이면서 생성기 모듈 밖에 한 번만 나오는 벌 기준값을 요구한다.
+
+**출력.** JSON 명세(오프셋과 규칙뿐, 글리프 없음) 또는 맵("GLYPH U+XXXX" 줄). `eugene-hanja`: 96 슬롯짜리 행 64개, CA..FD행
+다음 A1..AC행, 슬롯 s = 둘째 바이트 A0 + s. `hj24`: 글리프 1부터 A4행을 뺀 A1..AC행의 KS C 5601-1987 기호(A2는 A2E5까지),
+다음 한자 4,888자. `ksrows --rows A4[,A6]`: 글리프 0, 1, ...이 그 행들의 정의된 코드를 차례로(KS X 1001을 CP949로 풀므로
+A4D4는 U+3164).
+
+**사용법.** `python3 tools/hangulbios.py eugene|hecon16 FILE -o SPEC.json`, `python3 tools/hangulbios.py hecon24
+HECON.EXE EH24.SYS -o SPEC.json`, `python3 tools/hangulbios.py eugene-hanja HANJA.FNT -o MAP`, `python3
+tools/hangulbios.py hj24 HJ24.SYS -o MAP`, `python3 tools/hangulbios.py ksrows --rows A4 -o MAP`. 루틴, 배너, 헤더, 표가
+없거나 기대한 모양이 아니거나, 오프셋이 파일 밖이거나, 파일이 배치의 크기가 아니면 출력 파일 없이 메시지와 함께 종료 코드 1.
+
+**내부 모듈.** 없음. **서드파티.** 없음. **테스트.** `tools/test_hangulbios.py`(명령어 패턴, 모듈 헤더, 배너와 표를 가진 합성
+이미지; `rawcarve.py compose`로 조합한 음절; 맵; 거부: 모듈 없는 배너, 잘린 모듈, 깨진 헤더·레코드·선택 표, 범위 밖이거나
+틈이 있는 벌, 서명만 있는 조각, 두 번 나오는 서명, 틀린 파일 크기, 무작위 바이트).
+
 ### `tools/rawcarve.py`
 
 **목적.** `binscan.py`로 찾은 폰트를 파일에서 잘라 다른 도구가 읽는 것으로 만든다: 날 바이트, 원시 8x16 영문 폰트, ASCII나 KS X 1001
@@ -138,7 +170,8 @@
 **출력.** `cut`: 그 바이트. `eng`: 4,096 바이트(8x16 글리프 256개. 8xH 폰트는 16행으로 채우고 위에 `--top`행), `--width 16`이면 8,192
 바이트(16x16 글리프 256개, 한 행 2바이트). `--first C`는 오프셋에 있는 글리프의 코드, `--count N`은 읽을 글리프 수(나머지 코드는 빈 칸), `--invert`는 0 비트를 잉크로 읽는다. `region`: 각
 묶음(`A,B[,C,D]`)의 파일을 `--unit` 1, 2, 4바이트씩 번갈아 엮고(MAME의 `ROM_LOAD16_BYTE` / `ROM_LOAD32_BYTE` = 1, `ROM_LOAD32_WORD` /
-`ROM_LOAD64_WORD` = 2) 묶음을 차례로 잇는다. `--swap`은 워드마다 두 바이트를 바꾼다(`ROM_LOAD16_WORD_SWAP`). 한 묶음의 파일은 크기가
+`ROM_LOAD64_WORD` = 2. 8, 16, 32는 글리프의 반쪽: 트라이젬 ELITE 카드는 글리프의 왼쪽 스트립을 칩의 아래 절반에, 오른쪽 스트립을 위
+절반에 두므로 `cut`으로 나눈 뒤 `--unit 16`으로 잇는다) 묶음을 차례로 잇는다. `--swap`은 워드마다 두 바이트를 바꾼다(`ROM_LOAD16_WORD_SWAP`). 한 묶음의 파일은 크기가
 같고 단위의 배수여야 하며, 최대 64 MiB(읽기 전에 파일 크기로 확인한다. 빈 묶음은 거부한다). `ink`: `--offset`부터의 글리프(`--count`, 기본은 들어가는 만큼
 전부. 들어가는 것보다 많으면 거부한다)를 한 글리프에 ceil(W/8) x H
 바이트인 평범한 1 bpp 행 우선 글리프로 차례로: 반전되었거나 스트립 순서이거나 여러 비트인 폰트를 `binscan.py sets`, `rawcarve.py cut` /
@@ -150,17 +183,21 @@
 
     python3 tools/rawcarve.py cut FILE --offset O --length N -o OUT
     python3 tools/rawcarve.py eng FILE --offset O [--height H] [--top T] [--first C] [--count N] [--width 8|16] [--invert] -o OUT
-    python3 tools/rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4] [--swap] -o OUT
+    python3 tools/rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4|8|16|32] [--swap] -o OUT
     python3 tools/rawcarve.py ink FILE (--glyph WxH [--order O] | --gfx LAYOUT [--bg PEN | --fg PENS]) [--invert] \
         [--offset O] [--count N] -o OUT
     python3 tools/rawcarve.py bdf FILE [--offset O] (--glyph WxH | --gfx LAYOUT) [--invert] \
-        --chars ascii|ks-hangul|ks-nonhanja|ks-all [--first C] [--count N] [--dense | --grid L0,T0,PITCH] [--ascent A] -o OUT.bdf
+        --chars ascii|ks-hangul|ks-nonhanja|ks-nonhangul|ks-all [--first C] [--count N] \
+        [--dense | --grid L0,T0,PITCH [--code euc|johab]] [--ascent A] -o OUT.bdf
     python3 tools/rawcarve.py bdf FILE [--offset O] --glyph WxH --chars map --map MAP.txt [--ascent A] -o OUT.bdf
-    python3 tools/rawcarve.py compose FILE --spec SPEC.json|spc1500 [--invert] [--syllables ks|all] \
+    python3 tools/rawcarve.py compose FILE --spec SPEC.json|spc1500|sambo-elite [--invert] [--syllables ks|all] \
         [--eng FILE2 --eng-offset O --eng-height H --eng-top T] [--ascent A] -o OUT.bdf
 
 `bdf --chars ks-*`는 각 KS X 1001 코드를 `--dense`(글리프 i = 그 집합의 i번째 코드: 2,350 음절 덤프) 또는 `--grid L0,T0,PITCH`(글리프 =
-(lead - L0) x PITCH + (trail - T0): 전체 표는 `0xA1,0xA1,94`, 한글 VGA ROM은 `0x80,0x80,128`)로 놓는다(lead가 L0보다 작거나 trail이 T0 .. T0 + PITCH - 1 밖인 코드는 거부한다). `--chars map`은 `--map`의 `GLYPH U+XXXX` 줄마다
+(lead - L0) x PITCH + (trail - T0): 전체 표는 `0xA1,0xA1,94`, 한글 VGA ROM은 `0x80,0x80,128`)로 놓는다(lead가 L0보다 작거나 trail이 T0 .. T0 + PITCH - 1 밖인 코드는 거부한다).
+`ks-nonhangul`은 음절 행을 뺀 기호, 자모, 한자다. `--code johab`(`--grid`와 함께)은 기호와 한자를 EUC-KR 바이트 대신 조합형 코드(KS X
+1001 부속서 3: 1-12행은 lead D9-DE, 한자는 E0-F9, lead 하나에 두 행, 앞 행은 trail 31-7E와 91-A0, 뒤 행은 A1-FE. 4행 자모는 표 자리
+DAA1..를 그대로 쓴다)로 색인한다: 그 코드로 주소를 잡는 ROM은 `--grid 0xD8,0x00,256`. 음절 코드는 그런 코드가 없어 거부한다. `--chars map`은 `--map`의 `GLYPH U+XXXX` 줄마다
 글리프 GLYPH를 U+XXXX에 놓는다(기계 자신의 순서인 폰트. `msxfont.py kfn-map`이 하나를 쓴다. UTF-8, `#` 주석. 잘못된 줄이나
 파일 끝을 넘는 글리프는 파일과 줄을 밝혀 거부한다). 음수 오프셋,
 1보다 작은 `--length` / `--stride` / `--count`, 음수 `--first`, 16행을 넘는 `--top` + `--height`는 거부한다. `cut`, `eng`, `bdf`는
@@ -171,6 +208,8 @@
 (벌, 조각)(ㄱ / ㅋ용 다른 표를 둘 수 있다: 8x4x4 규칙), 모음별 종성 벌 또는 벌 하나, 그리고 폰트 자신의 모음 순서를 적는다.
 자모 번호는 유니코드의 번호다(형식은 모듈 docstring). `--spec spc1500`(이 이름은 언제나 내장 명세이며, 그 이름의 JSON 파일은 `./spc1500`)은 삼성 SPC-1500 한글 ROM의 내장
 명세(`spc1500_spec`, MAME `spc1500.cpp`에서; 참고 문헌 10)이며, `ss150fnt.bin` .. `ss153fnt.bin`을 차례로 이은 32 KB 영역에 쓴다.
+`--spec sambo-elite`(`sambo_elite_spec`)는 트라이젬(삼보) ELITE 한글 카드의 명세다: U18의 초성+중성 칸(조합형 필드로
+`(i * 64 + v * 2 + 받침 유무) * 32`), U19의 종성(`f * 32`), `region U18 U19`가 쓰는 80 KB 영역에 쓴다([recipes/sambo-elite.ko.md](../recipes/sambo-elite.ko.md)).
 `tools/specs/msx2-daewoo.json`은 대우 MSX2 자모 벌 폰트(CPC-300 / 400S ext ROM에서 잘라 낸 9,280바이트 블록, 레시피 참고)의 명세다.
 `jamoset.py --layout spec`도 같은 명세를 읽는다. 잘못된 오프셋, 명세, 빈 결과에는 메시지와 함께 종료 코드 1.
 
@@ -253,6 +292,30 @@ FreeType에 따라 달라진다(출력한다). 저장소의 그림은 Pillow 10.
 
 **내부 모듈.** `tbmfont.py`, `svfline.py`, `binscan.py`(그리고 실행하는 도구들). **서드파티.** Pillow(`mkfont.py`를 거쳐).
 **테스트.** `tools/test_tbmfont.py`(합성 BT16), `--check`.
+
+### `tools/doc_figures_sambo.py`
+
+**목적.** [recipes/sambo-elite.ko.md](../recipes/sambo-elite.ko.md)의 샘플 그림을 그린다: 트라이젬(삼보) ELITE 한글 카드의 EPROM에서
+레시피가 만드는 페이스로 쓴 네 줄과 글리프 판 셋(U18의 초성 ㄱ 칸, U19의 종성, U22의 첫 한자).
+
+**상태.** 특수 목적(문서). `tools/doc_figures_windows.py`의 짝으로, 그 `draw`와 `write_or_check`를 쓴다(2배, 흰 바탕에 검은 글자).
+
+**입력.** `--roms DIR`: 덤프 일곱 개가 레시피의 이름(`M27512@DIP28_ELITE_U18.BIN`, `M27128A@DIP28_ELITE_U19.BIN`,
+`M27512@DIP28_ELITE_U21.BIN` .. `U25.BIN`)으로 든 폴더. 스크립트에는 경로가 없다. 페이스는 임시 폴더에서 레시피의 명령(`rawcarve.py
+region`, `eng`, `compose --spec sambo-elite`, `cut`, `region --unit 16`, `bdf --code johab`, `bdfface.py`, `mkfont.py
+--only-listed`)을 `python3 -I`로 실행해 만든다.
+
+**출력.** `docs/images/recipes/sambo-elite/`의 `sambo-elite-text.png`, `sambo-elite-u18-row.png`, `sambo-elite-u19-finals.png`,
+`sambo-elite-hanja.png`(8비트 회색, 메타데이터 없음)와 그림마다 한 줄.
+
+**사용법.**
+
+    python3 -I tools/doc_figures_sambo.py --roms DIR [--out DIR] [--check]
+
+`--check`는 메모리에서 그려 `--out`의 파일과 바이트 단위로 비교한다(다르거나 파일이 없으면 종료 코드 1).
+
+**내부 모듈.** `doc_figures_windows.py`(그리고 그것을 거쳐 `svfline.py`, `binscan.py`). **서드파티.** Pillow(`mkfont.py`를 거쳐).
+**테스트.** `tools/test_recipes.py`(`SamboElite`, 합성 칩), `--check`.
 
 ### `tools/doc_figures_hbios.py`
 

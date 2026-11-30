@@ -24,7 +24,7 @@ Some tools also serve as libraries imported by other tools. The fitting modules
 | [Jamo-set builders and fitting libraries](tools/jamo-builders.md) | `jamoset.py`, `jamovec.py`, plus fitting modules (`jamoaa.py`, `jamoadapt.py`, `jamofit.py`, `jamoseg.py`) |
 | [Learned splitting, filling, merging and exceptions](tools/jamo-hybrid-and-patch.md) | `jamohybrid.py`, `jamonet.py`, `train_jamohybrid.py`, `jamofill.py`, `jamomerge.py`, `jamoexc.py` |
 | [Inspection, documentation figures, build and web tools](tools/inspection-and-build.md) | `facecheck.py`, `fontmetrics.py`, `svfline.py`, `vesa_lines.py`, `doc_figures_*.py`, `tools/build/*`, `web/*` |
-| [Finding and cutting fonts out of binaries and ROMs](tools/extraction.md) | `binscan.py`, `rawcarve.py`, `msxfont.py`, `msx1_harvest.py`, `nkpspec.py`, `os2dbcs.py`, `tbmfont.py`, Windows/HBIOS figures |
+| [Finding and cutting fonts out of binaries and ROMs](tools/extraction.md) | `binscan.py`, `rawcarve.py`, `msxfont.py`, `msx1_harvest.py`, `nkpspec.py`, `hangulbios.py`, `os2dbcs.py`, `tbmfont.py`, Windows/HBIOS/Sambo figures |
 | [Legacy format readers (Mac and HWP)](tools/legacy-readers.md) | `macfbit3.py`, `hwpfont.py`, `macsfnt.py` |
 
 On this page: [1. The SVFN kinds the tools produce](#1-the-svfn-kinds-the-tools-produce) · [9. Recipes](#9-recipes-input-format-to-svf) · [10. Tool limitations](#10-tool-limitations) · [11. References](#11-references) · [Moved sections](#moved-sections).
@@ -170,10 +170,12 @@ This reference was split into focused pages in `docs/tools/`. Links to old secti
 | <a id="toolsmsx1_harvestpy"></a>`#toolsmsx1_harvestpy` | [`tools/msx1_harvest.py`](tools/extraction.md#toolsmsx1_harvestpy) |
 | <a id="toolsmsxfontpy"></a>`#toolsmsxfontpy` | [`tools/msxfont.py`](tools/extraction.md#toolsmsxfontpy) |
 | <a id="toolsnkpspecpy"></a>`#toolsnkpspecpy` | [`tools/nkpspec.py`](tools/extraction.md#toolsnkpspecpy) |
+| <a id="toolshangulbiospy"></a>`#toolshangulbiospy` | [`tools/hangulbios.py`](tools/extraction.md#toolshangulbiospy) |
 | <a id="toolsrawcarvepy"></a>`#toolsrawcarvepy` | [`tools/rawcarve.py`](tools/extraction.md#toolsrawcarvepy) |
 | <a id="toolsos2dbcspy"></a>`#toolsos2dbcspy` | [`tools/os2dbcs.py`](tools/extraction.md#toolsos2dbcspy) |
 | <a id="toolstbmfontpy"></a>`#toolstbmfontpy` | [`tools/tbmfont.py`](tools/extraction.md#toolstbmfontpy) |
 | <a id="toolsdoc_figures_windowspy"></a>`#toolsdoc_figures_windowspy` | [`tools/doc_figures_windows.py`](tools/extraction.md#toolsdoc_figures_windowspy) |
+| <a id="toolsdoc_figures_sambopy"></a>`#toolsdoc_figures_sambopy` | [`tools/doc_figures_sambo.py`](tools/extraction.md#toolsdoc_figures_sambopy) |
 | <a id="toolsdoc_figures_hbiospy"></a>`#toolsdoc_figures_hbiospy` | [`tools/doc_figures_hbios.py`](tools/extraction.md#toolsdoc_figures_hbiospy) |
 | <a id="8-legacy-format-readers"></a>`#8-legacy-format-readers` | [8. Legacy format readers](tools/legacy-readers.md#8-legacy-format-readers) |
 | <a id="toolsmacfbit3py"></a>`#toolsmacfbit3py` | [`tools/macfbit3.py`](tools/legacy-readers.md#toolsmacfbit3py) |

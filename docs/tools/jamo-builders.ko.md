@@ -27,7 +27,7 @@ HangulTalk, HWP 1.x)의 이름을 갖지만 특정 게임에 묶여 있지 않�
 - Mac HangulTalk 1.0 `fbit` 리소스 포크(`mac-fbit-45sets`). 원시 리소스 맵에서 파싱한다;
 - HWP 1.x `HANGUL.SFT` / `HANGUL1/2/3.PFT`(`hwp1`, `--face 0..2`): JSET 표는 그 페이스에 대한 HWP.EXE 자체의 규칙이며 `hwpfont.py`를
   통해 읽는다. HWP 3.0 `HAN16_*.FNT`(`844-hwp3`: 음절 2,350자 뒤의 360개 조각으로 이루어진 8x4x4 벌 체계);
-- `rawcarve.py` compose 명세가 설명하는 모든 폰트(`spec`, `--spec SPEC.json` 또는 내장 `spc1500`): 위치 인자 파일은 명세의
+- `rawcarve.py` compose 명세가 설명하는 모든 폰트(`spec`, `--spec SPEC.json` 또는 내장 `spc1500`, `sambo-elite`): 위치 인자 파일은 명세의
   오프셋이 가리키는 바이트이고, JSET은 명세 자신의 규칙 그대로다(정확);
 - `--eng` 원시 8x16 DOS 영문 폰트(2048 또는 4096바이트), 16x16 영문 폰트(8192바이트: 2바이트 16행짜리 글리프 256개,
   `rawcarve.py eng --width 16`이 쓰는 것. 전진 폭은 0-9, A-Z, a-z 잉크의 오른쪽 끝에 그들의 가장 작은 왼쪽 여백을 더한 값(잉크가 없으면 16), 또는
@@ -60,7 +60,7 @@ hanterm BDF, Kyra `.BIT`, Dokkaebi FNT, HWP 3.0 HAN16 FNT 파일), `mac-fbit-45s
 | `--layout` (필수) | 모든 모드 | 벌 체계: `1044-san`, `621`, `844`, `844-hbios24`, `844-hwp3`, `844-ihnm`, `dkb-printer-12x4x4`, `dkb-printer-7x2x2`, `hanterm-844`, `hanterm-johab`, `hwp1`, `kyra-lok`, `mac-fbit-45sets`, `spec`, `adaptive[:NI,NM,NF]`. `adaptive`는 `--from-ttf` 또는 `--from-svf`가 필요하다. `mac-fbit-45sets`와 `hwp1`은 독자적인 모드이다(위치 인자 파일이 `fbit` 리소스 포크, HWP 1.x 한글 파일) |
 | `--face N` (0) | `source`, `hwp1` | Dokkaebi 프린터 폰트의 서체(0 또는 1), HWP 1.x 한글 파일의 페이스(0, 1, 2) |
 | `--eng FILE` (없음) | `source`, `hwp1`, `--from-ttf`, `--from-svf` | ASCII용 원시 8x16 영문 폰트(2048 또는 4096바이트; 12x24, 20x40, 24x48 페이스와 위의 HWP 영문 폰트도 읽는다). `--bpp 2` 및 `mac-fbit-45sets`와 함께면 거부된다 |
-| `--spec SPEC.json\|spc1500` (없음) | `spec` | 위치 인자 파일의 `rawcarve.py` compose 명세(JSON 파일, 또는 내장 `spc1500`: 이 이름은 언제나 내장 명세이고, 그 이름의 파일은 `./spc1500`으로 준다). 명세가 이름 붙인 초성 조각 벌마다 JSET 초성 벌 하나(`novowel` 벌이 먼저), 중성 표마다 중성 벌 하나(`nofinal`, `final`, 그리고 초성 부류를 둘로 만드는 `*_kk` 표), 종성 조각 벌마다 종성 벌 하나, 종성 부류 둘. 다른 배치와 함께 주면 거부한다 |
+| `--spec SPEC.json\|spc1500\|sambo-elite` (없음) | `spec` | 위치 인자 파일의 `rawcarve.py` compose 명세(JSON 파일, 또는 내장 `spc1500`, `sambo-elite`: 이 이름은 언제나 내장 명세이고, 그 이름의 파일은 `./spc1500`으로 준다). 명세가 이름 붙인 초성 조각 벌마다 JSET 초성 벌 하나(`novowel` 벌이 먼저), 중성 표마다 중성 벌 하나(`nofinal`, `final`, 그리고 초성 부류를 둘로 만드는 `*_kk` 표), 종성 조각 벌마다 종성 벌 하나, 종성 부류 둘. 다른 배치와 함께 주면 거부한다 |
 | `--eng-advance N` (없음) | `--eng`가 있는 곳 | 16x16, 12x24, 20x40, 24x48 영문 폰트의 `--eng` 글리프 전진 폭(1..255. 전진 폭이 8인 8x16 폰트에는 거부한다) |
 | `--eng-face N` (0) | `--eng`가 있는 곳 | `--eng`로 준 HWP 1.x `ASCII.SFT` / `ASCII.PFT`의 페이스(0..5: HWP 메뉴의 명조, 고딕, 위첨자, 아래첨자, 이탤릭, 필기체) |
 | `--base FILE` (없음) | `source`, `hwp1`, `--from-ttf` | 음절이 아닌 글리프를 유지하는 SVFN v3(같은 셀, 1 bpp). `--from-svf`는 무시한다(입력 페이스가 base이다). `--bpp 2` 및 `mac-fbit-45sets`와 함께면 거부된다 |

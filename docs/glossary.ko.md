@@ -70,7 +70,7 @@ Unified Hangul Code. EUC-KR을 그대로 유지하면서 선행 바이트 `0x81�
 ### 조합형 (Johab, CP1361)
 초성·중성·종성을 16비트 워드(`1 + 5 + 5 + 5`비트)에 직접 넣어 현대 한글 11,172자를 모두 표현하는 인코딩이다(KS C
 5601-1992 부속서 3, CP1361; 예: `한` = `0xD065`). 자모 조각을 조합해 그리는 글꼴 기법을 가리키기도 한다.
-[조합형 (CP1361)](hangul-encodings.ko.md#4-조합형-cp1361-격자가-아닌-16비트-비트-필드)과 [조합형과 자모 세트](jamo-sets.ko.md) 참고.
+[조합형 (CP1361)](hangul-encodings.ko.md#4-조합형-cp1361-격자가-아닌-16비트-비트-필드)과 [조합형과 자모 세트](jamo-sets.ko.md) 참고. 조합형 폰트를 ROM에 담은 한글 디스플레이 카드는 [트라이젬(삼보) ELITE](recipes/sambo-elite.ko.md#트라이젬삼보-elite-한글-디스플레이-카드)에서 읽는다.
 
 ### 유니코드 (Unicode)
 ISO/IEC 10646과 공동으로 유지하는 전 세계 단일 부호화 문자 집합(`U+0000..U+10FFFF`)이다. 완성형 현대 한글 11,172자
@@ -343,11 +343,11 @@ BIG 28)이다. 19×28 전체를 다 펼치지 않아 JSET 표 크기를 줄인�
 
 ### 자모 세트 (Jamo set)
 플래그 비트 1이 켜진 SVF 페이스로, 자모 조각과 `JSET` 블록을 담아 현대 한글 11,172음절을 실시간으로 조합한다(보통 2,350자
-완성형 페이스의 약 1/6 크기). [조합형과 자모 세트](jamo-sets.ko.md) 참고.
+완성형 페이스의 약 1/6 크기). [조합형과 자모 세트](jamo-sets.ko.md) 참고. 자모 세트를 가진 DOS 한글 BIOS 드라이버는 [DOS 한글 BIOS 드라이버](recipes/hangul-drivers.ko.md#hangul-drivers-summary)에 있다.
 
 ### 레시피 (Recipe)
 아웃라인, BDF, DOS 원시, ROM, OS/2, Windows, 클래식 Mac 등 입력 형식별로 SVF 페이스를 만드는 검증된 명령 절차와 측정
-기록(`docs/recipes/`)이다. [레시피 색인](recipes.ko.md) 참고.
+기록(`docs/recipes/`)이다. 폰트 카드의 ROM은 [옴니 블랙박스 플러스](recipes/omni-blackbox.ko.md)의 경우다. [레시피 색인](recipes.ko.md) 참고.
 
 ### 메이커 (`SVF maker`, Maker)
 입력 폰트 형식을 자동 감지해 이 저장소의 변환 도구를 실행하고 WebAssembly로 결과를 미리 보는 로컬 HTTP 서버(`maker/server.py`)와

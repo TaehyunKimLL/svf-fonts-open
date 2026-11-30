@@ -363,11 +363,11 @@ What the sources say about the market:
   Hanja of KS C 5601 [44].
 - By the late 1980s more than twenty makers sold Hangul cards, Sambo's among them under the name "엘리트보드" [43]
   (Economy21's article was not re-read for this page: its site certificate had expired; the figures follow the
-  summary in the Sambo ELITE recipe).
+  summary in the [Sambo ELITE recipe](recipes/sambo-elite.md#trigem-sambo-elite-hangul-display-card)).
 - **Font cards behind a TSR.** Some products were a font card plus a software BIOS: the OMNI BLACKBOX Plus (Daou Tech, 1992)
   kept every glyph in the ROM of its card and drew through the VGA or Hercules adapter already in the machine, its
   `BBPVGA` and `BBPHER` drivers reading the glyphs from the card; an etnews column names 옴니테크's 「블랙박스」 among the
-  popular Hangul cards of the early 1990s beside 마이한글, 한메한글 and 태백한글 [45] (see the OMNI BLACKBOX recipe).
+  popular Hangul cards of the early 1990s beside 마이한글, 한메한글 and 태백한글 [45] (see the [OMNI BLACKBOX recipe](recipes/omni-blackbox.md); the Eugene, Hyundai, Daewoo and Samsung drivers, which are software Hangul BIOS programs rather than font cards, are in [DOS Hangul BIOS drivers](recipes/hangul-drivers.md#hangul-drivers-summary)).
 
 **A worked example: the TriGem "ELITE" card.** The owner's board (REV D, "SSE-7" on the solder side) is an 8-bit ISA card.
 *Seen on the board:* a UM6845 CRT controller; four TriGem gate arrays TA2001–TA2004; a 16.257 MHz crystal; 64 KB of video
@@ -380,7 +380,7 @@ it. *Read from the EPROM dumps:* U18 and U19 hold a 조합형 font of initial-an
 Johab code's own bits, with the Hangul-mode English font and a 14-row code page 437 font; U21–U25 hold the KS C 5601
 symbols and all 4,888 Hanja addressed by their Johab codes. *Not known:* how the TA200x ASICs latch the code pair, what
 the TA4001 holds (perhaps a second Hanja set or a 완성형 font), and what the JM1 jumper (marked S / W / J) selects. The
-full ROM map and conversion commands are in the recipe (see the Sambo ELITE recipe).
+full ROM map and conversion commands are in the recipe (see the [Sambo ELITE recipe](recipes/sambo-elite.md#trigem-sambo-elite-hangul-display-card)).
 
 By 1988–1989, memory-resident software drivers (**TSRs**) drawing jamo pieces directly into HGC graphics memory replaced
 most hardware cards:

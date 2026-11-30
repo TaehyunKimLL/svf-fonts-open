@@ -85,7 +85,7 @@ MI1/MI2 "L" 페이스용으로 작성되었으나 게임 전용은 아니다.
 
 | 옵션 | 기본값 | 의미 |
 |---|---|---|
-| `--hangul FILE` (필수) | - | 한글 BDF |
+| `--hangul FILE...` (필수) | - | 한글 BDF. 여러 개(드라이버에서 잘라 낸 음절과 그 한자 파일)를 주면 한 페이스로 읽는다: 글자는 그것을 가진 첫 BDF에서 오고, 뒤 BDF의 글리프는 셀 안의 행을 지킨다(기준선을 첫 BDF의 FONT_ASCENT로 옮긴다) |
 | `--ascii FILE` (필수) | - | ASCII BDF 또는 HBF |
 | `--cell WxH` | `24x24` | 셀 |
 | `--ascent N` | ASCII 페이스의 FONT_ASCENT | ASCII 기준선의 셀 행 |

@@ -19,8 +19,9 @@ section 3, docs/johab/2026-10-14-johab-font-formats.md section 2):
   dkb-printer-7x2x2    Dokkaebi printer HANGUL16/24.FNT (--face 0|1)
   dkb-printer-12x4x4   Dokkaebi printer HANGUL40/48.FNT (--face 0|1)
   kyra-lok         Kyra LoK MK15.BIT, jamo-major 10x4x4, 15x15
-  spec             any font a rawcarve.py compose spec describes (--spec FILE.json, or the built-in spc1500): the
-                   spec's own sets and rule, exact (--check compares every syllable with rawcarve.py compose)
+  spec             any font a rawcarve.py compose spec describes (--spec FILE.json, or the built-in spc1500 or
+                   sambo-elite): the spec's own sets and rule, exact (--check compares every syllable with
+                   rawcarve.py compose)
 
   python3 jamoset.py --layout 844 GAM.KOR --eng SAN.ENG -o KOGAMJ.SVF --check
   python3 jamoset.py --layout dkb-printer-12x4x4 --face 1 HANGUL48.FNT -o DKB48J.SVF
@@ -3129,7 +3130,8 @@ def make_parser():
     ap.add_argument("--eng-face", type=int, default=0, help="--eng of an HWP 1.x ASCII file: its face (0..5, default 0)")
     ap.add_argument("--eng-advance", type=int, help="the step of the --eng glyphs of a 16x16, 12x24, 20x40 or 24x48 English "
                     "font (default: the font's own; a 16x16 font measures it from its ink)")
-    ap.add_argument("--spec", metavar="SPEC.json|spc1500", help="--layout spec: the rawcarve.py compose spec of the source "
+    ap.add_argument("--spec", metavar="SPEC.json|spc1500|sambo-elite",
+                    help="--layout spec: the rawcarve.py compose spec of the source "
                     "(a JSON file, or a built-in spec by name)")
     ap.add_argument("--base", help="SVFN v3 whose non-syllable glyphs are kept (same cell, 1 bpp)")
     ap.add_argument("-o", "--output", required=True)
@@ -3324,7 +3326,7 @@ def main_spec(ap, args):
         ap.error(f"--layout {SPEC_LAYOUT} takes the source font file (the bytes the spec's offsets point into), "
                  "no --from-* or --bpp 2")
     if not args.spec:
-        ap.error(f"--layout {SPEC_LAYOUT} needs --spec SPEC.json (or a built-in spec: spc1500)")
+        ap.error(f"--layout {SPEC_LAYOUT} needs --spec SPEC.json (or a built-in spec: spc1500, sambo-elite)")
     rc = _rawcarve()
     try:
         comp = rc.Composer(rc.read(args.source), rc.load_spec(args.spec))

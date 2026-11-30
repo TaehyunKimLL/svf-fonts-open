@@ -24,7 +24,7 @@
 | [자모 세트 빌더와 맞춤 모듈](tools/jamo-builders.ko.md) | `jamoset.py`, `jamovec.py`, 맞춤 모듈(`jamoaa.py`, `jamoadapt.py`, `jamofit.py`, `jamoseg.py`) |
 | [학습 분리·채우기·병합·예외 도구](tools/jamo-hybrid-and-patch.ko.md) | `jamohybrid.py`, `jamonet.py`, `train_jamohybrid.py`, `jamofill.py`, `jamomerge.py`, `jamoexc.py` |
 | [검사·문서 그림·빌드·웹 도구](tools/inspection-and-build.ko.md) | `facecheck.py`, `fontmetrics.py`, `svfline.py`, `vesa_lines.py`, `doc_figures_*.py`, `tools/build/*`, `web/*` |
-| [바이너리와 ROM에서 폰트 찾기·잘라 내기](tools/extraction.ko.md) | `binscan.py`, `rawcarve.py`, `msxfont.py`, `msx1_harvest.py`, `nkpspec.py`, `os2dbcs.py`, `tbmfont.py`, Windows/HBIOS 그림 |
+| [바이너리와 ROM에서 폰트 찾기·잘라 내기](tools/extraction.ko.md) | `binscan.py`, `rawcarve.py`, `msxfont.py`, `msx1_harvest.py`, `nkpspec.py`, `hangulbios.py`, `os2dbcs.py`, `tbmfont.py`, Windows/HBIOS/삼보 그림 |
 | [레거시 포맷 리더(Mac·HWP)](tools/legacy-readers.ko.md) | `macfbit3.py`, `hwpfont.py`, `macsfnt.py` |
 
 이 문서에 남은 절: [1. 도구가 만드는 SVFN 종류](#1-도구가-만드는-svfn-종류) · [9. 레시피](#9-레시피-입력-포맷에서-svf로) · [10. 도구의 제약](#10-도구의-제약) · [11. 참고 문헌](#11-참고-문헌) · [옮긴 절](#옮긴-절).
@@ -170,10 +170,12 @@ TTF/OTF, TTC, 가변 폰트, Mac 폰트, BDF/PCF/HBF, DOS 원시 폰트와 기�
 | <a id="toolsmsx1_harvestpy"></a>`#toolsmsx1_harvestpy` | [`tools/msx1_harvest.py`](tools/extraction.ko.md#toolsmsx1_harvestpy) |
 | <a id="toolsmsxfontpy"></a>`#toolsmsxfontpy` | [`tools/msxfont.py`](tools/extraction.ko.md#toolsmsxfontpy) |
 | <a id="toolsnkpspecpy"></a>`#toolsnkpspecpy` | [`tools/nkpspec.py`](tools/extraction.ko.md#toolsnkpspecpy) |
+| <a id="toolshangulbiospy"></a>`#toolshangulbiospy` | [`tools/hangulbios.py`](tools/extraction.ko.md#toolshangulbiospy) |
 | <a id="toolsrawcarvepy"></a>`#toolsrawcarvepy` | [`tools/rawcarve.py`](tools/extraction.ko.md#toolsrawcarvepy) |
 | <a id="toolsos2dbcspy"></a>`#toolsos2dbcspy` | [`tools/os2dbcs.py`](tools/extraction.ko.md#toolsos2dbcspy) |
 | <a id="toolstbmfontpy"></a>`#toolstbmfontpy` | [`tools/tbmfont.py`](tools/extraction.ko.md#toolstbmfontpy) |
 | <a id="toolsdoc_figures_windowspy"></a>`#toolsdoc_figures_windowspy` | [`tools/doc_figures_windows.py`](tools/extraction.ko.md#toolsdoc_figures_windowspy) |
+| <a id="toolsdoc_figures_sambopy"></a>`#toolsdoc_figures_sambopy` | [`tools/doc_figures_sambo.py`](tools/extraction.ko.md#toolsdoc_figures_sambopy) |
 | <a id="toolsdoc_figures_hbiospy"></a>`#toolsdoc_figures_hbiospy` | [`tools/doc_figures_hbios.py`](tools/extraction.ko.md#toolsdoc_figures_hbiospy) |
 | <a id="8-레거시-포맷-리더"></a>`#8-레거시-포맷-리더` | [8. 레거시 포맷 리더](tools/legacy-readers.ko.md#8-레거시-포맷-리더) |
 | <a id="toolsmacfbit3py"></a>`#toolsmacfbit3py` | [`tools/macfbit3.py`](tools/legacy-readers.ko.md#toolsmacfbit3py) |

@@ -90,7 +90,7 @@ the face lacks from jamo pieces fitted to the face (through `jamoset.fit_font`).
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--hangul FILE` (required) | - | Hangul BDF |
+| `--hangul FILE...` (required) | - | Hangul BDF; several (syllables cut from a driver and its Hanja file) are read as one face: a character comes from the first BDF that has it, and a later BDF's glyph keeps its row in the cell (its baseline moved to the first BDF's FONT_ASCENT) |
 | `--ascii FILE` (required) | - | ASCII BDF or HBF |
 | `--cell WxH` | `24x24` | cell |
 | `--ascent N` | ASCII face's FONT_ASCENT | cell row of the ASCII baseline |

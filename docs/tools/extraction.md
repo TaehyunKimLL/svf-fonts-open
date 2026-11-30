@@ -9,7 +9,7 @@ Numbered references (1–12) are listed in [References](../tools.md#11-reference
 ## 7. Finding and cutting fonts out of files
 
 The worked examples are in [recipes/programs-and-drivers.md](../recipes/programs-and-drivers.md#finding-a-font-inside-a-program-or-data-file-with-claude) (a
-DOS TSR, a DOS driver), [recipes/rom-86box.md](../recipes/rom-86box.md#korean-vga-font-roms-86box) (Korean VGA font ROMs) and [recipes/os2.md](../recipes/os2.md#os2-korean-fonts-완성형-to-a-precomposed-face-and-a-jamo-set)
+DOS TSR, a DOS driver), [recipes/rom-86box.md](../recipes/rom-86box.md#korean-vga-font-roms-86box) (Korean VGA font ROMs), [recipes/hangul-drivers.md](../recipes/hangul-drivers.md#hangul-drivers-summary) (DOS Hangul BIOS drivers) and [recipes/os2.md](../recipes/os2.md#os2-korean-fonts-완성형-to-a-precomposed-face-and-a-jamo-set)
 (OS/2). These tools read bytes and never run the file's code; run them with `python3 -I` on downloads.
 
 ### `tools/binscan.py`
@@ -143,6 +143,42 @@ a record offset not a multiple of 6, a piece address below 0x100, a 16-pixel rec
 **Repository modules imported.** None. **Third-party.** None. **Test.** `tools/test_extract.py` (a synthetic .COM with the
 instruction patterns and tables; the spec's geometry and a composed syllable).
 
+### `tools/hangulbios.py`
+
+**Purpose.** Write the `rawcarve.py compose` specs and the `rawcarve.py bdf --chars map` glyph maps of three DOS Hangul
+BIOS drivers from their own tables ([recipes/hangul-drivers.md](../recipes/hangul-drivers.md#hangul-drivers-summary)): the Eugene "Graphic Hangul BIOS for VGA" 3.10a
+(`HANGUL.COM`, an 8x2x4 jamo set; its `HANJA.FNT`) and Daewoo HECON 4.00 (`HECON.EXE`'s 16 px font generator module,
+row-cropped 10x4x4; the 24-dot 12x2x4 set of `EH24.SYS`; `HJ24.SYS`).
+
+**Status.** Special-purpose (two driver families), like `nkpspec.py`.
+
+**Inputs.** `eugene`: the .COM image; the table addresses come from the instruction bytes of its two Hangul routines.
+`hecon16`: `HECON.EXE`; the module is found by its banner "HanGeul font generator module for DAEWOO HECON" (the
+segment starts 0x10 bytes before it). `hecon24`: `HECON.EXE`; the two 21-byte vowel tables follow the set bases
+`00 1B 36 51 00 13 26 39 4C 5F`; `EH24.SYS` is named too, and must be the layout's 51,240 bytes. `eugene-hanja`:
+`HANJA.FNT` (196,608 bytes; slots that hold the missing-glyph box are left out). `hj24`: `HJ24.SYS` (416,232 bytes; only
+its size is read). `ksrows` takes no file. Nothing is trusted from a signature alone: `eugene` checks every table value
+against the 8x2x4 rule and that the 316-glyph font lies inside the file; `hecon16` checks the module header (u16 size
+inside the file, u16 0x10, entry 0x98, the row A4 table), that the selector tables use 5 initial and 4 final sets, and
+that the 18 piece sets have rows inside the 16-row cell, follow one another and end exactly at the record table;
+`hecon24` needs an MZ program that passes the whole `hecon16` check, and the set bases exactly once, in the load image and outside the generator module.
+
+**Outputs.** A JSON spec (offsets and rules only, no glyph), or a map ("GLYPH U+XXXX" lines). `eugene-hanja`: 64 rows of
+96 slots, rows CA..FD then A1..AC, slot s = trail A0 + s. `hj24`: glyph 1.. the KS C 5601-1987 symbols of rows A1..AC
+without row A4 (A2 to A2E5), then the 4,888 Hanja. `ksrows --rows A4[,A6]`: glyph 0, 1, ... the defined codes of the
+rows in order (KS X 1001 decoded as CP949, so A4D4 is U+3164).
+
+**Synopsis.** `python3 tools/hangulbios.py eugene|hecon16 FILE -o SPEC.json`, `python3 tools/hangulbios.py hecon24
+HECON.EXE EH24.SYS -o SPEC.json`, `python3 tools/hangulbios.py eugene-hanja HANJA.FNT -o MAP`, `python3
+tools/hangulbios.py hj24 HJ24.SYS -o MAP`, `python3 tools/hangulbios.py ksrows --rows A4 -o MAP`. Exit 1 with a message,
+and no output file, when a routine, banner, header or table is missing or not in the expected shape, an offset falls
+outside the file, or a file is not its layout's size.
+
+**Repository modules imported.** None. **Third-party.** None. **Test.** `tools/test_hangulbios.py` (synthetic images
+with the instruction patterns, the module header, banner and tables; a syllable composed by `rawcarve.py compose`; the
+maps; refusals: a banner without the module, truncated modules, broken headers, records and selector tables, sets out of
+range or with gaps, a bare signature blob, a duplicated signature, wrong file sizes, random bytes).
+
 ### `tools/rawcarve.py`
 
 **Purpose.** Cut a font found with `binscan.py` out of its file into what the other tools read: raw bytes, a raw 8x16
@@ -157,7 +193,9 @@ rule written as a JSON spec.
 **Outputs.** `cut`: the bytes. `eng`: 4,096 bytes (256 glyphs of 8x16; an 8xH font padded to 16 rows, `--top` rows
 above), or with `--width 16` 8,192 bytes (256 glyphs of 16x16, 2 bytes a row); `--first C` is the code of the glyph at
 the offset and `--count N` how many are read (the other codes stay blank), `--invert` reads the 0 bits as ink. `region`: the files of each group (`A,B[,C,D]`) interleaved `--unit` 1, 2
-or 4 bytes at a time (MAME's `ROM_LOAD16_BYTE` / `ROM_LOAD32_BYTE` = 1, `ROM_LOAD32_WORD` / `ROM_LOAD64_WORD` = 2), the
+or 4 bytes at a time (MAME's `ROM_LOAD16_BYTE` / `ROM_LOAD32_BYTE` = 1, `ROM_LOAD32_WORD` / `ROM_LOAD64_WORD` = 2), or
+8, 16 or 32 (glyph halves: the TriGem ELITE card keeps a glyph's left strip in a chip's low half and its right strip in
+the high half, cut apart with `cut` and joined with `--unit 16`), the
 groups one after another, `--swap` swapping the bytes of each word (`ROM_LOAD16_WORD_SWAP`); files of a group must have
 the same size, a whole number of units; at most 64 MiB (checked from the files' sizes before reading; an empty group is refused). `ink`: the glyphs from
 `--offset` (`--count`, default all that fit; more than fit is refused) as plain 1 bpp row-major glyphs one after another, ceil(W/8) x H bytes each: an inverted, strip-ordered or
@@ -170,18 +208,23 @@ are left out.
 
     python3 tools/rawcarve.py cut FILE --offset O --length N -o OUT
     python3 tools/rawcarve.py eng FILE --offset O [--height H] [--top T] [--first C] [--count N] [--width 8|16] [--invert] -o OUT
-    python3 tools/rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4] [--swap] -o OUT
+    python3 tools/rawcarve.py region FILE[,FILE...] [FILE[,FILE...] ...] [--unit 1|2|4|8|16|32] [--swap] -o OUT
     python3 tools/rawcarve.py ink FILE (--glyph WxH [--order O] | --gfx LAYOUT [--bg PEN | --fg PENS]) [--invert] \
         [--offset O] [--count N] -o OUT
     python3 tools/rawcarve.py bdf FILE [--offset O] (--glyph WxH | --gfx LAYOUT) [--invert] \
-        --chars ascii|ks-hangul|ks-nonhanja|ks-all [--first C] [--count N] [--dense | --grid L0,T0,PITCH] [--ascent A] -o OUT.bdf
+        --chars ascii|ks-hangul|ks-nonhanja|ks-nonhangul|ks-all [--first C] [--count N] \
+        [--dense | --grid L0,T0,PITCH [--code euc|johab]] [--ascent A] -o OUT.bdf
     python3 tools/rawcarve.py bdf FILE [--offset O] --glyph WxH --chars map --map MAP.txt [--ascent A] -o OUT.bdf
-    python3 tools/rawcarve.py compose FILE --spec SPEC.json|spc1500 [--invert] [--syllables ks|all] \
+    python3 tools/rawcarve.py compose FILE --spec SPEC.json|spc1500|sambo-elite [--invert] [--syllables ks|all] \
         [--eng FILE2 --eng-offset O --eng-height H --eng-top T] [--ascent A] -o OUT.bdf
 
 `bdf --chars ks-*` places each KS X 1001 code by `--dense` (glyph i = the i-th code of the set: a 2,350-syllable dump)
 or `--grid L0,T0,PITCH` (glyph = (lead - L0) x PITCH + (trail - T0): `0xA1,0xA1,94` a full table, `0x80,0x80,128` the
-Korean VGA ROMs; a code whose lead is below L0 or whose trail is outside T0 .. T0 + PITCH - 1 is refused); `--chars map`
+Korean VGA ROMs; a code whose lead is below L0 or whose trail is outside T0 .. T0 + PITCH - 1 is refused).
+`ks-nonhangul` is the symbols, jamo and Hanja without the syllable rows. `--code johab` (with `--grid`) indexes each
+symbol's or Hanja's Johab code (KS X 1001 annex 3: rows 1-12 at leads D9-DE, the Hanja at E0-F9, two rows a lead, the
+first on trails 31-7E and 91-A0, the second on A1-FE; row 4's jamo keep their table place DAA1..) instead of its EUC-KR
+bytes: `--grid 0xD8,0x00,256` for a ROM addressed by those codes; a syllable code is refused (it has no such code). `--chars map`
 places glyph GLYPH at U+XXXX for each `GLYPH U+XXXX` line of `--map` (a font in a machine's own order; `msxfont.py
 kfn-map` writes one; UTF-8, `#` comments; a malformed line or a glyph past the file's end is refused with the file and
 line). Negative
@@ -196,7 +239,10 @@ or `--invert` inverts every set that does not say `"invert": false`, and the `--
 vowel (optionally another table for ㄱ / ㅋ, the 8x4x4 rule), the final set per vowel or one set, and the font's own
 vowel order; jamo are numbered as Unicode numbers them (the module docstring has the format). `--spec spc1500` (the name always
 means it; a JSON file of that name is `./spc1500`) is the built-in spec of the Samsung SPC-1500 Hangul ROMs (`spc1500_spec`, from MAME's
-`spc1500.cpp`), for the 32 KB region of `ss150fnt.bin` .. `ss153fnt.bin` one after another; `tools/specs/msx2-daewoo.json`
+`spc1500.cpp`), for the 32 KB region of `ss150fnt.bin` .. `ss153fnt.bin` one after another; `--spec sambo-elite`
+(`sambo_elite_spec`) is the TriGem (Sambo) ELITE Hangul card's: initial-and-vowel cells in U18 at
+`(i * 64 + v * 2 + has_final) * 32` by the Johab fields, the finals in U19 at `f * 32`, for the 80 KB region `region U18
+U19` writes ([recipes/sambo-elite.md](../recipes/sambo-elite.md)); `tools/specs/msx2-daewoo.json`
 is the spec of the Daewoo MSX2 jamo-set font (the 9,280-byte block cut from a CPC-300 / 400S ext ROM, see the recipes);
 `jamoset.py --layout spec` reads the same specs. Exit 1 with a message on
 a bad offset, spec or empty result.
@@ -293,6 +339,34 @@ file). The TTC images depend on Pillow and its FreeType (printed); the images in
 
 **Repository modules imported.** `tbmfont.py`, `svfline.py`, `binscan.py` (and the tools it runs). **Third-party.**
 Pillow (through `mkfont.py`). **Test.** `tools/test_tbmfont.py` (a synthetic BT16), `--check`.
+
+### `tools/doc_figures_sambo.py`
+
+**Purpose.** Draws the sample images of [recipes/sambo-elite.md](../recipes/sambo-elite.md): four lines on the faces the
+recipe makes from the TriGem (Sambo) ELITE Hangul card's EPROMs, and three glyph sheets (U18's cells of initial ㄱ,
+U19's finals, the first Hanja of U22).
+
+**Status.** Special-purpose (documentation). A sibling of `tools/doc_figures_windows.py` (its `draw` and
+`write_or_check`; the drawing is x2, black on white).
+
+**Inputs.** `--roms DIR`, the folder with the seven dumps under the recipe's names (`M27512@DIP28_ELITE_U18.BIN`,
+`M27128A@DIP28_ELITE_U19.BIN`, `M27512@DIP28_ELITE_U21.BIN` .. `U25.BIN`); no path is written in the script. The faces
+are built in a temporary directory by the recipe's commands (`rawcarve.py region`, `eng`, `compose --spec sambo-elite`,
+`cut`, `region --unit 16`, `bdf --code johab`, `bdfface.py`, `mkfont.py --only-listed`), run with `python3 -I`.
+
+**Outputs.** `sambo-elite-text.png`, `sambo-elite-u18-row.png`, `sambo-elite-u19-finals.png`, `sambo-elite-hanja.png`
+in `docs/images/recipes/sambo-elite/` (8-bit grey, no metadata), and one line per image.
+
+**Synopsis.**
+
+    python3 -I tools/doc_figures_sambo.py --roms DIR [--out DIR] [--check]
+
+`--check` renders in memory and compares with the files in `--out` byte for byte (exit 1 on a difference or a missing
+file).
+
+**Repository modules imported.** `doc_figures_windows.py` (and through it `svfline.py`, `binscan.py`).
+**Third-party.** Pillow (through `mkfont.py`). **Test.** `tools/test_recipes.py` (`SamboElite`, synthetic chips),
+`--check`.
 
 ### `tools/doc_figures_hbios.py`
 
