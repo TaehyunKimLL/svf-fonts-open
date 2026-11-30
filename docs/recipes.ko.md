@@ -46,6 +46,7 @@
 | [X 윈도와 유닉스의 한글 폰트](recipes/x-window.ko.md) | X와 유닉스 한글 폰트를 계열별로: 대우, 백묵, 한양, KAIST, 미지, jfbterm, zhcon(KS C 5601 BDF/PCF), hanterm의 johab844-1과 johab-1 자모 세트 폰트; 라이선스와 샘플 |
 | [DOS 시대 원시 폰트](recipes/dos-fonts.ko.md) | 원시 자모 조각 폰트(8x4x4, san, 도깨비, Kyrandia), HWP 1.x/2.x와 3.0 폰트, KS X 1001 원시 덤프 |
 | [프로그램과 드라이버 안의 폰트](recipes/programs-and-drivers.ko.md) | Claude와 함께 프로그램이나 데이터 파일 안의 폰트 찾기: 도구, 프롬프트, NKP, 도깨비 |
+| [DOS 한글 BIOS 드라이버](recipes/hangul-drivers.ko.md) | 유진 Graphic Hangul BIOS 3.10a(8x2x4 자모 세트, `HANJA.FNT`), 현대 Super-PC `HECON.SYS`(폰트 없음), 대우 HECON 4.00(행 잘림 16 px와 24도트 자모 세트, `HJ24.SYS` 한자), 삼성 SVB-6120A `KVGACON`(카드의 폰트 ROM) |
 | [한글 VGA 폰트 ROM (86Box)](recipes/rom-86box.ko.md) | 86Box ROM 세트의 한글 VGA 폰트 ROM(Trigem, 가산, ATI) |
 | [한국 MSX 폰트 (MSX2와 MSX1)](recipes/rom-msx.ko.md) | MSX2 대우 자모 세트, CPC-400S 완성형 폰트, MSX1 BIOS 셀과 openMSX 수집 |
 | [MAME 세트의 한글 폰트 ROM](recipes/rom-mame.ko.md) | MAME 세트: SPC-1500 자모 세트, 퀴즈 게임의 스프라이트 폰트, 풀지 못한 세트 |

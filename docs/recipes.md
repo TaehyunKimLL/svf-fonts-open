@@ -47,6 +47,7 @@ Each recipe document covers one kind of source, with its commands and measured r
 | [Korean fonts from X Window and Unix](recipes/x-window.md) | The X and Unix Korean fonts family by family: Daewoo, Baekmuk, Hanyang, KAIST, Mizi, jfbterm and zhcon (KS C 5601 BDF/PCF), hanterm's johab844-1 and johab-1 jamo-set fonts; licences and samples |
 | [DOS-era raw fonts](recipes/dos-fonts.md) | Raw jamo-piece fonts (8x4x4, san, Dokkaebi, Kyrandia), HWP 1.x/2.x and 3.0 fonts, KS X 1001 raw dumps |
 | [Fonts inside programs and drivers](recipes/programs-and-drivers.md) | Finding a font inside a program or data file with Claude: the tools, the prompt, NKP, Dokkaebi |
+| [DOS Hangul BIOS drivers](recipes/hangul-drivers.md) | Eugene Graphic Hangul BIOS 3.10a (8x2x4 jamo set, `HANJA.FNT`), Hyundai Super-PC `HECON.SYS` (no font), Daewoo HECON 4.00 (row-cropped 16 px and 24-dot jamo sets, `HJ24.SYS` Hanja), Samsung SVB-6120A `KVGACON` (the card's font ROM) |
 | [Korean VGA font ROMs (86Box)](recipes/rom-86box.md) | The Korean VGA font ROMs of the 86Box ROM set (Trigem, Kasan, ATI) |
 | [Korean MSX fonts (MSX2 and MSX1)](recipes/rom-msx.md) | MSX2 Daewoo jamo set, CPC-400S precomposed font, MSX1 BIOS cells and the openMSX harvest |
 | [Korean font ROMs in MAME sets](recipes/rom-mame.md) | MAME sets: the SPC-1500 jamo set, quiz-game sprite fonts, unresolved sets |

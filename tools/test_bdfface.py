@@ -207,6 +207,26 @@ class BdfFaceTest(unittest.TestCase):
         self.assertEqual([r for r in self.rows(f, 0x25A1) if r], [0b101 << 21])	# the face's square, not the box
         self.assertIn(0x3131, f.glyphs)
 
+    def test_several_hangul_bdfs_are_one_face(self):
+        # --hangul A B: a character from the first BDF that has it; a later BDF's glyph keeps its cell row
+        bdf(self.path("h.bdf"), [(KS_GA, 4, 3, 2, -5, [0b1111, 0b1001, 0b1111])])
+        bdf(self.path("j.bdf"), [(KS_GA, 1, 1, 0, 0, [1]), (0x2158, 2, 2, 1, 0, [0b11, 0b01])], ascent=14, descent=2)
+        hbf(self.path("a.hbf"), "a.bin", {0x41: [0xFFF] * 24, 0x20: [0] * 24})
+        chars = self.path("chars.txt")
+        with open(chars, "w", encoding="utf-8") as fh:
+            fh.write("가※")
+        out = self.path("o.svf")
+        import subprocess
+        r = subprocess.run([sys.executable, bdfface.__file__, "--hangul", self.path("h.bdf"), self.path("j.bdf"),
+                            "--ascii", self.path("a.hbf"), "--chars-from", chars, "--symbols", "-o", out],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(out, "rb") as fh:
+            f = jamoset.parse_svfn(fh.read())
+        self.assertEqual(self.rows(f, 0xAC00)[21:24], [0b1111 << 18, 0b1001 << 18, 0b1111 << 18])	# from h.bdf
+        # j.bdf's baseline is row 14: the 2-row glyph from y offset 0 sits on rows 12-13 of the cell, as in j.bdf
+        self.assertEqual(self.rows(f, 0x203B)[12:14], [0b11 << 21, 0b01 << 21])
+
     def test_requested_syllable_the_face_lacks_is_reported(self):
         self.make()
         data, info = self.build({0xAC00, 0xB098})
