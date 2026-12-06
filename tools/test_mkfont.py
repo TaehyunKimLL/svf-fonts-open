@@ -39,6 +39,78 @@ class AscentTest(unittest.TestCase):
         self.assertEqual(mkfont.choose_ascent_from(15, 6, -13, 4, 16, latin=False), 10)
 
 
+class HangulAscentTest(unittest.TestCase):
+    """A CJK face whose line is taller than the cell keeps its Hangul block whole and on one baseline with its Latin."""
+
+    def test_union_box_that_fits_is_centred(self):
+        # Hangul -15..2 and 'AQg' -14..3 together 18 rows in an 18-row cell.
+        self.assertEqual(mkfont.choose_ascent_from(18, 5, -14, 3, 18, False, -15, 2), 15)
+
+    def test_hangul_that_fits_is_centred_when_the_latin_does_not(self):
+        # Pretendard Medium 18: line 18+5, 'AQg' -15..4 (19 rows), Hangul -15..2 (17 rows).
+        self.assertEqual(mkfont.choose_ascent_from(18, 5, -15, 4, 18, False, -15, 2), 15)
+
+    def test_hangul_taller_than_the_cell_keeps_its_top(self):
+        # MaruBuri SemiBold 22: line 22+9, Hangul -18..5 (23 rows) in 22: the old rule gave 22 - 9 = 13 and render()
+        # pushed every syllable down 5 rows while '.' stayed on the baseline.
+        self.assertEqual(mkfont.choose_ascent_from(22, 9, -18, 7, 22, False, -18, 5), 18)
+
+    def test_without_a_hangul_box_the_old_rule_holds(self):
+        self.assertEqual(mkfont.choose_ascent_from(22, 9, -18, 7, 22, False), 13)
+
+    def test_latin_faces_ignore_the_hangul_box(self):
+        self.assertEqual(mkfont.choose_ascent_from(15, 6, -13, 4, 16, True, -15, 2), 13)
+
+
+GOWUN_BOLD = os.path.join(HERE_DIR, "..", "ttf", "gowunbatang", "GowunBatang-Bold.ttf")
+
+
+@unittest.skipUnless(os.path.exists(GOWUN_BOLD), "ttf/gowunbatang/GowunBatang-Bold.ttf not in the tree")
+class HangulBaselineBakeTest(unittest.TestCase):
+    """Regression: Gowun Batang Bold 22 px in its 22-row cell (line 33 rows, Hangul 23) was baked with ascent 15 and
+    every syllable pushed 5 rows down, so '.' sat at mid-Hangul height in the engines."""
+
+    def bake(self, chars, *extra):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "t.txt")
+            with open(src, "w", encoding="utf-8") as fh:
+                fh.write(chars)
+            out = os.path.join(d, "o.svf")
+            r = subprocess.run([sys.executable, mkfont.__file__, GOWUN_BOLD, out, "--size", "22", "--bpp", "1",
+                                "--unicode", "ascii", "--chars-from", src] + list(extra), capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(out, "rb") as fh:
+                data = fh.read()
+            return jamoset.parse_svfn(data), read_svfn(data), r
+
+    @staticmethod
+    def ink_rows(face, cp):
+        rows = face["glyphs"][cp][1]
+        ys = [y for y, row in enumerate(rows) if any(v >= 128 for v in row)]
+        return ys[0], ys[-1]
+
+    def test_period_sits_at_the_foot_of_the_hangul(self):
+        f, face, r = self.bake("다한글.")
+        self.assertEqual(f.ascent, 20)
+        _, da_bottom = self.ink_rows(face, ord("다"))
+        _, dot_bottom = self.ink_rows(face, ord("."))
+        self.assertLessEqual(da_bottom - dot_bottom, 3, (da_bottom, dot_bottom))
+
+    def test_syllables_share_one_baseline(self):
+        f, face, r = self.bake("다라마바사")
+        bottoms = {ch: self.ink_rows(face, ord(ch))[1] for ch in "다라마바사"}
+        self.assertLessEqual(max(bottoms.values()) - min(bottoms.values()), 1, bottoms)
+
+    def test_a_hangul_block_taller_than_the_cell_is_reported(self):
+        _, _, r = self.bake("다")
+        self.assertIn("--cell", r.stderr)
+
+    def test_no_warning_when_the_cell_holds_the_hangul(self):
+        f, _, r = self.bake("다", "--cell", "24")
+        self.assertNotIn("--cell", r.stderr)
+
+
 @unittest.skipUnless(os.path.exists(APPLE_GOTHIC), "AppleGothic.ttf not installed")
 class AppleGothicLatinTest(unittest.TestCase):
     """C6 G2: ',' '.' 'r' 'l' sat on different baselines in a --latin bake."""

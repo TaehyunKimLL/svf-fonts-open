@@ -424,16 +424,26 @@ def parse_ranges(spec):
 # 글꼴에서도 재도록 라틴 글자만 쓴다.
 PROBE_CJK = "한글AQg"
 PROBE_LATIN = "AQgjy"
+# The tallest and deepest syllables (뷁 꽃: top, 흙 읾: bottom): the Hangul block a CJK face must keep whole.
+PROBE_HANGUL = "한글뷁꽃흙읾"
 
 
-def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin):
+def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin, hangul_top=None, hangul_bottom=None):
     """셀 맨 위에서 기준선까지의 거리.
 
     글꼴의 줄 (ascent + descent) 이 셀에 들어가면 글꼴 값을 그대로 쓴다.
     넘치면 잉크 상자 (ink_top..ink_bottom, 기준선 기준, 위가 음수) 를 셀
-    가운데 놓는다. 잉크마저 셀보다 크면: 한글 세트는 예전처럼 내림자
-    자리를 남기고, 라틴 세트는 대문자 위를 셀 맨 위에 두어 넘치는 만큼은
-    내림자에서 잘린다.
+    가운데 놓는다. 잉크마저 셀보다 크면: 라틴 세트는 대문자 위를 셀 맨 위에
+    두어 넘치는 만큼은 내림자에서 잘린다.
+
+    한글 세트 (latin False) 는 한글 상자 (hangul_top..hangul_bottom, PROBE_HANGUL)
+    를 받으면 그것을 지킨다: 한글이 셀에 들면 한글 상자를 가운데 두고 (라틴
+    내림자나 높은 기호는 잘리거나 render() 가 밀어 넣는다), 한글마저 셀보다
+    크면 한글 위를 셀 맨 위에 둔다 (한글 아래 줄이 잘린다; 호출하는 쪽이
+    알린다). 예전 규칙 (cell_h - descent) 은 줄이 큰 본문 글꼴 (MaruBuri 22,
+    Pretendard 18, Noto Sans KR 16...) 에서 기준선을 한글 위보다 낮게 잡아,
+    render() 가 한글을 글자마다 5-6 줄 밀어 내리고 '.' ',' 는 제자리에 두었다:
+    마침표가 한글 가운데 높이에 떴다. 한글 상자를 주지 않으면 예전 규칙이다.
 
     라틴에 한글 규칙을 쓰면 기준선이 셀 위로 올라가, 셀 위로 새는 글리프를
     render() 가 하나씩 밀어 내린다: 'H' 'l' 은 내려가고 'r' ',' '.' 는
@@ -443,6 +453,14 @@ def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin):
     """
     if ascent + descent <= cell_h:
         return ascent
+    if not latin and hangul_top is not None and hangul_bottom is not None and hangul_bottom > hangul_top:
+        top, bottom = min(ink_top, hangul_top), max(ink_bottom, hangul_bottom)
+        if bottom - top <= cell_h:
+            return -top + (cell_h - (bottom - top)) // 2
+        hangul_h = hangul_bottom - hangul_top
+        if hangul_h <= cell_h:
+            return -hangul_top + (cell_h - hangul_h) // 2
+        return max(1, min(cell_h, -hangul_top))
     ink_h = ink_bottom - ink_top
     if 0 < ink_h <= cell_h:
         return -ink_top + (cell_h - ink_h) // 2
@@ -451,11 +469,33 @@ def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin):
     return max(1, cell_h - descent)
 
 
+def hangul_box(font):
+    """(top, bottom) of PROBE_HANGUL's ink in px from the baseline (top negative), or (None, None) when the font draws
+    no Hangul (its .notdef boxes would be measured otherwise)."""
+    try:
+        box = font.getbbox(PROBE_HANGUL, anchor="ls")
+        notdef = font.getbbox("\U0010FFFF" * len(PROBE_HANGUL), anchor="ls")
+    except (ValueError, OSError):
+        return None, None
+    if not box or box == notdef or box[3] <= box[1]:
+        return None, None
+    return box[1], box[3]
+
+
 def choose_ascent(font, cell_h, latin=False):
     """choose_ascent_from() 을 글꼴에서 잰 값으로 부른다."""
     ascent, descent = font.getmetrics()
     probe = font.getbbox(PROBE_LATIN if latin else PROBE_CJK, anchor="ls")
-    return choose_ascent_from(ascent, descent, probe[1], probe[3], cell_h, latin)
+    top, bottom = (None, None) if latin else hangul_box(font)
+    return choose_ascent_from(ascent, descent, probe[1], probe[3], cell_h, latin, top, bottom)
+
+
+def hangul_overflow(font, cell_h, ascent):
+    """Rows of PROBE_HANGUL's ink outside a cell of @p cell_h rows with the baseline at @p ascent: (above, below)."""
+    top, bottom = hangul_box(font)
+    if top is None:
+        return 0, 0
+    return max(0, -(ascent + top)), max(0, ascent + bottom - cell_h)
 
 
 # --mono-hint: a 1 bpp face is drawn with FreeType's monochrome renderer and the font's own hinting (Pillow's
@@ -1137,6 +1177,11 @@ def main():
         ascent = args.ascent
     else:
         ascent = choose_ascent(font, cell_h, latin=args.latin)
+        if not args.latin:
+            above, below = hangul_overflow(font, cell_h, ascent)
+            if above or below:
+                print(f"경고: 한글 잉크가 {cell_h}줄 셀보다 크다 (위 {above}줄, 아래 {below}줄이 잘린다): "
+                      f"--cell 을 키우거나 --size 를 줄이라", file=sys.stderr)
 
     cells = []
     metrics = []
