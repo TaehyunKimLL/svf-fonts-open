@@ -432,6 +432,14 @@ PROBE_CJK = "한글AQg"
 PROBE_LATIN = "AQgjy"
 # The tallest and deepest syllables (뷁 꽃: top, 흙 읾: bottom): the Hangul block a CJK face must keep whole.
 PROBE_HANGUL = "한글뷁꽃흙읾"
+# The renderer the probes are measured with: "1" (FreeType mono, embedded strikes) when the face is baked with
+# --mono-hint at 1 bpp, else the anti-aliased one. A strike's or hinted glyph's ink box differs from the outline's.
+MEASURE_MODE = ""
+
+
+def MEASURE_MODE_SET(mode):
+    global MEASURE_MODE
+    MEASURE_MODE = mode
 
 
 def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin, hangul_top=None, hangul_bottom=None):
@@ -475,17 +483,26 @@ def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin, hang
     return max(1, cell_h - descent)
 
 
+def probe_box(font, text):
+    """(top, bottom) of the ink of @p text from the baseline (top negative), each character rendered as the bake
+    renders it (ink_box(): FreeType mono and embedded strikes under --mono-hint at 1 bpp, else anti-aliased); characters
+    the font does not draw (the .notdef box) are skipped. (None, None) when none has ink."""
+    bpp = 1 if MEASURE_MODE == "1" else 8
+    _, notdef = ink_box(font, "\U0010FFFF", bpp)
+    top = bottom = None
+    for ch in text:
+        box, raw = ink_box(font, ch, bpp)
+        if box is None or raw == notdef:
+            continue
+        top = box[1] if top is None else min(top, box[1])
+        bottom = box[3] if bottom is None else max(bottom, box[3])
+    return top, bottom
+
+
 def hangul_box(font):
     """(top, bottom) of PROBE_HANGUL's ink in px from the baseline (top negative), or (None, None) when the font draws
-    no Hangul (its .notdef boxes would be measured otherwise)."""
-    try:
-        box = font.getbbox(PROBE_HANGUL, anchor="ls")
-        notdef = font.getbbox("\U0010FFFF" * len(PROBE_HANGUL), anchor="ls")
-    except (ValueError, OSError):
-        return None, None
-    if not box or box == notdef or box[3] <= box[1]:
-        return None, None
-    return box[1], box[3]
+    no Hangul."""
+    return probe_box(font, PROBE_HANGUL)
 
 
 def choose_ascent(font, cell_h, latin=False):
@@ -493,6 +510,10 @@ def choose_ascent(font, cell_h, latin=False):
     ascent, descent = font.getmetrics()
     probe = font.getbbox(PROBE_LATIN if latin else PROBE_CJK, anchor="ls")
     top, bottom = (None, None) if latin else hangul_box(font)
+    if top is not None:
+        ptop, pbottom = probe_box(font, PROBE_CJK)
+        if ptop is not None:
+            probe = (probe[0], ptop, probe[2], pbottom)
     return choose_ascent_from(ascent, descent, probe[1], probe[3], cell_h, latin, top, bottom)
 
 
@@ -1085,6 +1106,7 @@ def main():
 
     global MONO_HINT
     MONO_HINT = args.mono_hint
+    MEASURE_MODE_SET("1" if args.mono_hint and args.bpp == 1 else "")
     if MONO_HINT and args.bpp != 1:
         sys.exit("--mono-hint is for --bpp 1")
     cell_h = args.cell or args.size

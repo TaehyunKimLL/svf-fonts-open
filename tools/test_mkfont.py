@@ -183,6 +183,42 @@ class CharsFromStrTest(unittest.TestCase):
             self.assertIn("empty.str", r.stderr)
 
 
+@unittest.skipUnless(os.path.exists(os.path.join(HERE_DIR, "..", "ttf", "nanumgothic", "NanumGothic-Bold.ttf")),
+                     "ttf/nanumgothic not in the tree")
+class MonoHintProbeTest(unittest.TestCase):
+    """--mono-hint at 1 bpp: the probes are measured with the mono renderer (hinted outlines, embedded strikes), whose
+    ink differs from the anti-aliased outline's: Nanum Gothic Bold 18 (line 19 > cell 18)."""
+
+    def test_mono_bake_keeps_every_probe_syllable_in_the_cell(self):
+        import subprocess
+        font = os.path.join(HERE_DIR, "..", "ttf", "nanumgothic", "NanumGothic-Bold.ttf")
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "t.txt")
+            with open(src, "w", encoding="utf-8") as fh:
+                fh.write("한글뷁꽃흙읾다.")
+            out = os.path.join(d, "o.svf")
+            r = subprocess.run([sys.executable, mkfont.__file__, font, out, "--size", "18", "--bpp", "1", "--mono-hint",
+                                "--unicode", "ascii", "--chars-from", src], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(out, "rb") as fh:
+                data = fh.read()
+        f = jamoset.parse_svfn(data)
+        face = read_svfn(data)
+        from PIL import Image, ImageDraw, ImageFont
+        pil = ImageFont.truetype(font, 18)
+        for ch in "한글뷁꽃흙읾다":
+            img = Image.new("L", (60, 60), 0)
+            dr = ImageDraw.Draw(img)
+            dr.fontmode = "1"
+            dr.text((10, 40), ch, font=pil, fill=255, anchor="ls")
+            top = img.getbbox()[1] - 40          # the mono ink's own top, from the baseline
+            rows = [y for y, row in enumerate(face["glyphs"][ord(ch)][1]) if any(v >= 128 for v in row)]
+            self.assertEqual(rows[0], f.ascent + top, ch)    # drawn where the baseline puts it: not pushed down
+        dot = [y for y, row in enumerate(face["glyphs"][ord(".")][1]) if any(v >= 128 for v in row)]
+        da = [y for y, row in enumerate(face["glyphs"][ord("다")][1]) if any(v >= 128 for v in row)]
+        self.assertLessEqual(da[-1] - dot[-1], 2)
+
+
 @unittest.skipUnless(os.path.exists(APPLE_GOTHIC), "AppleGothic.ttf not installed")
 class AppleGothicLatinTest(unittest.TestCase):
     """C6 G2: ',' '.' 'r' 'l' sat on different baselines in a --latin bake."""
