@@ -76,7 +76,7 @@ Mac)를 SVF로 변환하는 방법을 입력 종류별 레시피 장으로 설�
 | `desktop/` | SVF maker 데스크톱 앱: maker를 감싼 Electron 셸과 그 Linux AppImage 빌드(`docs/desktop-app.ko.md`, `docs/maker-desktop.ko.md`) |
 | `web/` | WASM 폰트 선택기 페이지, 그 페이스 색인과 테스트([web/README.ko.md](web/README.ko.md)) |
 | `skills/` | 코딩 에이전트용 스킬: `SKILL.md` 네 파일, 그 [README](skills/README.md)와 [docs/skills.ko.md](docs/skills.ko.md) |
-| `tools/` | 폰트 도구와 그 테스트(`python3 -m unittest discover -s tools -p 'test_*.py'`). SVF maker의 테스트: `python3 -m unittest discover -s maker/test -p 'test_*.py'`. `facecheck.py`는 페이스를 매니페스트와 맵에 대조해 검사한다. `macfbit3.py`, `macfbit_svf.py`, `macsfnt.py`는 사용자가 제공하는 클래식 Mac 폰트를 변환한다(그런 폰트는 배포하지 않는다) |
+| `tools/` | 폰트 도구와 그 테스트(`python3 -m unittest discover -s tools -p 'test_*.py'`). SVF maker의 테스트: `python3 -m unittest discover -s maker/test -p 'test_*.py'`. 파이썬 패키지는 `tools/requirements.txt`(`jamoset.py --from-ttf`에는 `freetype-py`와 `uharfbuzz`가 필요하다. 설치하지 않았다면 `JAMOSET_PYLIB=DIR`나 `--pylib DIR`로 그 디렉터리를 가리킨다. 자세한 내용은 `docs/jamo-split-guide.ko.md`). `facecheck.py`는 페이스를 매니페스트와 맵에 대조해 검사한다. `macfbit3.py`, `macfbit_svf.py`, `macsfnt.py`는 사용자가 제공하는 클래식 Mac 폰트를 변환한다(그런 폰트는 배포하지 않는다) |
 | `tools/build/` | `build_faces.py`와 그 레시피 표 `faces.tsv`: `ttf/`의 폰트로부터 `svf/`의 페이스를 다시 빌드하고 비교한다 |
 | `manifest/` | 모든 페이스의 sha256 기준선(`facecheck.py verify`) |
 

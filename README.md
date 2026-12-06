@@ -77,7 +77,7 @@ Mac) to SVF, by input kind.
 | `desktop/` | the SVF maker desktop app: an Electron shell around the maker and the build of its Linux AppImage (`docs/desktop-app.md`, `docs/maker-desktop.md`) |
 | `web/` | the WASM font picker page, its face index and tests ([web/README.md](web/README.md)) |
 | `skills/` | agent skills for coding agents: the four `SKILL.md` files, their [README](skills/README.md) and [docs/skills.md](docs/skills.md) |
-| `tools/` | font tools and their tests (`python3 -m unittest discover -s tools -p 'test_*.py'`); the SVF maker's tests: `python3 -m unittest discover -s maker/test -p 'test_*.py'`; `facecheck.py` checks faces against a manifest and maps; `macfbit3.py`, `macfbit_svf.py` and `macsfnt.py` convert classic Mac fonts the user supplies (no such font is distributed) |
+| `tools/` | font tools and their tests (`python3 -m unittest discover -s tools -p 'test_*.py'`); the SVF maker's tests: `python3 -m unittest discover -s maker/test -p 'test_*.py'`; Python packages: `tools/requirements.txt` (`jamoset.py --from-ttf` needs `freetype-py` and `uharfbuzz`, or `JAMOSET_PYLIB=DIR` / `--pylib DIR` pointing at them; details in `docs/jamo-split-guide.md`); `facecheck.py` checks faces against a manifest and maps; `macfbit3.py`, `macfbit_svf.py` and `macsfnt.py` convert classic Mac fonts the user supplies (no such font is distributed) |
 | `tools/build/` | `build_faces.py` and its recipe table `faces.tsv`: rebuild the faces of `svf/` from the fonts in `ttf/` and compare |
 | `manifest/` | the sha256 baseline of every face (`facecheck.py verify`) |
 

@@ -1,0 +1,11 @@
+# Python packages of the font tools (pip install -r tools/requirements.txt).
+# mkfont.py, svfline.py, facecheck.py: Pillow, fontTools.
+Pillow
+fontTools
+# jamoset.py --from-ttf (1 bpp mono fit and the default GSUB mask font), jamohybrid.py --from-ttf:
+# freetype-py and uharfbuzz. Without them installed, point the tools at a directory that holds them:
+# JAMOSET_PYLIB=DIR or --pylib DIR (e.g. pip install --target DIR freetype-py uharfbuzz).
+freetype-py
+uharfbuzz
+# jamohybrid.py: numpy.
+numpy
