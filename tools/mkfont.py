@@ -216,7 +216,8 @@ def chars_from_map(path):
 def chars_from_str(path):
     """SCI-KO.STR/sci-ko.str (script<TAB>id[<TAB>room]<TAB>text, UTF-8,
     '#' 주석) 에서 쓰인 모든 글자. translation.cpp::loadFromStream 과 같은
-    필드 나누기; room 은 숫자뿐이라 따로 가려낼 필요가 없다."""
+    필드 나누기; room 은 숫자뿐이라 따로 가려낼 필요가 없다. 필드가 둘인 줄은
+    agi-ko.str (AGI) 의 key<TAB>text 다."""
     cps = []
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for line in f:
@@ -224,9 +225,11 @@ def chars_from_str(path):
             if not line or line[0] == "#":
                 continue
             parts = line.split("\t", 2)
-            if len(parts) < 3:
-                continue
-            cps.extend(ord(c) for c in parts[2])
+            if len(parts) == 3:
+                cps.extend(ord(c) for c in parts[2])
+            elif len(parts) == 2:
+                # agi-ko.str (AGI): key<TAB>text (m<logic>:<n>, o<index>)
+                cps.extend(ord(c) for c in parts[1])
     return cps
 
 
@@ -389,6 +392,9 @@ def collect_chars_from_files(paths):
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 found = [ord(c) for c in f.read()]
         found = _drop_layout_controls(found)
+        if not found:
+            print(f"경고: --chars-from {path}: 글자를 하나도 읽지 못했다 (형식: {kind}; "
+                  f"*.str 는 key<TAB>text 나 script<TAB>id[<TAB>room]<TAB>text 줄이어야 한다)", file=sys.stderr)
         counts.append((path, len(set(found))))
         cps.extend(found)
     return cps, counts

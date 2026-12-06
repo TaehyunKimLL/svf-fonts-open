@@ -150,6 +150,39 @@ class FaceIndexTest(unittest.TestCase):
             self.assertIn("--face-index 3", r.stderr)
 
 
+class CharsFromStrTest(unittest.TestCase):
+    def write(self, d, name, text):
+        path = os.path.join(d, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def test_agi_key_tab_text_lines_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "agi-ko.str", "# LSL1 AGI\nm0:1\t%m10%w1?\no3\t지갑\n")
+            cps = set(mkfont.chars_from_str(path))
+            self.assertTrue({ord("지"), ord("갑"), ord("?")} <= cps, cps)
+            self.assertNotIn(ord("o"), cps)          # the key is not text
+
+    def test_sci_lines_are_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "sci-ko.str", "0\t5\t끄기\n")
+            self.assertEqual(set(mkfont.chars_from_str(path)), {ord("끄"), ord("기")})
+
+    def test_a_file_that_yields_nothing_warns(self):
+        import subprocess
+        font = os.path.join(HERE_DIR, "..", "ttf", "nanumgothic", "NanumGothic-Bold.ttf")
+        if not os.path.exists(font):
+            self.skipTest("ttf/nanumgothic not in the tree")
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "empty.str", "# only a comment\n")
+            out = os.path.join(d, "o.svf")
+            r = subprocess.run([sys.executable, mkfont.__file__, font, out, "--size", "16", "--unicode", "ascii",
+                                "--chars-from", path], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("empty.str", r.stderr)
+
+
 @unittest.skipUnless(os.path.exists(APPLE_GOTHIC), "AppleGothic.ttf not installed")
 class AppleGothicLatinTest(unittest.TestCase):
     """C6 G2: ',' '.' 'r' 'l' sat on different baselines in a --latin bake."""
