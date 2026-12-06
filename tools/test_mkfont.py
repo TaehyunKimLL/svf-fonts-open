@@ -111,6 +111,45 @@ class HangulBaselineBakeTest(unittest.TestCase):
         self.assertNotIn("--cell", r.stderr)
 
 
+NANUM_DIR = os.path.join(HERE_DIR, "..", "ttf", "nanumgothic")
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(NANUM_DIR, "NanumGothic-Bold.ttf")), "ttf/nanumgothic not in the tree")
+class FaceIndexTest(unittest.TestCase):
+    """--face-index N reads face N of a TTC/OTC (mkfont read face 0 only: Dotum is face 2 of gulim.ttc)."""
+
+    def run_mkfont(self, *argv):
+        import subprocess
+        return subprocess.run([sys.executable, mkfont.__file__] + list(argv), capture_output=True, text=True)
+
+    def test_face_one_of_a_collection_equals_the_single_font(self):
+        from fontTools.ttLib import TTFont
+        from fontTools.ttLib.ttCollection import TTCollection
+        reg, bold = (os.path.join(NANUM_DIR, n) for n in ("NanumGothic-Regular.ttf", "NanumGothic-Bold.ttf"))
+        with tempfile.TemporaryDirectory() as d:
+            ttc = os.path.join(d, "pair.ttc")
+            c = TTCollection()
+            c.fonts = [TTFont(reg), TTFont(bold)]
+            c.save(ttc)
+            out = {}
+            for name, argv in (("ttc1", [ttc, "--face-index", "1"]), ("bold", [bold]), ("ttc0", [ttc])):
+                path = os.path.join(d, name + ".svf")
+                r = self.run_mkfont(argv[0], path, "--size", "16", "--bpp", "1", "--unicode", "ascii,ac00-ac10",
+                                    *argv[1:])
+                self.assertEqual(r.returncode, 0, r.stderr)
+                with open(path, "rb") as fh:
+                    out[name] = fh.read()
+            self.assertEqual(out["ttc1"], out["bold"])
+            self.assertNotEqual(out["ttc0"], out["bold"])
+
+    def test_a_missing_face_is_refused(self):
+        bold = os.path.join(NANUM_DIR, "NanumGothic-Bold.ttf")
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_mkfont(bold, os.path.join(d, "o.svf"), "--size", "16", "--unicode", "ascii", "--face-index", "3")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("--face-index 3", r.stderr)
+
+
 @unittest.skipUnless(os.path.exists(APPLE_GOTHIC), "AppleGothic.ttf not installed")
 class AppleGothicLatinTest(unittest.TestCase):
     """C6 G2: ',' '.' 'r' 'l' sat on different baselines in a --latin bake."""

@@ -506,6 +506,19 @@ MONO_HINT = False
 
 _STRIKE_ADVANCES = {}
 
+# --face-index: the face of a TrueType/OpenType collection (TTC/OTC) to read for the input file. Every reader of the
+# input (Pillow, fontTools, the strike table walk) asks _face_index(path); other files (--fallback-ttf) use face 0.
+FACE_INDEX = {"path": None, "index": 0}
+
+
+def _face_index(path):
+    return FACE_INDEX["index"] if path is not None and path == FACE_INDEX["path"] else 0
+
+
+def open_font(path, size):
+    """ImageFont of @p path at @p size px, the --face-index face for the input file."""
+    return ImageFont.truetype(path, size, index=_face_index(path))
+
 
 def strike_advance(path, size, ch):
     """The advance in px of @p ch from a bitmap-only TrueType's own metrics; None when not applicable.
@@ -545,6 +558,10 @@ def _sfnt_tags(path):
             if head[:4] == b"ttcf":
                 if len(head) < 12 or struct.unpack(">I", head[8:12])[0] < 1:
                     return None
+                idx = _face_index(path)
+                if idx >= struct.unpack(">I", head[8:12])[0]:
+                    return None
+                f.seek(12 + 4 * idx)
                 raw = f.read(4)
                 if len(raw) < 4:
                     return None
@@ -582,7 +599,7 @@ def _read_strike_advances(path, size):
         return None, {}      # not a bitmap-only TrueType: Pillow's own advances are right
     try:
         from fontTools.ttLib import TTFont
-        f = TTFont(path, lazy=True, fontNumber=0)       # face 0, as Pillow and cmap_has open it
+        f = TTFont(path, lazy=True, fontNumber=_face_index(path))  # the face Pillow and cmap_has open
         try:
             return _strike_advances_of(f, pair, size)
         finally:
@@ -639,7 +656,7 @@ def cmap_has(path, cp):
     cache = cmap_has.__dict__.setdefault("cache", {})
     if path not in cache:
         try:
-            f = TTFont(path, lazy=True, fontNumber=0)
+            f = TTFont(path, lazy=True, fontNumber=_face_index(path))
             try:
                 cache[path] = f.getBestCmap()
             finally:
@@ -776,7 +793,7 @@ def fit_ascent(boxes, cell_h, preferred):
 def measure_boxes(path, size, chars, bpp):
     """size px 로 연 글꼴에서 chars (코드 포인트) 의 잉크 상자들. 글꼴에 없는
     글자 (.notdef 와 같게 그려지는 것) 와 잉크 없는 글자는 뺀다."""
-    font = ImageFont.truetype(path, size)
+    font = open_font(path, size)
     _, notdef = ink_box(font, "\U0010FFFF", bpp)
     boxes = {}
     for cp in chars:
@@ -942,6 +959,8 @@ def main():
     ap = argparse.ArgumentParser(description="TTF -> SVFN")
     ap.add_argument("input", help="원본 TTF/OTF")
     ap.add_argument("output", help="구워낼 .fnt")
+    ap.add_argument("--face-index", type=int, default=0, metavar="N",
+                    help="TTC/OTC 모음 파일에서 읽을 글꼴 번호 (0 부터; 기본 0). 예: gulim.ttc 2 = 돋움")
     ap.add_argument("--size", type=int, required=True,
                     help="글꼴을 몇 px 로 렌더할지")
     ap.add_argument("--cell", type=int, default=0,
@@ -1036,6 +1055,14 @@ def main():
                          "0 이 아닌 종료 코드로 끝나며, 파일을 쓰지 않는다")
     jamoset.add_profile_args(ap)
     args = ap.parse_args()
+    if args.face_index < 0:
+        sys.exit("--face-index 는 0 이상이어야 한다")
+    FACE_INDEX["path"], FACE_INDEX["index"] = args.input, args.face_index
+    if args.face_index:
+        try:
+            ImageFont.truetype(args.input, 8, index=args.face_index)
+        except OSError as e:
+            sys.exit(f"--face-index {args.face_index}: {args.input} 에 그 글꼴이 없다 ({e})")
     if not (args.unicode or args.chars_from):
         print("mkfont: version 1 (code page order) is gone: pass --unicode SET", file=sys.stderr)
         sys.exit(2)
@@ -1119,7 +1146,7 @@ def main():
                                           args.bpp, latin=args.latin, preferred_ascent=args.ascent)
 
     try:
-        font = ImageFont.truetype(args.input, size)
+        font = open_font(args.input, size)
     except OSError as e:
         sys.exit(f"폰트를 {size}px 로 열 수 없다: {e}\n"
                  f"비트맵 TTF 라면 내장된 크기만 쓸 수 있다.")
