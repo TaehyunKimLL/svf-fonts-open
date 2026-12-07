@@ -2392,6 +2392,33 @@ def blank_whole_compat(data, profile="default", jset_version=None, jset_big=Fals
                       profile=profile)
 
 
+def repack_face(data, profile="default", jset_version=None, jset_big=False, advance=None):
+    """The jamo-set face @p data written again with its JSET block packed afresh, glyphs and metrics unchanged: with no
+    other argument the same bytes when the block is already in pack's canonical form. @p advance: the JSET advance byte to
+    write (what a composed syllable steps by) instead of the face's own; a JMAP with a fallback block keeps its advance
+    (the fallback's must match). @p jset_version: as blank_whole_compat (None keeps the input's)."""
+    f = parse_svfn(data)
+    if not f.flags & FLAG_JAMO or f.jset is None:
+        raise ValueError("not a jamo-set font (flag bit 1 or the JSET block is missing)")
+    if jset_version is None:
+        jset_version = struct.unpack_from("<H", f.jset, 4)[0]
+    t = unpack(f.jset)
+    if advance is not None:
+        if not 0 <= advance <= 255:
+            raise ValueError(f"JSET advance {advance} is not 0..255")
+        t.advance = advance
+    glyphs = [(cp, g) + tuple(f.metrics[cp]) for cp, g in f.glyphs.items()]
+    flags = f.flags & ~(FLAG_VARIABLE | FLAG_JAMO)
+    if isinstance(t, Jmap):
+        if jset_version not in (None, 3):
+            raise ValueError("a JMAP block has no set tables: it stays version 3")
+        return write_svfn(f.cell_w, f.cell_h, f.ascent, glyphs, pack_jmap(t, t.fallback_block), flags, f.bpp,
+                          dy=dict(f.dy), profile=profile)
+    packed = pack_jset(t, jset_version, jset_big)
+    return write_svfn(f.cell_w, f.cell_h, f.ascent, renumber_glyphs(glyphs, packed.piece_map), packed.block, flags,
+                      f.bpp, dy=renumber_glyphs(dict(f.dy), packed.piece_map), profile=profile)
+
+
 # ---- composing and checking --------------------------------------------------------
 
 def compose(svfn, t, cp):
@@ -3005,7 +3032,7 @@ def hwp1_compare(out, h):
 
 def main_hwp1(ap, args):
     """--layout hwp1 HANGUL.SFT|HANGULn.PFT --face N: the JSET tables of HWP.EXE's rule, compared with hwpfont.py's."""
-    if not args.source or args.from_ttf or args.from_svf or args.blank_compat:
+    if not args.source or args.from_ttf or args.from_svf or args.blank_compat or args.repack:
         ap.error(f"{HWP1_LAYOUT} takes the HWP 1.x Hangul file as its source (no --from-*)")
     if args.bpp != 1:
         ap.error(f"{HWP1_LAYOUT} writes 1 bpp pieces (the HWP glyphs are 1 bpp): --bpp {args.bpp} is not offered")
@@ -3153,6 +3180,9 @@ def make_parser():
                     "--no-present-only also fits .notdef for every syllable the font lacks")
     ap.add_argument("--blank-compat", metavar="FACE.SVF", help="rewrite a jamo-set face with every compat jamo it has a whole "
                     "glyph for left to that glyph, and the pieces nothing draws dropped (-o OUT)")
+    ap.add_argument("--repack", metavar="FACE.SVF", help="rewrite a jamo-set face with its JSET block packed afresh "
+                    "(-o OUT), glyphs unchanged; with --advance N the JSET advance byte becomes N (a face built for a "
+                    "17 px cell that steps 15), --jset-version / --jset-big as for the writers")
     ap.add_argument("--mask-font", "--mask", dest="mask_font", metavar="FONT|none",
                     help="font with OpenType ljmo/vjmo/tjmo that confines the pieces. Default: $JAMOSET_MASK_FONT or "
                     "the shipped NotoSansKR when freetype/uharfbuzz are importable, used unless a free fit already "
@@ -3182,7 +3212,7 @@ def make_parser():
 
 def main_mac(ap, args):
     """--layout mac-fbit-45sets SOURCE.rsrc: the JSET tables from the font's own rule, then compare with the Mac rendering."""
-    if not args.source or args.from_ttf or args.from_svf or args.blank_compat or args.eng or args.base:
+    if not args.source or args.from_ttf or args.from_svf or args.blank_compat or args.repack or args.eng or args.base:
         ap.error(f"{MAC_LAYOUT} takes the 'fbit' resource fork file as its source (no --from-*, --eng or --base)")
     started = time.time()
     try:
@@ -3322,7 +3352,7 @@ def read_eng_arg(args):
 
 def main_spec(ap, args):
     """--layout spec SOURCE --spec SPEC: the jamo set of a font described by a rawcarve.py compose spec, exact."""
-    if not args.source or args.from_ttf or args.from_svf or args.blank_compat or args.bpp != 1:
+    if not args.source or args.from_ttf or args.from_svf or args.blank_compat or args.repack or args.bpp != 1:
         ap.error(f"--layout {SPEC_LAYOUT} takes the source font file (the bytes the spec's offsets point into), "
                  "no --from-* or --bpp 2")
     if not args.spec:
@@ -3365,11 +3395,17 @@ def main():
         ap.error("--layout adaptive fits pieces: give --from-ttf or --from-svf")
     layout = LAYOUTS["844"] if limits else LAYOUTS[args.layout]
     clean = args.clean if args.clean is not None else bool(limits or args.bpp == 2)
-    modes = [m for m in (args.source, args.from_ttf, args.from_svf, args.blank_compat) if m]
+    modes = [m for m in (args.source, args.from_ttf, args.from_svf, args.blank_compat, args.repack) if m]
     if len(modes) != 1:
-        ap.error("give exactly one of: a source font file, --from-ttf, --from-svf, --blank-compat")
+        ap.error("give exactly one of: a source font file, --from-ttf, --from-svf, --blank-compat, --repack")
     label = modes[0]
     try:
+        if args.repack:
+            out = repack_face(open(args.repack, "rb").read(), profile_arg(ap, args), args.jset_version, args.jset_big,
+                              args.advance)
+            open(args.output, "wb").write(out)
+            print(f"{args.output}: {len(out)} bytes, JSET repacked; {jset_line(out)}")
+            return
         if args.blank_compat:
             out = blank_whole_compat(open(args.blank_compat, "rb").read(), profile_arg(ap, args), args.jset_version, args.jset_big)
             open(args.output, "wb").write(out)

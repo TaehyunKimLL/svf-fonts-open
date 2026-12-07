@@ -1937,6 +1937,56 @@ class TtfDefaults(unittest.TestCase):
                 self.assertEqual(jamoset.unpack(jamoset.parse_svfn(open(o, "rb").read()).jset).advance, want, extra)
 
 
+class RepackAdvance(unittest.TestCase):
+    """--repack / repack_face: the JSET advance byte changes and nothing else; no option = the same bytes."""
+
+    def face(self, big=False):
+        face, _, _ = composed_face(list(range(0, 11172, 40)))
+        with tempfile.TemporaryDirectory() as d:
+            a, o = os.path.join(d, "F.SVF"), os.path.join(d, "o.svf")
+            open(a, "wb").write(face)
+            code, out = run_main(["--layout", "844", "--from-svf", a, "--mask", "none", "--jset-version", "2", "-o", o])
+            self.assertIsNone(code, out)
+            return open(o, "rb").read()
+
+    def test_round_trip_is_identical_for_both_versions(self):
+        for ver in (1, 2):
+            f = self.face()
+            f = jamoset.repack_face(f, jset_version=ver)
+            self.assertEqual(jamoset.repack_face(f), f)
+
+    def test_advance_changes_only_the_jset_byte(self):
+        f = self.face()
+        g = jamoset.repack_face(f, advance=15)
+        self.assertEqual(len(g), len(f))
+        diff = [i for i in range(len(f)) if f[i] != g[i]]
+        i = f.find(b"JSET")
+        self.assertEqual(diff, [i + 11])
+        self.assertEqual(jamoset.unpack(jamoset.parse_svfn(g).jset).advance, 15)
+        self.assertEqual(jamoset.repack_face(g, advance=jamoset.unpack(jamoset.parse_svfn(f).jset).advance), f)
+
+    def test_big_jset_keeps_its_advance_through_unpack_pack(self):
+        t = jamoset.tables_for(jamoset.LAYOUTS["844"])
+        t.advance = 17
+        for big in (False, True):
+            blk = jamoset.pack(t, big).block
+            self.assertEqual(jamoset.unpack(blk).advance, 17)
+            self.assertEqual(jamoset.pack(jamoset.unpack(blk), big).block, blk)
+
+    def test_command_and_refusals(self):
+        f = self.face()
+        with tempfile.TemporaryDirectory() as d:
+            a, o = os.path.join(d, "F.SVF"), os.path.join(d, "o.svf")
+            open(a, "wb").write(f)
+            code, out = run_main(["--layout", "844", "--repack", a, "--advance", "15", "-o", o])
+            self.assertIsNone(code, out)
+            self.assertEqual(open(o, "rb").read(), jamoset.repack_face(f, advance=15))
+        with self.assertRaises(ValueError):
+            jamoset.repack_face(f, advance=256)
+        with self.assertRaises(ValueError):
+            jamoset.repack_face(make_face({})[0])
+
+
 class FromSvfAdvance(unittest.TestCase):
     def test_explicit_advance_overrides_the_faces_own(self):
         with tempfile.TemporaryDirectory() as d:

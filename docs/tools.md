@@ -104,6 +104,7 @@ rewrites an existing jamo set instead.
     python3 tools/jamoset.py --layout LAYOUT --from-ttf FONT --size N -o OUT.SVF [options]
     python3 tools/jamoset.py --layout LAYOUT --from-svf FACE.SVF -o OUT.SVF [options]
     python3 tools/jamoset.py --layout LAYOUT --blank-compat FACE.SVF -o OUT.SVF
+    python3 tools/jamoset.py --layout LAYOUT --repack FACE.SVF [--advance N] -o OUT.SVF
 
 Options (default in parentheses). The **Modes** column says which mode the option belongs to: `source` (a positional
 DOS Johab, hanterm BDF, Kyra `.BIT`, Dokkaebi FNT or HWP 3.0 HAN16 FNT file), `mac-fbit-45sets` (a positional Mac
@@ -124,7 +125,7 @@ HangulTalk `fbit` resource fork, a mode of its own: it takes no `--from-*`, `--e
 | `--profile NAME` (`default`), `--box x\|y\|full` (the profile's) | all | the SVFN v3 layout profile and ink box policy of the output (see `svf2to3.py`) |
 | `--jset-version 1\|2\|auto` (1; `--blank-compat`: the input's) | all | the JSET block version written (see "JSET versions" below) |
 | `--jset-big` (off) | all | allow a JSET over the standard limits (12 x 12 classes, 32/24/16 sets), up to the BIG limits (19 x 28 classes, 128/128/64 sets; the reader needs `SVF_JSET_BIG`); output within the standard limits is identical with or without it (see "JSET versions") |
-| `--advance N` (none) | `source`, `mac-fbit-45sets`, `hwp1`, `--from-ttf`, `--from-svf`, `--bpp 2` | the composed syllable's step (JSET advance byte; the layout's value, 0 = cell width) |
+| `--advance N` (none) | `source`, `mac-fbit-45sets`, `hwp1`, `--from-ttf`, `--from-svf`, `--bpp 2`, `--repack` | the composed syllable's step (JSET advance byte; the layout's value, 0 = cell width) |
 | `--ascent N` (none) | `source`, `mac-fbit-45sets`, `hwp1` | the SVF's baseline row (the `--eng` face's baseline for a 12x24, 14x24, 20x40 or 24x48 face, else 7/8 of the cell); ignored by the fit modes, which take it from the fitted face |
 | `--embolden` (off) | `source`, `mac-fbit-45sets`, `hwp1` | OR every piece and ASCII glyph with itself shifted right 1 px; ignored by the fit modes, refused with `--bpp 2` |
 | `--symbols` (off) | `source`, `mac-fbit-45sets`, `hwp1`, `--bpp 2` | add U+2026 and U+25A1; ignored by 1 bpp `--from-ttf`/`--from-svf` |
@@ -136,6 +137,7 @@ HangulTalk `fbit` resource fork, a mode of its own: it takes no `--from-*`, `--e
 | `--baseline N` (none) | `--from-ttf` | baseline row (default ink box centred) |
 | `--present-only` / `--no-present-only` (on) | `--from-ttf` 1 bpp `mono` | fit only syllables the font draws, or also `.notdef`; `--binarize threshold\|ridge` fits the drawn syllables only and refuses `--no-present-only`; refused with `--bpp 2` |
 | `--blank-compat FACE.SVF` (none) | mode | rewrite a jamo set leaving compat jamo that have a whole glyph to that glyph |
+| `--repack FACE.SVF` (none) | mode | rewrite a jamo-set face with its JSET block packed afresh, glyphs unchanged (the same bytes when the block is already canonical); with `--advance N` only the advance byte becomes N (a 17 px cell stepping 15). `--jset-version`/`--jset-big` as for the writers |
 | `--mask-font FONT\|none` (alias `--mask`) | `--from-ttf`, `--from-svf` 1 bpp | mask font with OpenType `ljmo`/`vjmo`/`tjmo`; default `$JAMOSET_MASK_FONT` or the shipped NotoSansKR when freetype/uharfbuzz import, else free pieces |
 | `--mask-radius N` (auto) | `--from-ttf`, `--from-svf` 1 bpp | mask dilation (1 up to 16 px, 2 up to 24, else 3) |
 | `--passes N` (12) | `--from-ttf`, `--from-svf`, `--bpp 2` | most coordinate-descent passes |
