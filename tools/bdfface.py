@@ -12,6 +12,10 @@ tool makes one from a KS X 1001 BDF (a DOS-era 24 dot jamo font goes through jam
             Several BDFs (--hangul A.bdf B.bdf ...: syllables cut from a driver and its Hanja file) are read as one
             face: a character comes from the first BDF that has it, and a glyph of a later BDF keeps its row in
             the cell (its baseline moved to the first BDF's FONT_ASCENT).
+--encoding  auto (default) | unicode | ksx1001: how ENCODING is read. auto follows CHARSET_REGISTRY; a BDF without one
+            (Galmuri's) is read as Unicode when its XLFD FONT name ends in iso10646-1, else as KS X 1001 GL codes,
+            but refused (it would invent wrong syllables) when 256 or more ENCODINGs lie in U+AC00..U+D7A3: then
+            give --encoding unicode or ksx1001.
 --ascii     a BDF or an HBF (12x24.hbf with its .bin / .bin.gz beside it); ASCII 0x20..0x7E is taken from it.
 --ascent    the cell row of the ASCII baseline, which is also the SVF's ascent field (default: the ASCII face's own
             FONT_ASCENT). Syllables stand where the Hangul BDF puts them (its FONT_ASCENT as the baseline row, so a
@@ -190,13 +194,37 @@ class Face:
         return self._glyphs.get(cp)
 
 
-def read_bdf(path, unicode_enc=None):
+def read_bdf(path, unicode_enc=None, encoding="auto"):
+    """@p encoding: "unicode" / "ksx1001" force how ENCODING is read; "auto" (default) follows CHARSET_REGISTRY, and
+    for a BDF without one the XLFD name's registry (iso10646-1 = Unicode); a BDF with neither whose codes sit in the
+    Unicode Hangul block (a KS X 1001 reading would invent wrong syllables) is refused until the flag is given.
+    @p unicode_enc (older API) True/False = "unicode"/"ksx1001" when given."""
+    if unicode_enc is not None:
+        encoding = "unicode" if unicode_enc else "ksx1001"
     t = _read(path).decode("latin-1").replace("\r\n", "\n")      # CRLF line ends (a BDF saved on Windows)
     if not t.startswith("STARTFONT"):
         raise FaceError(f"{path}: not a BDF")
     reg = re.search(r'CHARSET_REGISTRY\s+"?([^"\n]*)', t)
     reg = (reg.group(1).lower() if reg else "")
-    uni = unicode_enc if unicode_enc is not None else reg.startswith("iso10646")
+    if encoding == "unicode":
+        uni = True
+    elif encoding == "ksx1001":
+        uni = False
+    elif reg:
+        uni = reg.startswith("iso10646")
+    else:
+        xl = re.search(r"^FONT\s+(\S+)", t, re.M)
+        if xl and xl.group(1).lower().endswith(("-iso10646-1", "-iso10646")):
+            uni = True
+            print(f"bdfface: {path}: no CHARSET_REGISTRY, reading ENCODING as Unicode from the XLFD name "
+                  "(--encoding unicode|ksx1001 to decide)", file=sys.stderr)
+        else:
+            uni = False
+            hang = len(re.findall(r"^ENCODING\s+(?:4[4-9]\d\d\d|5[0-5]\d\d\d)\s*$", t, re.M))   # U+AC00..U+D7A3
+            if hang >= 256:
+                raise FaceError(f"{path}: no CHARSET_REGISTRY and {hang} ENCODINGs in the Unicode Hangul block: read "
+                                "as KS X 1001 GL codes they would become wrong syllables; give --encoding unicode "
+                                "or --encoding ksx1001")
     asc = re.search(r"FONT_ASCENT\s+(\d+)", t)
     desc = re.search(r"FONT_DESCENT\s+(\d+)", t)
     fb = re.search(r"FONTBOUNDINGBOX\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)", t)
@@ -265,9 +293,9 @@ def read_hbf(path):
     return Face(int(asc.group(1)), glyphs, bw, bh), glyphs
 
 
-def read_face(path, unicode_enc=None):
+def read_face(path, unicode_enc=None, encoding="auto"):
     head = _read(path, 64)
-    return read_hbf(path) if b"HBF_START_FONT" in head else read_bdf(path, unicode_enc)
+    return read_hbf(path) if b"HBF_START_FONT" in head else read_bdf(path, unicode_enc, encoding)
 
 
 def merge_faces(faces):
@@ -447,6 +475,10 @@ def main():
     ap = argparse.ArgumentParser(description="1 bpp SVF from a precomposed Hangul BDF and an ASCII BDF/HBF")
     ap.add_argument("--hangul", required=True, nargs="+", help="Hangul BDF (KS X 1001 or Unicode ENCODING); several "
                     "are read as one face, a character from the first that has it")
+    ap.add_argument("--encoding", choices=("auto", "unicode", "ksx1001"), default="auto",
+                    help="how the --hangul BDFs' ENCODING is read: auto (default: CHARSET_REGISTRY; without one the XLFD "
+                    "name's iso10646, else KS X 1001 GL codes, refused when the codes look like Unicode Hangul), "
+                    "unicode, or ksx1001")
     ap.add_argument("--ascii", required=True, help="ASCII BDF or HBF")
     ap.add_argument("--cell", default="24x24", help="cell WxH (default 24x24)")
     ap.add_argument("--ascent", type=int, help="cell row of the ASCII baseline (default: the ASCII face's FONT_ASCENT)")
@@ -469,7 +501,7 @@ def main():
         import mkfont
         cps, counts = mkfont.collect_chars_from_files(args.chars_from)
         cell_w, cell_h = (int(x) for x in args.cell.lower().split("x"))
-        hangul = merge_faces([read_face(p) for p in args.hangul])
+        hangul = merge_faces([read_face(p, encoding=args.encoding) for p in args.hangul])
         ascii_face = read_face(args.ascii, unicode_enc=True)
         ascent = args.ascent if args.ascent is not None else ascii_face[0].ascent
         mask = None
