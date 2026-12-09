@@ -19,10 +19,10 @@ KS_GA = 0x3021	# 가 (U+AC00): KS X 1001 row 0x30, cell 0x21
 KS_GAK = 0x3022	# 각 (U+AC01)
 
 
-def bdf(path, glyphs, ascent=19, descent=5, registry="KSX1001.1998"):
+def bdf(path, glyphs, ascent=19, descent=5, registry="KSX1001.1998", font="-test-x"):
     """glyphs: [(ENCODING, bw, bh, bx, by, [row ints])] with rows as ints (MSB left)."""
-    out = ["STARTFONT 2.1", "FONT -test-x", "SIZE 24 75 75", "FONTBOUNDINGBOX 24 24 0 -5", "STARTPROPERTIES 3",
-           f"FONT_ASCENT {ascent}", f"FONT_DESCENT {descent}", f'CHARSET_REGISTRY "{registry}"', "ENDPROPERTIES",
+    out = ["STARTFONT 2.1", f"FONT {font}", "SIZE 24 75 75", "FONTBOUNDINGBOX 24 24 0 -5", "STARTPROPERTIES 3",
+           f"FONT_ASCENT {ascent}", f"FONT_DESCENT {descent}"] + ([f'CHARSET_REGISTRY "{registry}"'] if registry else []) + ["ENDPROPERTIES",
            f"CHARS {len(glyphs)}"]
     for enc, bw, bh, bx, by, rows in glyphs:
         nb = (bw + 7) // 8
@@ -258,6 +258,52 @@ class BdfFaceTest(unittest.TestCase):
             f.write("nope")
         with self.assertRaises(bdfface.FaceError):
             bdfface.read_face(self.path("x.bdf"))
+
+
+class EncodingFlag(unittest.TestCase):
+    """BDFs without CHARSET_REGISTRY (Galmuri): --encoding decides; auto does not invent KS X 1001 syllables."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.p = os.path.join(self.tmp.name, "u.bdf")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_flag_forces_either_reading(self):
+        bdf(self.p, [(0xAC00, 1, 1, 0, 0, [1])], registry=None)
+        self.assertIn(0xAC00, bdfface.read_face(self.p, encoding="unicode")[1])
+        self.assertNotIn(0xAC00, bdfface.read_face(self.p, encoding="ksx1001")[1])
+
+    def test_auto_without_registry_uses_xlfd_iso10646(self):
+        bdf(self.p, [(0xAC00, 1, 1, 0, 0, [1])], registry=None, font="-x-Galmuri-R-c-80-iso10646-1")
+        self.assertIn(0xAC00, bdfface.read_face(self.p)[1])
+
+    def test_auto_refuses_unicode_hangul_codes_without_any_hint(self):
+        bdf(self.p, [(c, 1, 1, 0, 0, [1]) for c in range(0xAC00, 0xAC00 + 300)], registry=None)
+        with self.assertRaises(bdfface.FaceError):
+            bdfface.read_face(self.p)
+        self.assertEqual(len(bdfface.read_face(self.p, encoding="unicode")[1]), 300)
+
+    def test_registry_and_few_codes_keep_todays_reading(self):
+        bdf(self.p, [(KS_GA, 1, 1, 0, 0, [1])], registry=None)       # a small KS X 1001 BDF with no registry
+        self.assertIn(0xAC00, bdfface.read_face(self.p)[1])
+        bdf(self.p, [(0xAC00, 1, 1, 0, 0, [1])], registry="iso10646-1")
+        self.assertIn(0xAC00, bdfface.read_face(self.p)[1])
+
+    def test_cli_flag(self):
+        d = self.tmp.name
+        bdf(self.p, [(0xAC00, 3, 3, 2, -5, [7, 5, 7])], registry=None)
+        hbf(os.path.join(d, "a.hbf"), "a.bin", {0x41: [0xFFF] * 24, 0x20: [0] * 24})
+        with open(os.path.join(d, "c.txt"), "w", encoding="utf-8") as f:
+            f.write("\uac00A")
+        out = os.path.join(d, "o.svf")
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(HERE, "bdfface.py"), "--hangul", self.p, "--ascii",
+                            os.path.join(d, "a.hbf"), "--chars-from", os.path.join(d, "c.txt"), "--encoding", "unicode",
+                            "-o", out], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(" 1 syllables", r.stdout)
 
 
 class SmallCellSymbols(unittest.TestCase):

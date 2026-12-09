@@ -39,6 +39,186 @@ class AscentTest(unittest.TestCase):
         self.assertEqual(mkfont.choose_ascent_from(15, 6, -13, 4, 16, latin=False), 10)
 
 
+class HangulAscentTest(unittest.TestCase):
+    """A CJK face whose line is taller than the cell keeps its Hangul block whole and on one baseline with its Latin."""
+
+    def test_union_box_that_fits_is_centred(self):
+        # Hangul -15..2 and 'AQg' -14..3 together 18 rows in an 18-row cell.
+        self.assertEqual(mkfont.choose_ascent_from(18, 5, -14, 3, 18, False, -15, 2), 15)
+
+    def test_hangul_that_fits_is_centred_when_the_latin_does_not(self):
+        # Pretendard Medium 18: line 18+5, 'AQg' -15..4 (19 rows), Hangul -15..2 (17 rows).
+        self.assertEqual(mkfont.choose_ascent_from(18, 5, -15, 4, 18, False, -15, 2), 15)
+
+    def test_hangul_taller_than_the_cell_keeps_its_top(self):
+        # MaruBuri SemiBold 22: line 22+9, Hangul -18..5 (23 rows) in 22: the old rule gave 22 - 9 = 13 and render()
+        # pushed every syllable down 5 rows while '.' stayed on the baseline.
+        self.assertEqual(mkfont.choose_ascent_from(22, 9, -18, 7, 22, False, -18, 5), 18)
+
+    def test_without_a_hangul_box_the_old_rule_holds(self):
+        self.assertEqual(mkfont.choose_ascent_from(22, 9, -18, 7, 22, False), 13)
+
+    def test_latin_faces_ignore_the_hangul_box(self):
+        self.assertEqual(mkfont.choose_ascent_from(15, 6, -13, 4, 16, True, -15, 2), 13)
+
+
+GOWUN_BOLD = os.path.join(HERE_DIR, "..", "ttf", "gowunbatang", "GowunBatang-Bold.ttf")
+
+
+@unittest.skipUnless(os.path.exists(GOWUN_BOLD), "ttf/gowunbatang/GowunBatang-Bold.ttf not in the tree")
+class HangulBaselineBakeTest(unittest.TestCase):
+    """Regression: Gowun Batang Bold 22 px in its 22-row cell (line 33 rows, Hangul 23) was baked with ascent 15 and
+    every syllable pushed 5 rows down, so '.' sat at mid-Hangul height in the engines."""
+
+    def bake(self, chars, *extra):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "t.txt")
+            with open(src, "w", encoding="utf-8") as fh:
+                fh.write(chars)
+            out = os.path.join(d, "o.svf")
+            r = subprocess.run([sys.executable, mkfont.__file__, GOWUN_BOLD, out, "--size", "22", "--bpp", "1",
+                                "--unicode", "ascii", "--chars-from", src] + list(extra), capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(out, "rb") as fh:
+                data = fh.read()
+            return jamoset.parse_svfn(data), read_svfn(data), r
+
+    @staticmethod
+    def ink_rows(face, cp):
+        rows = face["glyphs"][cp][1]
+        ys = [y for y, row in enumerate(rows) if any(v >= 128 for v in row)]
+        return ys[0], ys[-1]
+
+    def test_period_sits_at_the_foot_of_the_hangul(self):
+        f, face, r = self.bake("다한글.")
+        self.assertEqual(f.ascent, 20)
+        _, da_bottom = self.ink_rows(face, ord("다"))
+        _, dot_bottom = self.ink_rows(face, ord("."))
+        self.assertLessEqual(da_bottom - dot_bottom, 3, (da_bottom, dot_bottom))
+
+    def test_syllables_share_one_baseline(self):
+        f, face, r = self.bake("다라마바사")
+        bottoms = {ch: self.ink_rows(face, ord(ch))[1] for ch in "다라마바사"}
+        self.assertLessEqual(max(bottoms.values()) - min(bottoms.values()), 1, bottoms)
+
+    def test_a_hangul_block_taller_than_the_cell_is_reported(self):
+        _, _, r = self.bake("다")
+        self.assertIn("--cell", r.stderr)
+
+    def test_no_warning_when_the_cell_holds_the_hangul(self):
+        f, _, r = self.bake("다", "--cell", "24")
+        self.assertNotIn("--cell", r.stderr)
+
+
+NANUM_DIR = os.path.join(HERE_DIR, "..", "ttf", "nanumgothic")
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(NANUM_DIR, "NanumGothic-Bold.ttf")), "ttf/nanumgothic not in the tree")
+class FaceIndexTest(unittest.TestCase):
+    """--face-index N reads face N of a TTC/OTC (mkfont read face 0 only: Dotum is face 2 of gulim.ttc)."""
+
+    def run_mkfont(self, *argv):
+        import subprocess
+        return subprocess.run([sys.executable, mkfont.__file__] + list(argv), capture_output=True, text=True)
+
+    def test_face_one_of_a_collection_equals_the_single_font(self):
+        from fontTools.ttLib import TTFont
+        from fontTools.ttLib.ttCollection import TTCollection
+        reg, bold = (os.path.join(NANUM_DIR, n) for n in ("NanumGothic-Regular.ttf", "NanumGothic-Bold.ttf"))
+        with tempfile.TemporaryDirectory() as d:
+            ttc = os.path.join(d, "pair.ttc")
+            c = TTCollection()
+            c.fonts = [TTFont(reg), TTFont(bold)]
+            c.save(ttc)
+            out = {}
+            for name, argv in (("ttc1", [ttc, "--face-index", "1"]), ("bold", [bold]), ("ttc0", [ttc])):
+                path = os.path.join(d, name + ".svf")
+                r = self.run_mkfont(argv[0], path, "--size", "16", "--bpp", "1", "--unicode", "ascii,ac00-ac10",
+                                    *argv[1:])
+                self.assertEqual(r.returncode, 0, r.stderr)
+                with open(path, "rb") as fh:
+                    out[name] = fh.read()
+            self.assertEqual(out["ttc1"], out["bold"])
+            self.assertNotEqual(out["ttc0"], out["bold"])
+
+    def test_a_missing_face_is_refused(self):
+        bold = os.path.join(NANUM_DIR, "NanumGothic-Bold.ttf")
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_mkfont(bold, os.path.join(d, "o.svf"), "--size", "16", "--unicode", "ascii", "--face-index", "3")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("--face-index 3", r.stderr)
+
+
+class CharsFromStrTest(unittest.TestCase):
+    def write(self, d, name, text):
+        path = os.path.join(d, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def test_agi_key_tab_text_lines_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "agi-ko.str", "# LSL1 AGI\nm0:1\t%m10%w1?\no3\t지갑\n")
+            cps = set(mkfont.chars_from_str(path))
+            self.assertTrue({ord("지"), ord("갑"), ord("?")} <= cps, cps)
+            self.assertNotIn(ord("o"), cps)          # the key is not text
+
+    def test_sci_lines_are_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "sci-ko.str", "0\t5\t끄기\n")
+            self.assertEqual(set(mkfont.chars_from_str(path)), {ord("끄"), ord("기")})
+
+    def test_a_file_that_yields_nothing_warns(self):
+        import subprocess
+        font = os.path.join(HERE_DIR, "..", "ttf", "nanumgothic", "NanumGothic-Bold.ttf")
+        if not os.path.exists(font):
+            self.skipTest("ttf/nanumgothic not in the tree")
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, "empty.str", "# only a comment\n")
+            out = os.path.join(d, "o.svf")
+            r = subprocess.run([sys.executable, mkfont.__file__, font, out, "--size", "16", "--unicode", "ascii",
+                                "--chars-from", path], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("empty.str", r.stderr)
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(HERE_DIR, "..", "ttf", "nanumgothic", "NanumGothic-Bold.ttf")),
+                     "ttf/nanumgothic not in the tree")
+class MonoHintProbeTest(unittest.TestCase):
+    """--mono-hint at 1 bpp: the probes are measured with the mono renderer (hinted outlines, embedded strikes), whose
+    ink differs from the anti-aliased outline's: Nanum Gothic Bold 18 (line 19 > cell 18)."""
+
+    def test_mono_bake_keeps_every_probe_syllable_in_the_cell(self):
+        import subprocess
+        font = os.path.join(HERE_DIR, "..", "ttf", "nanumgothic", "NanumGothic-Bold.ttf")
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "t.txt")
+            with open(src, "w", encoding="utf-8") as fh:
+                fh.write("한글뷁꽃흙읾다.")
+            out = os.path.join(d, "o.svf")
+            r = subprocess.run([sys.executable, mkfont.__file__, font, out, "--size", "18", "--bpp", "1", "--mono-hint",
+                                "--unicode", "ascii", "--chars-from", src], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(out, "rb") as fh:
+                data = fh.read()
+        f = jamoset.parse_svfn(data)
+        face = read_svfn(data)
+        from PIL import Image, ImageDraw, ImageFont
+        pil = ImageFont.truetype(font, 18)
+        for ch in "한글뷁꽃흙읾다":
+            img = Image.new("L", (60, 60), 0)
+            dr = ImageDraw.Draw(img)
+            dr.fontmode = "1"
+            dr.text((10, 40), ch, font=pil, fill=255, anchor="ls")
+            top = img.getbbox()[1] - 40          # the mono ink's own top, from the baseline
+            rows = [y for y, row in enumerate(face["glyphs"][ord(ch)][1]) if any(v >= 128 for v in row)]
+            self.assertEqual(rows[0], f.ascent + top, ch)    # drawn where the baseline puts it: not pushed down
+        dot = [y for y, row in enumerate(face["glyphs"][ord(".")][1]) if any(v >= 128 for v in row)]
+        da = [y for y, row in enumerate(face["glyphs"][ord("다")][1]) if any(v >= 128 for v in row)]
+        self.assertLessEqual(da[-1] - dot[-1], 2)
+
+
 @unittest.skipUnless(os.path.exists(APPLE_GOTHIC), "AppleGothic.ttf not installed")
 class AppleGothicLatinTest(unittest.TestCase):
     """C6 G2: ',' '.' 'r' 'l' sat on different baselines in a --latin bake."""

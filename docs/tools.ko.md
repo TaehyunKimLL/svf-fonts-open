@@ -102,6 +102,7 @@ HangulTalk, HWP 1.x)의 이름을 갖지만 특정 게임에 묶여 있지 않�
     python3 tools/jamoset.py --layout LAYOUT --from-ttf FONT --size N -o OUT.SVF [options]
     python3 tools/jamoset.py --layout LAYOUT --from-svf FACE.SVF -o OUT.SVF [options]
     python3 tools/jamoset.py --layout LAYOUT --blank-compat FACE.SVF -o OUT.SVF
+    python3 tools/jamoset.py --layout LAYOUT --repack FACE.SVF [--advance N] -o OUT.SVF
 
 옵션(기본값은 괄호 안). **모드** 열은 옵션이 어느 모드에 속하는지 나타낸다. `source`(위치 인자로 주는 DOS Johab,
 hanterm BDF, Kyra `.BIT`, Dokkaebi FNT, HWP 3.0 HAN16 FNT 파일), `mac-fbit-45sets`(위치 인자로 주는 Mac HangulTalk `fbit`
@@ -123,7 +124,7 @@ hanterm BDF, Kyra `.BIT`, Dokkaebi FNT, HWP 3.0 HAN16 FNT 파일), `mac-fbit-45s
 | `--profile NAME` (`default`), `--box x\|y\|full` (프로파일의 값) | 모든 모드 | 출력의 SVFN v3 레이아웃 프로파일과 잉크 상자 정책(`svf2to3.py` 참고) |
 | `--jset-version 1\|2\|auto` (1; `--blank-compat`: 입력의 값) | 모든 모드 | 쓰는 JSET 블록의 버전(아래 "JSET 버전" 참고) |
 | `--jset-big` (꺼짐) | 모든 모드 | 표준 한계(12 x 12 클래스, 32/24/16 벌)를 넘어 BIG 한계(19 x 28 클래스, 128/128/64 벌)까지 허용한다(리더에 `SVF_JSET_BIG`가 필요하다). 표준 한계 안의 출력은 이 옵션이 있든 없든 같다("JSET 버전" 참고) |
-| `--advance N` (없음) | `source`, `mac-fbit-45sets`, `hwp1`, `--from-ttf`, `--from-svf`, `--bpp 2` | 합성된 음절의 전진 폭(JSET advance 바이트. 레이아웃의 값, 0 = 셀 폭) |
+| `--advance N` (없음) | `source`, `mac-fbit-45sets`, `hwp1`, `--from-ttf`, `--from-svf`, `--bpp 2`, `--repack` | 합성된 음절의 전진 폭(JSET advance 바이트. 레이아웃의 값, 0 = 셀 폭) |
 | `--ascent N` (없음) | `source`, `mac-fbit-45sets`, `hwp1` | SVF의 기준선 행(12x24, 14x24, 20x40, 24x48 페이스는 `--eng` 페이스의 기준선, 그 외에는 셀의 7/8). 맞춤 모드는 맞춘 페이스에서 가져오므로 무시한다 |
 | `--embolden` (꺼짐) | `source`, `mac-fbit-45sets`, `hwp1` | 모든 조각과 ASCII 글리프를 오른쪽으로 1 px 민 자기 자신과 OR한다. 맞춤 모드는 무시하고, `--bpp 2`와 함께면 거부된다 |
 | `--symbols` (꺼짐) | `source`, `mac-fbit-45sets`, `hwp1`, `--bpp 2` | U+2026과 U+25A1을 추가한다. 1 bpp `--from-ttf`/`--from-svf`는 무시한다 |
@@ -135,6 +136,7 @@ hanterm BDF, Kyra `.BIT`, Dokkaebi FNT, HWP 3.0 HAN16 FNT 파일), `mac-fbit-45s
 | `--baseline N` (없음) | `--from-ttf` | 기준선 행(기본: 잉크 상자 중앙) |
 | `--present-only` / `--no-present-only` (켜짐) | `--from-ttf` 1 bpp `mono` | 폰트가 그리는 음절만 맞출지, `.notdef`도 맞출지. `--binarize threshold\|ridge`는 그려진 음절만 맞추며 `--no-present-only`를 거부한다. `--bpp 2`와 함께면 거부된다 |
 | `--blank-compat FACE.SVF` (없음) | mode | 온전한 글리프가 있는 호환 자모는 그 글리프에 맡기도록 자모 세트를 다시 쓴다 |
+| `--repack FACE.SVF` (없음) | mode | 자모 세트 페이스의 JSET 블록을 글리프는 그대로 두고 다시 묶어 쓴다(이미 정규 형태이면 같은 바이트). `--advance N`과 함께이면 advance 바이트만 N으로 바뀐다(17 px 셀에 advance 15인 페이스). `--jset-version`/`--jset-big`은 쓰기 모드와 같다 |
 | `--mask-font FONT\|없음` (별칭 `--mask`) | `--from-ttf`, `--from-svf` 1 bpp | OpenType `ljmo`/`vjmo`/`tjmo`가 있는 마스크 폰트. 기본은 `$JAMOSET_MASK_FONT` 또는 freetype/uharfbuzz를 import할 수 있을 때 동봉된 NotoSansKR, 그렇지 않으면 자유 조각 |
 | `--mask-radius N` (auto) | `--from-ttf`, `--from-svf` 1 bpp | 마스크 팽창(1은 16 px까지, 2는 24까지, 그 이상은 3) |
 | `--passes N` (12) | `--from-ttf`, `--from-svf`, `--bpp 2` | 좌표 하강(coordinate-descent)의 최대 패스 수 |

@@ -216,7 +216,8 @@ def chars_from_map(path):
 def chars_from_str(path):
     """SCI-KO.STR/sci-ko.str (script<TAB>id[<TAB>room]<TAB>text, UTF-8,
     '#' 주석) 에서 쓰인 모든 글자. translation.cpp::loadFromStream 과 같은
-    필드 나누기; room 은 숫자뿐이라 따로 가려낼 필요가 없다."""
+    필드 나누기; room 은 숫자뿐이라 따로 가려낼 필요가 없다. 필드가 둘인 줄은
+    agi-ko.str (AGI) 의 key<TAB>text 다."""
     cps = []
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for line in f:
@@ -224,9 +225,11 @@ def chars_from_str(path):
             if not line or line[0] == "#":
                 continue
             parts = line.split("\t", 2)
-            if len(parts) < 3:
-                continue
-            cps.extend(ord(c) for c in parts[2])
+            if len(parts) == 3:
+                cps.extend(ord(c) for c in parts[2])
+            elif len(parts) == 2:
+                # agi-ko.str (AGI): key<TAB>text (m<logic>:<n>, o<index>)
+                cps.extend(ord(c) for c in parts[1])
     return cps
 
 
@@ -389,6 +392,9 @@ def collect_chars_from_files(paths):
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 found = [ord(c) for c in f.read()]
         found = _drop_layout_controls(found)
+        if not found:
+            print(f"경고: --chars-from {path}: 글자를 하나도 읽지 못했다 (형식: {kind}; "
+                  f"*.str 는 key<TAB>text 나 script<TAB>id[<TAB>room]<TAB>text 줄이어야 한다)", file=sys.stderr)
         counts.append((path, len(set(found))))
         cps.extend(found)
     return cps, counts
@@ -424,16 +430,34 @@ def parse_ranges(spec):
 # 글꼴에서도 재도록 라틴 글자만 쓴다.
 PROBE_CJK = "한글AQg"
 PROBE_LATIN = "AQgjy"
+# The tallest and deepest syllables (뷁 꽃: top, 흙 읾: bottom): the Hangul block a CJK face must keep whole.
+PROBE_HANGUL = "한글뷁꽃흙읾"
+# The renderer the probes are measured with: "1" (FreeType mono, embedded strikes) when the face is baked with
+# --mono-hint at 1 bpp, else the anti-aliased one. A strike's or hinted glyph's ink box differs from the outline's.
+MEASURE_MODE = ""
 
 
-def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin):
+def MEASURE_MODE_SET(mode):
+    global MEASURE_MODE
+    MEASURE_MODE = mode
+
+
+def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin, hangul_top=None, hangul_bottom=None):
     """셀 맨 위에서 기준선까지의 거리.
 
     글꼴의 줄 (ascent + descent) 이 셀에 들어가면 글꼴 값을 그대로 쓴다.
     넘치면 잉크 상자 (ink_top..ink_bottom, 기준선 기준, 위가 음수) 를 셀
-    가운데 놓는다. 잉크마저 셀보다 크면: 한글 세트는 예전처럼 내림자
-    자리를 남기고, 라틴 세트는 대문자 위를 셀 맨 위에 두어 넘치는 만큼은
-    내림자에서 잘린다.
+    가운데 놓는다. 잉크마저 셀보다 크면: 라틴 세트는 대문자 위를 셀 맨 위에
+    두어 넘치는 만큼은 내림자에서 잘린다.
+
+    한글 세트 (latin False) 는 한글 상자 (hangul_top..hangul_bottom, PROBE_HANGUL)
+    를 받으면 그것을 지킨다: 한글이 셀에 들면 한글 상자를 가운데 두고 (라틴
+    내림자나 높은 기호는 잘리거나 render() 가 밀어 넣는다), 한글마저 셀보다
+    크면 한글 위를 셀 맨 위에 둔다 (한글 아래 줄이 잘린다; 호출하는 쪽이
+    알린다). 예전 규칙 (cell_h - descent) 은 줄이 큰 본문 글꼴 (MaruBuri 22,
+    Pretendard 18, Noto Sans KR 16...) 에서 기준선을 한글 위보다 낮게 잡아,
+    render() 가 한글을 글자마다 5-6 줄 밀어 내리고 '.' ',' 는 제자리에 두었다:
+    마침표가 한글 가운데 높이에 떴다. 한글 상자를 주지 않으면 예전 규칙이다.
 
     라틴에 한글 규칙을 쓰면 기준선이 셀 위로 올라가, 셀 위로 새는 글리프를
     render() 가 하나씩 밀어 내린다: 'H' 'l' 은 내려가고 'r' ',' '.' 는
@@ -443,6 +467,14 @@ def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin):
     """
     if ascent + descent <= cell_h:
         return ascent
+    if not latin and hangul_top is not None and hangul_bottom is not None and hangul_bottom > hangul_top:
+        top, bottom = min(ink_top, hangul_top), max(ink_bottom, hangul_bottom)
+        if bottom - top <= cell_h:
+            return -top + (cell_h - (bottom - top)) // 2
+        hangul_h = hangul_bottom - hangul_top
+        if hangul_h <= cell_h:
+            return -hangul_top + (cell_h - hangul_h) // 2
+        return max(1, min(cell_h, -hangul_top))
     ink_h = ink_bottom - ink_top
     if 0 < ink_h <= cell_h:
         return -ink_top + (cell_h - ink_h) // 2
@@ -451,11 +483,46 @@ def choose_ascent_from(ascent, descent, ink_top, ink_bottom, cell_h, latin):
     return max(1, cell_h - descent)
 
 
+def probe_box(font, text):
+    """(top, bottom) of the ink of @p text from the baseline (top negative), each character rendered as the bake
+    renders it (ink_box(): FreeType mono and embedded strikes under --mono-hint at 1 bpp, else anti-aliased); characters
+    the font does not draw (the .notdef box) are skipped. (None, None) when none has ink."""
+    bpp = 1 if MEASURE_MODE == "1" else 8
+    _, notdef = ink_box(font, "\U0010FFFF", bpp)
+    top = bottom = None
+    for ch in text:
+        box, raw = ink_box(font, ch, bpp)
+        if box is None or raw == notdef:
+            continue
+        top = box[1] if top is None else min(top, box[1])
+        bottom = box[3] if bottom is None else max(bottom, box[3])
+    return top, bottom
+
+
+def hangul_box(font):
+    """(top, bottom) of PROBE_HANGUL's ink in px from the baseline (top negative), or (None, None) when the font draws
+    no Hangul."""
+    return probe_box(font, PROBE_HANGUL)
+
+
 def choose_ascent(font, cell_h, latin=False):
     """choose_ascent_from() 을 글꼴에서 잰 값으로 부른다."""
     ascent, descent = font.getmetrics()
     probe = font.getbbox(PROBE_LATIN if latin else PROBE_CJK, anchor="ls")
-    return choose_ascent_from(ascent, descent, probe[1], probe[3], cell_h, latin)
+    top, bottom = (None, None) if latin else hangul_box(font)
+    if top is not None:
+        ptop, pbottom = probe_box(font, PROBE_CJK)
+        if ptop is not None:
+            probe = (probe[0], ptop, probe[2], pbottom)
+    return choose_ascent_from(ascent, descent, probe[1], probe[3], cell_h, latin, top, bottom)
+
+
+def hangul_overflow(font, cell_h, ascent):
+    """Rows of PROBE_HANGUL's ink outside a cell of @p cell_h rows with the baseline at @p ascent: (above, below)."""
+    top, bottom = hangul_box(font)
+    if top is None:
+        return 0, 0
+    return max(0, -(ascent + top)), max(0, ascent + bottom - cell_h)
 
 
 # --mono-hint: a 1 bpp face is drawn with FreeType's monochrome renderer and the font's own hinting (Pillow's
@@ -465,6 +532,19 @@ MONO_HINT = False
 
 
 _STRIKE_ADVANCES = {}
+
+# --face-index: the face of a TrueType/OpenType collection (TTC/OTC) to read for the input file. Every reader of the
+# input (Pillow, fontTools, the strike table walk) asks _face_index(path); other files (--fallback-ttf) use face 0.
+FACE_INDEX = {"path": None, "index": 0}
+
+
+def _face_index(path):
+    return FACE_INDEX["index"] if path is not None and path == FACE_INDEX["path"] else 0
+
+
+def open_font(path, size):
+    """ImageFont of @p path at @p size px, the --face-index face for the input file."""
+    return ImageFont.truetype(path, size, index=_face_index(path))
 
 
 def strike_advance(path, size, ch):
@@ -505,6 +585,10 @@ def _sfnt_tags(path):
             if head[:4] == b"ttcf":
                 if len(head) < 12 or struct.unpack(">I", head[8:12])[0] < 1:
                     return None
+                idx = _face_index(path)
+                if idx >= struct.unpack(">I", head[8:12])[0]:
+                    return None
+                f.seek(12 + 4 * idx)
                 raw = f.read(4)
                 if len(raw) < 4:
                     return None
@@ -542,7 +626,7 @@ def _read_strike_advances(path, size):
         return None, {}      # not a bitmap-only TrueType: Pillow's own advances are right
     try:
         from fontTools.ttLib import TTFont
-        f = TTFont(path, lazy=True, fontNumber=0)       # face 0, as Pillow and cmap_has open it
+        f = TTFont(path, lazy=True, fontNumber=_face_index(path))  # the face Pillow and cmap_has open
         try:
             return _strike_advances_of(f, pair, size)
         finally:
@@ -599,7 +683,7 @@ def cmap_has(path, cp):
     cache = cmap_has.__dict__.setdefault("cache", {})
     if path not in cache:
         try:
-            f = TTFont(path, lazy=True, fontNumber=0)
+            f = TTFont(path, lazy=True, fontNumber=_face_index(path))
             try:
                 cache[path] = f.getBestCmap()
             finally:
@@ -736,7 +820,7 @@ def fit_ascent(boxes, cell_h, preferred):
 def measure_boxes(path, size, chars, bpp):
     """size px 로 연 글꼴에서 chars (코드 포인트) 의 잉크 상자들. 글꼴에 없는
     글자 (.notdef 와 같게 그려지는 것) 와 잉크 없는 글자는 뺀다."""
-    font = ImageFont.truetype(path, size)
+    font = open_font(path, size)
     _, notdef = ink_box(font, "\U0010FFFF", bpp)
     boxes = {}
     for cp in chars:
@@ -902,6 +986,8 @@ def main():
     ap = argparse.ArgumentParser(description="TTF -> SVFN")
     ap.add_argument("input", help="원본 TTF/OTF")
     ap.add_argument("output", help="구워낼 .fnt")
+    ap.add_argument("--face-index", type=int, default=0, metavar="N",
+                    help="TTC/OTC 모음 파일에서 읽을 글꼴 번호 (0 부터; 기본 0). 예: gulim.ttc 2 = 돋움")
     ap.add_argument("--size", type=int, required=True,
                     help="글꼴을 몇 px 로 렌더할지")
     ap.add_argument("--cell", type=int, default=0,
@@ -996,6 +1082,14 @@ def main():
                          "0 이 아닌 종료 코드로 끝나며, 파일을 쓰지 않는다")
     jamoset.add_profile_args(ap)
     args = ap.parse_args()
+    if args.face_index < 0:
+        sys.exit("--face-index 는 0 이상이어야 한다")
+    FACE_INDEX["path"], FACE_INDEX["index"] = args.input, args.face_index
+    if args.face_index:
+        try:
+            ImageFont.truetype(args.input, 8, index=args.face_index)
+        except OSError as e:
+            sys.exit(f"--face-index {args.face_index}: {args.input} 에 그 글꼴이 없다 ({e})")
     if not (args.unicode or args.chars_from):
         print("mkfont: version 1 (code page order) is gone: pass --unicode SET", file=sys.stderr)
         sys.exit(2)
@@ -1012,6 +1106,7 @@ def main():
 
     global MONO_HINT
     MONO_HINT = args.mono_hint
+    MEASURE_MODE_SET("1" if args.mono_hint and args.bpp == 1 else "")
     if MONO_HINT and args.bpp != 1:
         sys.exit("--mono-hint is for --bpp 1")
     cell_h = args.cell or args.size
@@ -1079,7 +1174,7 @@ def main():
                                           args.bpp, latin=args.latin, preferred_ascent=args.ascent)
 
     try:
-        font = ImageFont.truetype(args.input, size)
+        font = open_font(args.input, size)
     except OSError as e:
         sys.exit(f"폰트를 {size}px 로 열 수 없다: {e}\n"
                  f"비트맵 TTF 라면 내장된 크기만 쓸 수 있다.")
@@ -1137,6 +1232,11 @@ def main():
         ascent = args.ascent
     else:
         ascent = choose_ascent(font, cell_h, latin=args.latin)
+        if not args.latin:
+            above, below = hangul_overflow(font, cell_h, ascent)
+            if above or below:
+                print(f"경고: 한글 잉크가 {cell_h}줄 셀보다 크다 (위 {above}줄, 아래 {below}줄이 잘린다): "
+                      f"--cell 을 키우거나 --size 를 줄이라", file=sys.stderr)
 
     cells = []
     metrics = []
